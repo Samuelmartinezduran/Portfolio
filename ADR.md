@@ -258,3 +258,8 @@
 - **Decision:** El bloque `sobreMi` de `src/data/perfil.ts` (que también alimenta `llms.txt`), el responsable en `/privacidad/` y las notas de decisiones y calidad de las páginas de proyecto pasan de tercera persona e impersonal a primera persona («Soy Samuel Martínez Durán…», «Qué elegí, qué descarté…», «Antes de reordenar el código fijé…»). Además, `sobreMi` se amplía a unas 150 palabras detallando el trabajo como desarrollador web en Asomados y sin fecha de inicio («Desde septiembre de 2026»). Matiza «Revisión de coherencia, SEO y GEO» en lo relativo al tono de `sobre-mi.md`.
 - **Reason:** Petición de Samuel el 25–26/11/2026: quiere que toda la web hable de él en primera persona, que el resumen sea menos escueto mencionando expresamente que trabaja como desarrollador web en Asomados y sin la fecha de inicio.
 - **Source:** Samuel (25–26/11/2026)
+
+## Node.js 24 en Vercel
+- **Decision:** `engines.node` pasa de `>=22.12.0` a `^22.12.0 || 24.x`. Con el rango abierto, Vercel elegía la versión más nueva que lo cumple (26.x) y se saltaba el ajuste del proyecto (24.x), con el aviso «Node.js Version Override». Ahora compila con 24, la misma versión con la que se prueba en local (24.14.1). Sigue admitiendo Node 22 por si el Mac tiene esa. Las dos recomendaciones del panel no se activan: «On-Demand Concurrent Builds» se cobra por minuto de compilación y aquí no hay cola, y «Skew Protection» no sirve en una web estática sin funciones.
+- **Reason:** Samuel vio el aviso en el panel de Vercel el 26/11/2026.
+- **Source:** Agent assumption, a partir del aviso del panel («Project Setting overridden by package.json»).
