@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-11-15";
+export const actualizada = "2026-11-26";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -18,10 +18,10 @@ export const persona = {
   repoWeb: "https://github.com/Samuelmartinezduran/Portfolio",
 };
 
-// Bloque «sobre mí»: un párrafo que se entiende solo (unas 115 palabras), pensado para que buscadores y
-// asistentes de IA puedan citarlo tal cual. Escrito en tercera persona, como un README.
+// Bloque «sobre mí»: un párrafo que se entiende solo (unas 150 palabras), en primera persona y con
+// nombre completo y ubicación para que buscadores y asistentes de IA puedan citarlo tal cual.
 export const sobreMi =
-  "Samuel Martínez Durán es desarrollador web en Vigo (Galicia, España) y trabaja con Python y TypeScript. Desde septiembre de 2026 hace webs corporativas y landings de campaña en Asomados, una agencia de marketing. Por su cuenta ha construido tres proyectos completos, con su código y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador (281 pruebas automatizadas y un 76,9 % de cobertura); un asistente telefónico con IA que gestiona las reservas de un restaurante (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Habla español, gallego e inglés avanzado.";
+  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin tres proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (281 pruebas automatizadas y un 76,9 % de cobertura); un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
 
 export const datosPersonales = [
   { clave: "ubicación", valor: "Vigo, Galicia (España) · presencial, híbrido o remoto" },

@@ -253,3 +253,8 @@
 - **Decision:** La experiencia en Asomados y el párrafo de presentación dejan de nombrar clientes (Vithas e IGMontes): las landings y las webs corporativas van sin ejemplos. Igual en el CV.
 - **Reason:** Petición de Samuel el 15/11/2026, «de momento». Si vuelven, van en `experiencia` y en el párrafo de `perfil.ts`, y en el CV.
 - **Source:** Samuel
+
+## Todo en primera persona
+- **Decision:** El bloque `sobreMi` de `src/data/perfil.ts` (que también alimenta `llms.txt`), el responsable en `/privacidad/` y las notas de decisiones y calidad de las páginas de proyecto pasan de tercera persona e impersonal a primera persona («Soy Samuel Martínez Durán…», «Qué elegí, qué descarté…», «Antes de reordenar el código fijé…»). Además, `sobreMi` se amplía a unas 150 palabras detallando el trabajo como desarrollador web en Asomados y sin fecha de inicio («Desde septiembre de 2026»). Matiza «Revisión de coherencia, SEO y GEO» en lo relativo al tono de `sobre-mi.md`.
+- **Reason:** Petición de Samuel el 25–26/11/2026: quiere que toda la web hable de él en primera persona, que el resumen sea menos escueto mencionando expresamente que trabaja como desarrollador web en Asomados y sin la fecha de inicio.
+- **Source:** Samuel (25–26/11/2026)

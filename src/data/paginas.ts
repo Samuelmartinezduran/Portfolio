@@ -46,7 +46,7 @@ export const paginas: Record<string, PaginaProyecto> = {
     ],
     intro: [
       "Deep Prep es una app de escritorio para Windows que acompaña cada partida de League of Legends en tres momentos: la prepara con datos de partidas de Master o más, enseña un panel encima del juego mientras juegas y, al acabar, la revisa sola, con un clip de cada muerte.",
-      "Empezó como Porofesor, una herramienta para mí y unos amigos que reciben las versiones solas. La 2.0 la rehíce como proyecto de código abierto: paquete nuevo, pruebas de caracterización antes de reordenar nada, tipos estrictos, integración continua, un modo demo y una versión puente para que las copias 1.0 se pasaran solas. La 2.1 cambió el panel web por una interfaz nativa con Qt Quick y adapta el panel a tu posición y al modo de juego.",
+      "Empezó como Porofesor, una herramienta para mí y unos amigos que reciben las versiones solas. La 2.0 la rehíce como proyecto de código abierto: paquete nuevo, pruebas de caracterización antes de reordenar nada, tipos estrictos, integración continua, un modo demo y una versión puente para que las copias 1.0 se pasaran solas. En la 2.1 cambié el panel web por una interfaz nativa con Qt Quick y adapté el panel a tu posición y al modo de juego.",
     ],
     captura: {
       src: "/proyectos/deep-prep-revision-2-1.webp",
@@ -196,7 +196,7 @@ export const paginas: Record<string, PaginaProyecto> = {
       {
         titulo: "Una versión puente de Porofesor a Deep Prep",
         decision:
-          "Las copias 1.0 buscan un Porofesor.exe en otro repositorio, y eso no se puede cambiar en lo ya instalado. Allí se publicó una copia byte a byte de DeepPrep.exe con ese nombre; al instalarse, muda los datos, la carpeta y los accesos directos. Lo cubren 26 pruebas.",
+          "Las copias 1.0 buscan un Porofesor.exe en otro repositorio, y eso no se puede cambiar en lo ya instalado. Allí publiqué una copia byte a byte de DeepPrep.exe con ese nombre; al instalarse, muda los datos, la carpeta y los accesos directos. Lo cubren 26 pruebas.",
         notas: [
           { etiqueta: "Descartado", texto: "Pedir que desinstalaran y reinstalaran: quien no lo hiciera se quedaría para siempre en la 1.0." },
           { etiqueta: "Coste", texto: "Mantener el puente mientras quede alguna 1.0, y la copia encima de la versión vieja no es atómica." },
@@ -214,7 +214,7 @@ export const paginas: Record<string, PaginaProyecto> = {
         { que: "Lint y formato", cifra: "ruff, 0 avisos", como: "ruff check . && ruff format --check ." },
         { que: "CI", cifra: "Windows con Python 3.14", como: "GitHub Actions" },
       ],
-      nota: "Antes de reordenar el código se fijó con pruebas de caracterización lo que salía de las funciones grandes; con esa red se partió la clase principal y ninguna función pasa de 50 líneas. Las pruebas de la interfaz cargan entera la de Qt sin pantalla, con todas las escenas de la demo, y fallan si Qt da un solo aviso. La lógica pura supera el 93 % de cobertura; lo que habla con Windows o con la red se queda por debajo (cliente del LoL 18,5 %, grabación 36,9 %) y se prueba a mano con el cliente real. Es el hueco principal.",
+      nota: "Antes de reordenar el código fijé con pruebas de caracterización lo que salía de las funciones grandes; con esa red partí la clase principal y ninguna función pasa de 50 líneas. Las pruebas de la interfaz cargan entera la de Qt sin pantalla, con todas las escenas de la demo, y fallan si Qt da un solo aviso. La lógica pura supera el 93 % de cobertura; lo que habla con Windows o con la red se queda por debajo (cliente del LoL 18,5 %, grabación 36,9 %) y lo pruebo a mano con el cliente real. Es el hueco principal.",
     },
     limites: [
       "Las actualizaciones no están firmadas: la huella SHA-256 detecta una descarga rota, no una versión maliciosa.",
@@ -333,7 +333,7 @@ py -m deepprep --demo`,
           "POST /runs guarda el run como «running» y lo ejecuta en una tarea de fondo de FastAPI; el dashboard pregunta hasta que pasa a «completed» o «failed». Al arrancar, la API marca como fallidos los runs que se quedaron a medias.",
         notas: [
           { etiqueta: "Por qué", texto: "Una suite grande no agota el tiempo de la petición, y montar Celery o RQ sería demasiado para este volumen." },
-          { etiqueta: "Coste", texto: "Las tareas comparten el threadpool de anyio: con muchísimos runs a la vez podría saturarse. Está apuntado y sin resolver." },
+          { etiqueta: "Coste", texto: "Las tareas comparten el threadpool de anyio: con muchísimos runs a la vez podría saturarse. Lo tengo apuntado y sin resolver." },
         ],
       },
       {
@@ -370,13 +370,13 @@ py -m deepprep --demo`,
         { que: "Dashboard", cifra: "se compila en cada push", como: "npm run build" },
         { que: "CI", cifra: "Python 3.12 y Node 20, en Ubuntu", como: "GitHub Actions" },
       ],
-      nota: "Las pruebas cubren la puntuación de herramientas, la agregación, la carga de suites, el límite de concurrencia, el juez de OpenAI con un cliente falso (también los reintentos), el runner de principio a fin contra un agente simulado, incluido un agente que no responde y un juez que falla, y la API: el flujo completo, la comparación de runs y la recuperación de runs atascados. No se mide la cobertura.",
+      nota: "Las pruebas cubren la puntuación de herramientas, la agregación, la carga de suites, el límite de concurrencia, el juez de OpenAI con un cliente falso (también los reintentos), el runner de principio a fin contra un agente simulado, incluido un agente que no responde y un juez que falla, y la API: el flujo completo, la comparación de runs y la recuperación de runs atascados. No mido la cobertura.",
     },
     limites: [
       "El juez heurístico no evalúa la seguridad: siempre da 100. Para una nota de seguridad de verdad hace falta el juez LLM, que tiene coste.",
       "Solo hay un juez LLM, el de OpenAI. Otro proveedor exige escribir una subclase.",
       "Las tareas de fondo comparten el threadpool de anyio y podrían saturarse con muchos runs a la vez.",
-      "No se mide la cobertura en la CI.",
+      "No mido la cobertura en la CI.",
     ],
     pruebalo: {
       comandos: `git clone https://github.com/Samuelmartinezduran/agenteval.git
