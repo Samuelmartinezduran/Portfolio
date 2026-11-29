@@ -6,6 +6,7 @@ import {
   experiencia,
   formacion,
   habilidades,
+  otrosProyectos,
   persona,
   proyectos,
   sobreMi,
@@ -31,6 +32,13 @@ export const GET: APIRoute = ({ site }) => {
       return `- [${p.nombre}](${enlace}): ${p.etiqueta}. ${p.resumen} ${p.detalle.join(" ")} Tecnologías: ${p.stack.join(", ")}. Cifras: ${cifras}.${codigo}`;
     }),
     "",
+    "## Otros proyectos",
+    "",
+    ...otrosProyectos.map(
+      (o) =>
+        `- [${o.nombre}](${o.enlace?.url ?? url(`/#${o.id}`)}): ${o.texto} Tecnologías: ${o.stack.split(" · ").join(", ")}. ${o.pruebas} pruebas automatizadas. ${o.enlace ? "Código público." : "Repositorio privado."}`,
+    ),
+    "",
     "## Experiencia",
     "",
     ...experiencia.map((e) => `- ${e.puesto} en ${e.empresa} (${e.fechas}). ${e.puntos.join(" ")}`),
@@ -55,7 +63,7 @@ export const GET: APIRoute = ({ site }) => {
     "## Notas",
     "",
     `- Actualizado el ${actualizada}.`,
-    "- Las cifras de pruebas salen de ejecuciones reales: Deep Prep en su versión 2.1.0 publicada; el asistente, de su suite de base de datos; agenteval, de su suite de ejemplo.",
+    "- Las cifras de pruebas salen de ejecuciones reales: Deep Prep en su versión 2.1.0 publicada; el asistente, de su suite de base de datos; agenteval, de su suite de ejemplo; Desk y Lowmark, de todas sus suites.",
     "",
   ];
   return new Response(lineas.join("\n"), {

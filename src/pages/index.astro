@@ -17,6 +17,7 @@ import {
   experiencia,
   formacion,
   habilidades,
+  otrosProyectos,
   persona,
   proyectos,
   sesionTerminal,
@@ -96,12 +97,14 @@ const comandos = [
   { texto: "Copiar el correo", atajo: "", accion: "copiar" },
   { texto: "Leer sobre mí", atajo: "", accion: "#sobre-mi" },
   ...proyectos.map((p) => ({ texto: `Ver ${p.nombre}`, atajo: "", accion: `#${p.id}` })),
+  { texto: "Ver otros proyectos", atajo: "", accion: "#otros" },
   ...(gaActivo ? [{ texto: "Preferencias de cookies", atajo: "", accion: "cookies" }] : []),
   { texto: "Desactivar atajos de una tecla", atajo: "", accion: "atajos" },
 ];
 const archivos = [
   { id: "sobre-mi", nombre: "sobre-mi.md" },
   ...proyectos.map((p) => ({ id: p.id, nombre: `${p.id}.md` })),
+  { id: "otros", nombre: "otros.md" },
 ];
 const partirFechas = (fechas: string) => fechas.split(" – ");
 ---
@@ -162,7 +165,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
               </span>
             </p>
             <ul class="salida ls" aria-label="Proyectos">
-              {proyectos.map((p) => <li><a href={`#${p.id}`}>{p.id}/</a></li>)}
+              {[...proyectos, ...otrosProyectos].map((p) => <li><a href={`#${p.id}`}>{p.id}/</a></li>)}
             </ul>
           </div>
           <p class="orden final" aria-hidden="true">
@@ -277,6 +280,36 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
             </article>
           ))
         }
+
+        <article id="otros" class="archivo proyecto" aria-labelledby="otros-t">
+          <p class="archivo__ruta mono">proyectos/otros.md</p>
+          <p class="mono md otros__md" aria-hidden="true"># </p>
+          <h2 id="otros-t">Otros proyectos</h2>
+          <ul class="otros">
+            {
+              otrosProyectos.map((o) => (
+                <li id={o.id}>
+                  <h3>{o.nombre}</h3>
+                  <div>
+                    <p>{o.texto}</p>
+                    <p class="mono otros__stack">
+                      {/* Espacios duros: ni el punto ni «N pruebas» se quedan solos al saltar de línea. */}
+                      {[o.stack, `${o.pruebas} pruebas`].join(" · ").replaceAll(" · ", " · ")}
+                    </p>
+                  </div>
+                  {o.enlace ? (
+                    <a class="enlace-flecha" href={o.enlace.url}>
+                      {o.enlace.texto}
+                      <span class="solo-lector"> de {o.nombre}</span>
+                    </a>
+                  ) : (
+                    <span class="mono comentario">// repositorio privado</span>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </article>
       </section>
 
       <!-- Experiencia y formación como log de git -->
@@ -956,6 +989,60 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     .proyecto__cuerpo {
       grid-template-columns: 7fr 4fr;
       gap: 4rem;
+    }
+  }
+
+  /* Otros proyectos: una fila por proyecto, sin demostración */
+  .otros__md {
+    margin-top: 1.5rem;
+  }
+
+  .archivo #otros-t {
+    margin-top: 0.375rem;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.1;
+  }
+
+  .otros {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--borde-oscuro);
+    list-style: none;
+  }
+
+  .otros li {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--borde-oscuro);
+    scroll-margin-top: 4rem;
+  }
+
+  .otros h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .otros p {
+    max-width: 40rem;
+    color: var(--texto-2-oscuro);
+    font-size: 1rem;
+  }
+
+  .otros .otros__stack {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--comentario);
+  }
+
+  @media (min-width: 64rem) {
+    .otros li {
+      grid-template-columns: 2fr 7fr 3fr;
+      align-items: baseline;
+    }
+
+    .otros li > :last-child {
+      justify-self: end;
     }
   }
 

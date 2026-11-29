@@ -239,6 +239,19 @@ const terminalAcabada = await pagina.$eval("[data-terminal]", (t) => !t.classLis
 const saltarOculto = await pagina.$eval("[data-saltar]", (b) => b.hidden);
 comprobar("la terminal termina y oculta «Saltar animación»", terminalAcabada && saltarOculto);
 
+// 8b. Otros proyectos: la lista compacta, con su pestaña y sus destinos en el `ls` de la terminal.
+const otros = await pagina.evaluate(() => ({
+  filas: [...document.querySelectorAll(".otros li")].map((li) => li.id),
+  pestana: !!document.querySelector(".pestanas a[href='#otros']"),
+  ls: [...document.querySelectorAll(".ls a")].every((a) => document.querySelector(a.getAttribute("href"))),
+  desborda: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+}));
+comprobar(
+  "«Otros proyectos» lista Desk y Lowmark con su pestaña",
+  otros.filas.join(",") === "desk,lowmark" && otros.pestana && otros.ls && !otros.desborda,
+  JSON.stringify(otros),
+);
+
 // 9. Páginas de proyecto: la portada las enlaza, cargan con su h1, su canónica y sus migas, y el enlace al
 // siguiente proyecto funciona.
 const enlacesProyecto = await pagina.$$eval(".proyecto__mas", (as) => as.map((a) => a.getAttribute("href")));

@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-11-26";
+export const actualizada = "2026-11-29";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -174,6 +174,42 @@ export const proyectos: Proyecto[] = [
       ],
       total: 87,
       fuente: "Suite weather-agent (3 casos) con el juez LLM: la misma nota en tres ejecuciones del dashboard.",
+    },
+  },
+];
+
+// Lista compacta debajo de los destacados: una línea por proyecto, sin demostración ni página propia.
+// Cifras: Desk, `npm test` en 78e59a0 (29/11/2026); Lowmark, la CI de 8a21759: 168 de Python,
+// 98 del frontend y 13 de Rust.
+export type OtroProyecto = {
+  id: string;
+  nombre: string;
+  texto: string;
+  stack: string;
+  pruebas: number;
+  /** Solo si el código es público. Desk no lleva enlace a la aplicación: es privada y por invitación. */
+  enlace?: { texto: string; url: string };
+};
+
+export const otrosProyectos: OtroProyecto[] = [
+  {
+    id: "desk",
+    nombre: "Desk",
+    texto:
+      "Tareas, agenda y notas del día, con los datos de cada usuario aislados y acceso por invitación. Se conecta a ChatGPT, Codex y Claude con un servidor MCP y OAuth 2.1.",
+    stack: "TypeScript · Next.js · PostgreSQL · MCP",
+    pruebas: 49,
+  },
+  {
+    id: "lowmark",
+    nombre: "Lowmark",
+    texto:
+      "Vigila precios en Amazon y PcComponentes y avisa por correo cuando bajan de tu objetivo. Fue mi primer proyecto (Atmospheric Analyst); en noviembre de 2026 lo rehíce entero.",
+    stack: "Python · FastAPI · Rust · Astro · PostgreSQL · Docker",
+    pruebas: 279,
+    enlace: {
+      texto: "Código en GitHub",
+      url: "https://github.com/Samuelmartinezduran/atmospheric-analyst---price-tracker",
     },
   },
 ];

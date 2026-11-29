@@ -263,3 +263,10 @@
 - **Decision:** `engines.node` pasa de `>=22.12.0` a `^22.12.0 || 24.x`. Con el rango abierto, Vercel elegía la versión más nueva que lo cumple (26.x) y se saltaba el ajuste del proyecto (24.x), con el aviso «Node.js Version Override». Ahora compila con 24, la misma versión con la que se prueba en local (24.14.1). Sigue admitiendo Node 22 por si el Mac tiene esa. Las dos recomendaciones del panel no se activan: «On-Demand Concurrent Builds» se cobra por minuto de compilación y aquí no hay cola, y «Skew Protection» no sirve en una web estática sin funciones.
 - **Reason:** Samuel vio el aviso en el panel de Vercel el 26/11/2026.
 - **Source:** Agent assumption, a partir del aviso del panel («Project Setting overridden by package.json»).
+
+## Lista compacta de «Otros proyectos»
+- **Decision:** Vuelve `otros.md`, debajo de los tres destacados, con Desk y Lowmark (el antiguo Atmospheric Analyst, rehecho y renombrado en noviembre de 2026). Cada uno es una fila: nombre, texto, stack con su número de pruebas y el enlace al código. Están en las pestañas, la paleta (una sola entrada), el `ls` de la terminal y `llms.txt`. No tienen demostración, página propia ni datos estructurados, y la barra de estado y `sobreMi` siguen hablando de los tres destacados. Matiza «Fuera los proyectos secundarios».
+  - **Desk** no enlaza a la aplicación ni al código: el repositorio es privado, y la aplicación es por invitación y está fuera de los buscadores a propósito.
+  - **Lowmark** cumple dos de las tres condiciones de `docs/PUNTUACION-PROYECTOS-2026-11-13.md`: repositorio limpio (historial reescrito) y sin el nombre de plantilla. No hay demo pública; funciona en local con Docker, y la web no dice otra cosa.
+- **Reason:** Samuel lo tenía anotado en Desk («Añadir apartado «Otros proyectos» en samuelmartinez.dev») y pidió hacerlo. La nota de 5,5 era del código anterior a la reforma.
+- **Source:** Samuel (29/11/2026); Agent assumption (los textos y no enlazar Desk). Cifras: Desk, 49 pruebas con `npm test` en 78e59a0; Lowmark, 279 = 168 de Python, 98 del frontend y 13 de Rust, en 8a21759.
