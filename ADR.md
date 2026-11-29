@@ -269,4 +269,4 @@
   - **Desk** no enlaza a la aplicación ni al código: el repositorio es privado, y la aplicación es por invitación y está fuera de los buscadores a propósito.
   - **Lowmark** cumple dos de las tres condiciones de `docs/PUNTUACION-PROYECTOS-2026-11-13.md`: repositorio limpio (historial reescrito) y sin el nombre de plantilla. No hay demo pública; funciona en local con Docker, y la web no dice otra cosa.
 - **Reason:** Samuel lo tenía anotado en Desk («Añadir apartado «Otros proyectos» en samuelmartinez.dev») y pidió hacerlo. La nota de 5,5 era del código anterior a la reforma.
-- **Source:** Samuel (29/11/2026); Agent assumption (los textos y no enlazar Desk). Cifras: Desk, 49 pruebas con `npm test` en 78e59a0; Lowmark, 279 = 168 de Python, 98 del frontend y 13 de Rust, en 8a21759.
+- **Source:** Samuel (29/11/2026); Agent assumption (los textos y no enlazar Desk). Cifras: Desk, 49 pruebas con `npm test` en 78e59a0; Lowmark, 282 = 171 de Python, 98 del frontend y 13 de Rust, en 3b9f6f1.

@@ -179,7 +179,7 @@ export const proyectos: Proyecto[] = [
 ];
 
 // Lista compacta debajo de los destacados: una línea por proyecto, sin demostración ni página propia.
-// Cifras: Desk, `npm test` en 78e59a0 (29/11/2026); Lowmark, la CI de 8a21759: 168 de Python,
+// Cifras: Desk, `npm test` en 78e59a0 (29/11/2026); Lowmark, main en 3b9f6f1: 171 de Python,
 // 98 del frontend y 13 de Rust.
 export type OtroProyecto = {
   id: string;
@@ -206,7 +206,7 @@ export const otrosProyectos: OtroProyecto[] = [
     texto:
       "Vigila precios en Amazon y PcComponentes y avisa por correo cuando bajan de tu objetivo. Fue mi primer proyecto (Atmospheric Analyst); en noviembre de 2026 lo rehíce entero.",
     stack: "Python · FastAPI · Rust · Astro · PostgreSQL · Docker",
-    pruebas: 279,
+    pruebas: 282,
     enlace: {
       texto: "Código en GitHub",
       url: "https://github.com/Samuelmartinezduran/atmospheric-analyst---price-tracker",
