@@ -105,7 +105,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
                   </span>
                 </p>
                 {salida.tabla ? (
-                  <pre class="salida salida--tabla">{salida.lineas.map((l) => <span class={l.includes("PROMEDIO") ? "bien" : undefined}>{`${l}\n`}</span>)}</pre>
+                  <pre class="salida salida--tabla" tabindex="0" role="region" aria-label="Salida de agenteval">{salida.lineas.map((l) => <span class={l.includes("PROMEDIO") ? "bien" : undefined}>{`${l}\n`}</span>)}</pre>
                 ) : (
                   <div class="salida">
                     {salida.lineas.map((l) => (
@@ -342,7 +342,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
         autocomplete="off"
         data-buscar
       />
-      <ul id="paleta-lista" role="listbox" aria-label="Comandos" data-lista>
+      <ul id="paleta-lista" role="listbox" aria-label="Comandos" tabindex="-1" data-lista>
         {
           comandos.map((c, i) => (
             <li id={`comando-${i}`} role="option" data-accion={c.accion} aria-selected={i === 0 ? "true" : "false"}>
@@ -394,6 +394,8 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     }
     terminal.querySelectorAll(".bloque").forEach((b) => b.classList.add("activo", "hecho"));
     terminal.classList.remove("animando");
+    // Si el foco estaba en «Saltar animación», que no se pierda al ocultarlo: pasa al primer proyecto del `ls`.
+    if (document.activeElement === botonSaltar) terminal.querySelector<HTMLElement>(".ls a")?.focus();
     botonSaltar?.setAttribute("hidden", "");
   }
   botonSaltar?.addEventListener("click", () => {
@@ -473,7 +475,13 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
       pintarAtajos();
       mostrarAviso(atajos ? "Atajos de una tecla activados" : "Atajos de una tecla desactivados");
     } else if (accion.startsWith("#")) {
-      document.querySelector(accion)?.scrollIntoView({ behavior: quieto ? "auto" : "smooth" });
+      const destino = document.querySelector<HTMLElement>(accion);
+      destino?.scrollIntoView({ behavior: quieto ? "auto" : "smooth" });
+      // El foco va con la vista: el siguiente Tab sigue desde ahí (WCAG 2.4.3).
+      if (destino) {
+        if (!destino.hasAttribute("tabindex")) destino.setAttribute("tabindex", "-1");
+        destino.focus({ preventScroll: true });
+      }
       history.replaceState(null, "", accion);
     } else {
       window.open(accion, "_blank", "noopener");
@@ -546,6 +554,16 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
 
 <style>
   /* Base del editor (.web, .md, .comentario, kbd): en global.css. */
+
+  /* Las pestañas son fijas arriba: lo que reciba el foco o un salto se queda por debajo de ellas (WCAG 2.4.11). */
+  :global(html) {
+    scroll-padding-top: 3.5rem;
+  }
+
+  /* Lo que recibe el foco solo para moverse (destinos de la paleta y los atajos) no lleva marco. */
+  :global([tabindex="-1"]:focus) {
+    outline: none;
+  }
 
   /* Botón de comandos de la barra de ventana */
   .ventana__k {
@@ -690,8 +708,8 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     height: 1.15em;
     vertical-align: text-bottom;
     background: var(--acento);
-    /* Parpadea unos segundos y se queda fijo (WCAG 2.2.2). */
-    animation: parpadeo 1s steps(1) 8;
+    /* Parpadea 4 s y se queda fijo (WCAG 2.2.2 pide que no pase de 5). */
+    animation: parpadeo 1s steps(1) 4;
   }
 
   @keyframes parpadeo {
@@ -800,6 +818,11 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     white-space: nowrap;
   }
 
+  /* La barra de pestañas recorta lo que sale de ella: el marco de foco va por dentro. */
+  .pestanas a:focus-visible {
+    outline-offset: -4px;
+  }
+
   .pestanas a[aria-current="true"] {
     color: var(--blanco);
     background: var(--grafito);
@@ -810,7 +833,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     padding: clamp(2.5rem, 6vw, 4.5rem) var(--margen) 0;
     max-width: calc(var(--contenedor) + 2 * var(--margen));
     margin-inline: auto;
-    scroll-margin-top: 3rem;
+    scroll-margin-top: 0;
   }
 
   .archivo__ruta {
@@ -973,7 +996,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     gap: 0.5rem 2rem;
     padding-block: 1.5rem;
     border-bottom: 1px solid var(--borde-oscuro);
-    scroll-margin-top: 4rem;
+    scroll-margin-top: 0.5rem;
   }
 
   .otros h3 {
@@ -1114,6 +1137,12 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     border-bottom: 1px solid var(--borde-oscuro);
     font-size: 1rem;
     outline: none;
+  }
+
+  /* El campo de la paleta marca el foco con su línea de abajo en naranja. */
+  .paleta input:focus-visible {
+    border-bottom-color: var(--acento);
+    box-shadow: inset 0 -1px 0 var(--acento);
   }
 
   .paleta ul {

@@ -310,6 +310,12 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     overflow: hidden;
   }
 
+  /* overflow: hidden recorta el marco de foco del vídeo (con sus controles): lo pinta el marco. */
+  .demo__marco:focus-within {
+    outline: 2px solid var(--acento);
+    outline-offset: 3px;
+  }
+
   .demo__marco video {
     display: block;
     width: 100%;

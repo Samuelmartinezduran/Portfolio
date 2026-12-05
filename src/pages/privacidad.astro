@@ -161,6 +161,11 @@ const conGA = GA_ID !== "";
     color: var(--blanco);
   }
 
+  /* El correo es largo: a 320 px tiene que poder partirse (WCAG 1.4.10). */
+  a {
+    overflow-wrap: anywhere;
+  }
+
   code {
     font-family: var(--mono);
     font-size: 0.875em;

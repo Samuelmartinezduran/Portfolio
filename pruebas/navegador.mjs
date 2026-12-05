@@ -171,6 +171,8 @@ await pagina.keyboard.press("2");
 await new Promise((r) => setTimeout(r, 1200));
 const yExperiencia = await pagina.$eval("#experiencia", (s) => Math.round(s.getBoundingClientRect().top));
 comprobar("el atajo 2 lleva a experiencia", Math.abs(yExperiencia) < 120, `top=${yExperiencia}`);
+const focoExperiencia = await pagina.evaluate(() => document.activeElement?.id);
+comprobar("el atajo también mueve el foco a experiencia", focoExperiencia === "experiencia", focoExperiencia ?? "ninguno");
 await pagina.keyboard.down("Control");
 await pagina.keyboard.press("k");
 await pagina.keyboard.up("Control");

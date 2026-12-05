@@ -295,3 +295,14 @@
 - **Decision:** `og:type` es `profile` (con `profile:first_name` y `profile:last_name`) solo en la portada; las demás páginas son `website`. `Person` lleva una `description` corta, `ProfilePage` lleva `dateCreated` (08/11/2026, cuando se publicó la web actual) y `SoftwareSourceCode`, la `version` publicada (`repo.version` en `perfil.ts`, que también usa `llms.txt`). Cada página de proyecto tiene su fecha (`modificada` en `paginas.ts`) para el `lastmod` del sitemap y su `dateModified`; la portada sigue con `actualizada`. Los nodos de cada proyecto salen de una sola función (`src/lib/esquema.ts`) para la portada y su página. En `llms.txt` las cifras van como «pruebas: 323» (antes «323 (pruebas)», que daba paréntesis dentro de paréntesis) y se añaden la versión y la licencia.
 - **Reason:** Revisión SEO y GEO del repaso de diciembre: una página de proyecto no es un perfil, un `lastmod` igual en todas las URL no dice qué cambió y la versión es una señal de frescura que tiene que venir de un solo sitio.
 - **Source:** Agent assumption (repaso del 05/12/2026).
+
+## Foco y teclado (repaso de diciembre)
+- **Decision:** Arreglos de una revisión de accesibilidad con teclado, axe y capturas:
+  - `scroll-padding-top` de 3,5 rem en la portada, para que lo que recibe el foco no quede tapado por las pestañas fijas (WCAG 2.4.11); los saltos dejan de sumar el `scroll-margin-top` de los archivos.
+  - La paleta y los atajos 1, 2 y 3 mueven también el foco al destino (con `tabindex="-1"`, sin marco), y «Saltar animación» pasa el foco al primer enlace del `ls` antes de esconderse (2.4.3).
+  - El marco de foco va por dentro en las pestañas, que recortaban el de fuera; el vídeo lo pinta su marco; el campo de la paleta lo marca con su línea de abajo; la lista de la paleta no recibe el foco con Tab (2.4.7).
+  - La tabla de agenteval, que se desplaza en horizontal en el móvil, se puede enfocar (2.1.1).
+  - En `/privacidad/` el correo se parte a 320 px (1.4.10).
+  - El cursor parpadea 4 s en vez de 8 (2.2.2 pide que no pase de 5). Matiza «Accesibilidad y estabilidad de la portada».
+- **Reason:** Lighthouse daba 100, pero no recorre la página con el teclado ni mira qué tapa qué.
+- **Source:** Agent assumption (repaso del 05/12/2026).
