@@ -275,3 +275,8 @@
 - **Decision:** La web, `llms.txt`, `og.png` (desde `docs/og.html`) y el CV pasan a la versión 2.2.0 de Deep Prep (main, f53a9e5, publicada el 05/12/2026): 323 pruebas en 18 archivos (66 de la interfaz), 78,1 % de cobertura y mypy sin errores en 59 archivos, medidas ejecutándolas ese día sobre una copia de f53a9e5 («Ran 323 tests in 24.403s»). La página del proyecto cuenta el reproductor de las partidas grabadas (introducción, flujo, capas, calidad) y gana la decisión «Un reproductor que encadena los trozos», sacada de `docs/ARQUITECTURA.md` (4.14). El vídeo sigue siendo el de la 2.1 y su pie lo dice.
 - **Reason:** Repaso de diciembre: la web decía 281 pruebas y 76,9 % de la 2.1.0. El README de deep-prep aún no tenía las cifras nuevas en su cabecera, así que se midieron aquí y no se copiaron.
 - **Source:** Agent assumption (repaso del 05/12/2026).
+
+## Asomados sin fecha de fin
+- **Decision:** La experiencia en Asomados pasa de «sep. – dic. 2026» a «sep. 2026 – actualidad», en la web (sin `fin` en `perfil.ts`; el `git log` de la portada solo pone `<time>` en las fechas que existen) y en el CV.
+- **Reason:** Sigue en Asomados después de las prácticas. Con «dic. 2026», a partir de enero la web y el CV dirían que ya no está allí, mientras la ficha dice «ahora: Desarrollador web en Asomados» y los datos estructurados lo ponen en `worksFor`.
+- **Source:** Samuel (sigue en Asomados), vía la sesión del repaso; Agent assumption (cómo escribirlo).

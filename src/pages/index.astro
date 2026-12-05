@@ -323,7 +323,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
               return (
                 <li>
                   <span class="mono fecha">
-                    <time datetime={e.inicio}>{desde}</time> – <time datetime={e.fin}>{hasta}</time>
+                    <time datetime={e.inicio}>{desde}</time> – {e.fin ? <time datetime={e.fin}>{hasta}</time> : hasta}
                   </span>
                   <h3>
                     {e.puesto} <span>@ {e.empresa}</span>

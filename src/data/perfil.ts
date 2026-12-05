@@ -235,9 +235,8 @@ export const agenda = {
 
 export const experiencia = [
   {
-    fechas: "sep. – dic. 2026",
+    fechas: "sep. 2026 – actualidad",
     inicio: "2026-09",
-    fin: "2026-12",
     puesto: "Desarrollador web",
     empresa: "Asomados, agencia de marketing",
     organizacion: { nombre: "Asomados", url: "https://asomados.com" },
