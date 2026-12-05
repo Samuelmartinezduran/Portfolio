@@ -21,7 +21,7 @@ export const persona = {
 // Bloque «sobre mí»: un párrafo que se entiende solo (unas 150 palabras), en primera persona y con
 // nombre completo y ubicación para que buscadores y asistentes de IA puedan citarlo tal cual.
 export const sobreMi =
-  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin tres proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (323 pruebas automatizadas y un 78,1 % de cobertura); un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
+  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin tres proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (410 pruebas automatizadas y un 86,5 % de cobertura); un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
 
 export const datosPersonales = [
   { clave: "ubicación", valor: "Vigo, Galicia (España) · presencial, híbrido o remoto" },
@@ -83,10 +83,10 @@ export const proyectos: Proyecto[] = [
       "Cumple las normas de Riot para aplicaciones de terceros: el filtro que decide qué se puede mostrar en cada momento está en el motor, no en la interfaz.",
     ],
     stack: ["Python", "Qt Quick (PySide6)", "SQLite", "API de Riot", "ffmpeg", "GitHub Actions"],
-    // Medido en main (f53a9e5, versión 2.2.0) el 05/12/2026: 323 pruebas (66 de la interfaz), 78,1 % de cobertura.
+    // Medido en main (ecdbb18, repaso tras la 2.2.0) el 05/12/2026: 410 pruebas en 22 archivos, 86,5 % de cobertura.
     datos: [
-      { valor: "323", texto: "pruebas" },
-      { valor: "78,1 %", texto: "cobertura" },
+      { valor: "410", texto: "pruebas" },
+      { valor: "86,5 %", texto: "cobertura" },
       { valor: "mypy", texto: "tipado estricto" },
     ],
     enlaces: [{ texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/deep-prep" }],
@@ -198,7 +198,7 @@ export const otrosProyectos: OtroProyecto[] = [
     texto:
       "Tareas, agenda y notas del día, con los datos de cada usuario aislados y acceso por invitación. Se conecta a ChatGPT, Codex y Claude con un servidor MCP y OAuth 2.1.",
     stack: "TypeScript · Next.js · PostgreSQL · MCP",
-    pruebas: 49,
+    pruebas: 116,
   },
   {
     id: "lowmark",
@@ -206,7 +206,7 @@ export const otrosProyectos: OtroProyecto[] = [
     texto:
       "Vigila precios en Amazon y PcComponentes y avisa por correo cuando bajan de tu objetivo. Fue mi primer proyecto (Atmospheric Analyst); en noviembre de 2026 lo rehíce entero.",
     stack: "Python · FastAPI · Rust · Astro · PostgreSQL · Docker",
-    pruebas: 282,
+    pruebas: 315,
     enlace: {
       texto: "Código en GitHub",
       url: "https://github.com/Samuelmartinezduran/atmospheric-analyst---price-tracker",
@@ -314,7 +314,7 @@ export const sesionTerminal: { comando: string; salida: Salida }[] = [
   { comando: "whoami", salida: { lineas: ["Samuel Martínez Durán · desarrollador web · Vigo"] } },
   {
     comando: "cd ~/deep-prep && python -m unittest discover -s tests -t .",
-    salida: { lineas: ["Ran 323 tests in 24.403s", "", "OK"] },
+    salida: { lineas: ["Ran 410 tests in 28.040s", "", "OK"] },
   },
   {
     comando: "cd ~/asistente-reservas && supabase test db",
@@ -341,4 +341,4 @@ export const sesionTerminal: { comando: string; salida: Salida }[] = [
 ];
 
 /** Resumen de la barra de estado: coincide con las salidas de la terminal. */
-export const estado = ["323 pruebas", "499 pruebas", "3/3 casos"];
+export const estado = ["410 pruebas", "499 pruebas", "3/3 casos"];
