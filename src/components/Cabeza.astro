@@ -15,9 +15,11 @@ interface Props {
   indexable?: boolean;
   /** Nodos de datos estructurados propios de la página, que se añaden a los comunes. */
   grafo?: Record<string, unknown>[];
+  /** og:type: «profile» en la portada (con nombre y apellidos); «website» en las demás. */
+  tipo?: "profile" | "website";
 }
 
-const { titulo, descripcion, indexable = true, grafo = [] } = Astro.props;
+const { titulo, descripcion, indexable = true, grafo = [], tipo = "website" } = Astro.props;
 const sitio = Astro.site!;
 const canonica = new URL(Astro.url.pathname, sitio).href;
 const imagen = new URL("/og.png", sitio).href;
@@ -34,6 +36,7 @@ const esquema = {
       "@id": idPersona,
       name: persona.nombre,
       alternateName: persona.nombreCorto,
+      description: `${persona.puesto} en ${persona.ciudad} (${persona.region}, ${persona.pais}). Python y TypeScript.`,
       jobTitle: persona.puesto,
       url: sitio.href,
       email: `mailto:${persona.correo}`,
@@ -81,7 +84,7 @@ const esquema = {
 <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
 
-<meta property="og:type" content="profile" />
+<meta property="og:type" content={tipo} />
 <meta property="og:site_name" content={persona.nombre} />
 <meta property="og:locale" content="es_ES" />
 <meta property="og:url" content={canonica} />
@@ -91,8 +94,14 @@ const esquema = {
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Terminal con las pruebas de Deep Prep en verde y el nombre Samuel Martínez Durán" />
-<meta property="profile:first_name" content="Samuel" />
-<meta property="profile:last_name" content="Martínez Durán" />
+{
+  tipo === "profile" && (
+    <>
+      <meta property="profile:first_name" content="Samuel" />
+      <meta property="profile:last_name" content="Martínez Durán" />
+    </>
+  )
+}
 <meta name="twitter:card" content="summary_large_image" />
 
 {indexable && <script type="application/ld+json" set:html={JSON.stringify(esquema)} />}

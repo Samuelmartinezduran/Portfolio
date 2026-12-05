@@ -420,7 +420,7 @@ const paginaDeepPrep = await (await fetch(`${URL_BASE}proyectos/deep-prep/`)).te
 comprobar(
   "las pruebas de Deep Prep coinciden en terminal, barra de estado, franja, llms.txt y su página",
   n && cifras.estado.some((e) => e.includes(`${n} pruebas`)) && cifras.franja.some((f) => f.includes(n)) &&
-    llms.includes(`${n} (pruebas)`) && llms.includes(`${n} pruebas automatizadas`) && paginaDeepPrep.includes(`${n} pruebas`),
+    llms.includes(`pruebas: ${n}`) && llms.includes(`${n} pruebas automatizadas`) && paginaDeepPrep.includes(`${n} pruebas`),
   JSON.stringify({ n, estado: cifras.estado, franja: cifras.franja }),
 );
 

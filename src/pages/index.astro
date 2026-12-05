@@ -24,6 +24,7 @@ import {
   sobreMi,
 } from "../data/perfil";
 import { gaActivo } from "../lib/analitica";
+import { nodosProyecto } from "../lib/esquema";
 
 const titulo = "Samuel Martínez Durán · Desarrollador web en Vigo";
 const descripcion =
@@ -32,7 +33,6 @@ const descripcion =
 const sitio = Astro.site!;
 const abs = (ruta: string) => new URL(ruta, sitio).href;
 const idPersona = abs("/#samuel");
-const licencias: Record<string, string> = { MIT: "https://opensource.org/licenses/MIT" };
 
 // Datos estructurados propios de la portada: página de perfil, repositorios públicos y el vídeo de Deep Prep.
 const grafo: Record<string, unknown>[] = [
@@ -43,48 +43,13 @@ const grafo: Record<string, unknown>[] = [
     name: titulo,
     description: descripcion,
     inLanguage: "es-ES",
-    // Google pide fecha y hora (ISO 8601 con zona) para ProfilePage.
+    // Google pide fecha y hora (ISO 8601 con zona) para ProfilePage. Creada: cuando se publicó la web actual.
+    dateCreated: "2026-11-08T00:00:00+01:00",
     dateModified: `${actualizada}T00:00:00+01:00`,
     isPartOf: { "@id": abs("/#web") },
     mainEntity: { "@id": idPersona },
   },
-  ...proyectos.flatMap((p) =>
-    p.repo
-      ? [
-          {
-            "@type": "SoftwareSourceCode",
-            "@id": abs(`/#${p.id}`),
-            name: p.nombre,
-            description: p.resumen,
-            url: paginas[p.id] ? abs(`/proyectos/${p.id}/`) : abs(`/#${p.id}`),
-            codeRepository: p.repo.url,
-            programmingLanguage: p.repo.lenguaje,
-            license: licencias[p.repo.licencia] ?? p.repo.licencia,
-            author: { "@id": idPersona },
-            ...(p.video ? { video: { "@id": abs(`/#${p.id}-video`) } } : {}),
-          },
-        ]
-      : [],
-  ),
-  ...proyectos.flatMap((p) =>
-    p.video
-      ? [
-          {
-            "@type": "VideoObject",
-            "@id": abs(`/#${p.id}-video`),
-            name: `${p.nombre} en funcionamiento`,
-            description: p.video.alt,
-            thumbnailUrl: abs(p.video.poster),
-            contentUrl: abs(p.video.src),
-            uploadDate: p.video.fecha,
-            duration: p.video.duracion,
-            width: p.video.ancho,
-            height: p.video.alto,
-            creator: { "@id": idPersona },
-          },
-        ]
-      : [],
-  ),
+  ...proyectos.flatMap((p) => nodosProyecto(p, sitio, paginas[p.id] ? abs(`/proyectos/${p.id}/`) : abs(`/#${p.id}`))),
 ];
 
 const comandos = [
@@ -109,7 +74,7 @@ const archivos = [
 const partirFechas = (fechas: string) => fechas.split(" – ");
 ---
 
-<Pagina titulo={titulo} descripcion={descripcion} grafo={grafo}>
+<Pagina titulo={titulo} descripcion={descripcion} grafo={grafo} tipo="profile">
   <div class="web" data-correo={persona.correo}>
     <!-- Barra de ventana -->
     <Ventana>

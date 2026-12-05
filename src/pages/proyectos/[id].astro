@@ -9,7 +9,8 @@ import Cabecera from "../../components/proyecto/Cabecera.astro";
 import Cifras from "../../components/proyecto/Cifras.astro";
 import Demo from "../../components/proyecto/Demo.astro";
 import { paginas } from "../../data/paginas";
-import { actualizada, proyectos } from "../../data/perfil";
+import { proyectos } from "../../data/perfil";
+import { nodosProyecto } from "../../lib/esquema";
 
 export function getStaticPaths() {
   return proyectos.filter((p) => paginas[p.id]).map((p) => ({ params: { id: p.id } }));
@@ -28,8 +29,6 @@ const siguiente = conPagina[(posicion + 1) % conPagina.length];
 const sitio = Astro.site!;
 const abs = (ruta: string) => new URL(ruta, sitio).href;
 const url = abs(`/proyectos/${id}/`);
-const idPersona = abs("/#samuel");
-const licencias: Record<string, string> = { MIT: "https://opensource.org/licenses/MIT" };
 
 const grafo: Record<string, unknown>[] = [
   {
@@ -39,7 +38,7 @@ const grafo: Record<string, unknown>[] = [
     name: pagina.titulo,
     description: pagina.descripcion,
     inLanguage: "es-ES",
-    dateModified: `${actualizada}T00:00:00+01:00`,
+    dateModified: `${pagina.modificada}T00:00:00+01:00`,
     isPartOf: { "@id": abs("/#web") },
     about: { "@id": abs(`/#${id}`) },
     breadcrumb: { "@id": `${url}#migas` },
@@ -52,39 +51,7 @@ const grafo: Record<string, unknown>[] = [
       { "@type": "ListItem", position: 2, name: p.nombre, item: url },
     ],
   },
-  ...(p.repo
-    ? [
-        {
-          "@type": "SoftwareSourceCode",
-          "@id": abs(`/#${id}`),
-          name: p.nombre,
-          description: p.resumen,
-          url,
-          codeRepository: p.repo.url,
-          programmingLanguage: p.repo.lenguaje,
-          license: licencias[p.repo.licencia] ?? p.repo.licencia,
-          author: { "@id": idPersona },
-          ...(p.video ? { video: { "@id": abs(`/#${id}-video`) } } : {}),
-        },
-      ]
-    : []),
-  ...(p.video
-    ? [
-        {
-          "@type": "VideoObject",
-          "@id": abs(`/#${id}-video`),
-          name: `${p.nombre} en funcionamiento`,
-          description: p.video.alt,
-          thumbnailUrl: abs(p.video.poster),
-          contentUrl: abs(p.video.src),
-          uploadDate: p.video.fecha,
-          duration: p.video.duracion,
-          width: p.video.ancho,
-          height: p.video.alto,
-          creator: { "@id": idPersona },
-        },
-      ]
-    : []),
+  ...nodosProyecto(p, sitio, url),
 ];
 
 const secciones = [

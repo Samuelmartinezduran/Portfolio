@@ -11,15 +11,17 @@ interface Props {
   indexable?: boolean;
   /** Datos estructurados propios de la página. */
   grafo?: Record<string, unknown>[];
+  /** og:type: «profile» solo en la portada, que es la página de perfil. */
+  tipo?: "profile" | "website";
 }
 
-const { titulo, descripcion, indexable = true, grafo = [] } = Astro.props;
+const { titulo, descripcion, indexable = true, grafo = [], tipo } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="es">
   <head>
-    <Cabeza titulo={titulo} descripcion={descripcion} indexable={indexable} grafo={grafo} />
+    <Cabeza titulo={titulo} descripcion={descripcion} indexable={indexable} grafo={grafo} tipo={tipo} />
   </head>
   <body>
     <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>

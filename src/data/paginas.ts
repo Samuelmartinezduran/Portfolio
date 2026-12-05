@@ -14,6 +14,8 @@ export type Decision = {
 export type PaginaProyecto = {
   /** <title> y descripción para buscadores. */
   titulo: string;
+  /** Última vez que cambió el contenido de la página (ISO): lastmod del sitemap y dateModified. */
+  modificada: string;
   descripcion: string;
   /** Cifras de la franja, que en la página pueden ser cuatro. */
   cifras: { valor: string; texto: string }[];
@@ -35,6 +37,7 @@ export type PaginaProyecto = {
 
 export const paginas: Record<string, PaginaProyecto> = {
   "deep-prep": {
+    modificada: "2026-12-05",
     titulo: "Deep Prep · app de escritorio para League of Legends",
     descripcion:
       "Deep Prep prepara cada partida de League of Legends con datos de Master+ y la revisa sola al acabar. Python, Qt Quick y SQLite, con 323 pruebas y código abierto.",
@@ -250,6 +253,7 @@ py -m deepprep --demo`,
   },
 
   agenteval: {
+    modificada: "2026-11-26",
     titulo: "agenteval · framework para evaluar agentes LLM",
     descripcion:
       "agenteval evalúa agentes LLM que usan herramientas: casos en YAML y una nota de 0 a 100 en precisión, calidad y seguridad. Python, FastAPI y React, con licencia MIT.",

@@ -38,8 +38,8 @@ export type Proyecto = {
   stack: string[];
   datos: { valor: string; texto: string }[];
   enlaces: { texto: string; url: string }[];
-  /** Para los datos estructurados (SoftwareSourceCode) de los repositorios públicos. */
-  repo?: { url: string; lenguaje: string; licencia: string };
+  /** Para los datos estructurados (SoftwareSourceCode) de los repositorios públicos y llms.txt. `version`: la última publicada. */
+  repo?: { url: string; lenguaje: string; licencia: string; version?: string };
   /** Demostración que se ve en la página: la grabación, la llamada (`llamada` y `agenda`) o la evaluación. */
   demo: "video" | "llamada" | "evaluacion";
   evaluacion?: Evaluacion;
@@ -90,7 +90,7 @@ export const proyectos: Proyecto[] = [
       { valor: "mypy", texto: "tipado estricto" },
     ],
     enlaces: [{ texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/deep-prep" }],
-    repo: { url: "https://github.com/Samuelmartinezduran/deep-prep", lenguaje: "Python", licencia: "MIT" },
+    repo: { url: "https://github.com/Samuelmartinezduran/deep-prep", lenguaje: "Python", licencia: "MIT", version: "2.2.0" },
     demo: "video",
     video: {
       src: "/proyectos/deep-prep-demo-2-1.mp4",
@@ -150,7 +150,7 @@ export const proyectos: Proyecto[] = [
       { valor: "MIT", texto: "licencia" },
     ],
     enlaces: [{ texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/agenteval" }],
-    repo: { url: "https://github.com/Samuelmartinezduran/agenteval", lenguaje: "Python", licencia: "MIT" },
+    repo: { url: "https://github.com/Samuelmartinezduran/agenteval", lenguaje: "Python", licencia: "MIT", version: "0.1.0" },
     demo: "evaluacion",
     // Caso copiado de examples/suites/weather-agent.yaml (b2cd22a). Pesos del README. Las notas son las de
     // «Ejecuciones recientes» del dashboard con el juez LLM: tres ejecuciones de weather-agent con 100 / 67 / 100
