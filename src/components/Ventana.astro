@@ -14,7 +14,7 @@ const { ruta = "" } = Astro.props;
 <header class="ventana">
   <span class="ventana__puntos" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="mono ventana__ruta">
-    samuel@vigo: {ruta ? <a href="/">~/portfolio</a> : "~/portfolio"}{ruta}
+    <span class="ventana__usuario">samuel@vigo: </span>{ruta ? <a href="/">~/portfolio</a> : "~/portfolio"}{ruta}
   </span>
   <a class="mono ventana__cv" href={persona.cv}>cv.pdf</a>
   <slot />
@@ -46,11 +46,20 @@ const { ruta = "" } = Astro.props;
     background: var(--acento);
   }
 
+  /* Una sola línea: en el móvil se va «samuel@vigo:» y, si aún no cabe, la ruta se corta con «…». */
   .ventana__ruta {
     min-width: 0;
     font-size: 0.8125rem;
     color: var(--texto-2-oscuro);
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 30rem) {
+    .ventana__usuario {
+      display: none;
+    }
   }
 
   .ventana__ruta a {

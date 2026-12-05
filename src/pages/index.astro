@@ -322,7 +322,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
         </ol>
         <p class="mono md" aria-hidden="true">$ cat habilidades.json</p>
         <h3 class="solo-lector">Habilidades</h3>
-        <pre class="mono json">{`{\n${habilidades.map((h) => `  "${h.grupo}": "${h.lista}"`).join(",\n")}\n}`}</pre>
+        <pre class="mono json">{["{", ...habilidades.map((h, j) => `  "${h.grupo}": "${h.lista}"${j < habilidades.length - 1 ? "," : ""}`), "}"].map((l) => <span>{l}</span>)}</pre>
       </section>
 
       <Contacto />
@@ -602,12 +602,6 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
 
   .web[data-atajos="no"] .pista {
     display: none;
-  }
-
-  @media (max-width: 30rem) {
-    .ventana__ruta {
-      display: none;
-    }
   }
 
   .terminal__cuerpo {
@@ -1086,6 +1080,14 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     white-space: pre-wrap;
     color: #fbbf77;
     overflow-x: auto;
+  }
+
+  /* Cada línea del JSON es un bloque con sangría francesa: lo que salta de línea en el móvil queda debajo del
+     valor y no en la columna 0. */
+  .json span {
+    display: block;
+    padding-left: 4ch;
+    text-indent: -4ch;
   }
 
   /* Paleta */
