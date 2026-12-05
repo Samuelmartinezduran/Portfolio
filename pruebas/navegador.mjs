@@ -1,5 +1,7 @@
-// Pruebas de comportamiento de la portada en un navegador real: aviso de cookies y GA4, paleta de
-// comandos, atajos, vídeo y terminal. Uso: `npm run prueba:navegador`.
+// Pruebas en un navegador real. En la portada, el comportamiento: aviso de cookies y GA4, paleta de comandos,
+// atajos, vídeo, llamada, barras y terminal. Después, todas las páginas (portada, proyectos, privacidad, 404):
+// metadatos, datos estructurados, enlaces internos, móvil, movimiento reducido, teclado y que las cifras digan lo
+// mismo en la terminal, la barra de estado, llms.txt y el JSON-LD. Uso: `npm run prueba:navegador`.
 //
 // 1. Compila una copia en dist-prueba/ como si fuera producción en Vercel, con un ID de GA4 falso.
 // 2. La sirve en un puerto local con un servidor estático mínimo.
@@ -42,7 +44,9 @@ const servidor = createServer((peticion, respuesta) => {
   let archivo = join(SALIDA, ruta);
   if (existsSync(archivo) && statSync(archivo).isDirectory()) archivo = join(archivo, "index.html");
   if (!archivo.startsWith(SALIDA) || !existsSync(archivo)) {
-    respuesta.writeHead(404).end("No existe");
+    // Como Vercel: la 404 de Astro con su código.
+    respuesta.writeHead(404, { "Content-Type": tipos[".html"] });
+    createReadStream(join(SALIDA, "404.html")).pipe(respuesta);
     return;
   }
   const tipo = tipos[extname(archivo)] ?? "application/octet-stream";
@@ -286,10 +290,165 @@ comprobar(
   sitemap.includes("/proyectos/deep-prep/") && sitemap.includes("/proyectos/agenteval/"),
 );
 
+// 10. Todas las páginas, una a una: código HTTP, idioma, un solo h1, título y descripción, canónica o noindex,
+// JSON-LD que se puede leer, «Saltar al contenido» con destino, enlaces internos con destino y nada que desborde
+// a 390 px de ancho.
+const paginas = [
+  { ruta: "", estado: 200, indexable: true, h1: "Samuel Martínez Durán." },
+  { ruta: "proyectos/deep-prep/", estado: 200, indexable: true, h1: "Deep Prep" },
+  { ruta: "proyectos/agenteval/", estado: 200, indexable: true, h1: "agenteval" },
+  { ruta: "privacidad/", estado: 200, indexable: false, h1: "Privacidad y cookies." },
+  { ruta: "esta-ruta-no-existe/", estado: 404, indexable: false, h1: "Esta página no existe." },
+];
+const enlacesInternos = new Set();
+for (const { ruta, estado, indexable, h1 } of paginas) {
+  for (const ancho of [1440, 390]) {
+    await pagina.setViewport({ width: ancho, height: 900 });
+    const respuesta = await pagina.goto(`${URL_BASE}${ruta}`, { waitUntil: "networkidle0" });
+    const d = await pagina.evaluate(() => {
+      const meta = (n) => document.querySelector(`meta[name='${n}']`)?.content ?? "";
+      const jsonld = [...document.querySelectorAll("script[type='application/ld+json']")].map((s) => {
+        try {
+          return JSON.parse(s.textContent)["@graph"]?.map((n) => n["@type"]) ?? ["sin @graph"];
+        } catch {
+          return ["JSON roto"];
+        }
+      });
+      return {
+        lang: document.documentElement.lang,
+        h1: [...document.querySelectorAll("h1")].map((h) => h.textContent.replace(/\s+/g, " ").trim()),
+        titulo: document.title,
+        descripcion: meta("description"),
+        robots: meta("robots"),
+        canonica: document.querySelector("link[rel=canonical]")?.href ?? "",
+        ogImagen: document.querySelector("meta[property='og:image']")?.content ?? "",
+        jsonld: jsonld.flat(),
+        saltar: !!document.querySelector(".saltar-contenido") && !!document.getElementById("contenido"),
+        anclas: [...document.querySelectorAll("a[href^='#']")]
+          .map((a) => a.getAttribute("href"))
+          .filter((h) => h.length > 1 && !document.getElementById(h.slice(1))),
+        internos: [...document.querySelectorAll("a[href^='/']")].map((a) => a.getAttribute("href")),
+        desborda: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    const nombre = `/${ruta}${ancho === 390 ? " (390 px)" : ""}`;
+    if (ancho === 390) {
+      comprobar(`${nombre}: nada desborda en el móvil`, d.desborda <= 0, `sobran ${d.desborda} px`);
+      continue;
+    }
+    comprobar(`${nombre}: responde ${estado}`, respuesta.status() === estado, String(respuesta.status()));
+    comprobar(
+      `${nombre}: español, un h1 («${h1}»), título y descripción`,
+      // Título de hasta 65 caracteres; descripción de 50 a 165 en las indexables (las otras no salen en buscadores).
+      d.lang === "es" && d.h1.length === 1 && d.h1[0] === h1 && d.titulo.length > 10 && d.titulo.length <= 65 &&
+        d.descripcion.length > 0 && (!indexable || (d.descripcion.length >= 50 && d.descripcion.length <= 165)),
+      JSON.stringify({ lang: d.lang, h1: d.h1, titulo: d.titulo.length, descripcion: d.descripcion.length }),
+    );
+    comprobar(
+      indexable ? `${nombre}: canónica propia y JSON-LD con Person` : `${nombre}: noindex, sin canónica ni JSON-LD`,
+      indexable
+        ? d.canonica === `https://samuelmartinez.dev/${ruta}` && d.jsonld.includes("Person") && !d.jsonld.includes("JSON roto")
+        : d.robots === "noindex" && !d.canonica && d.jsonld.length === 0,
+      JSON.stringify({ canonica: d.canonica, robots: d.robots, jsonld: d.jsonld }),
+    );
+    comprobar(
+      `${nombre}: «Saltar al contenido», anclas con destino e imagen para redes`,
+      d.saltar && d.anclas.length === 0 && d.ogImagen === "https://samuelmartinez.dev/og.png",
+      JSON.stringify({ saltar: d.saltar, anclasRotas: d.anclas }),
+    );
+    d.internos.forEach((h) => enlacesInternos.add(h.split("#")[0]));
+  }
+}
+await pagina.setViewport({ width: 1440, height: 900 });
+
+// 11. Cada enlace interno de todas las páginas, y cada URL del sitemap, existe; el sitemap coincide con las
+// canónicas y robots.txt lo anuncia.
+const rotos = [];
+for (const h of enlacesInternos) {
+  const r = await fetch(new URL(h, URL_BASE));
+  if (!r.ok) rotos.push(`${r.status} ${h}`);
+}
+comprobar(`los ${enlacesInternos.size} enlaces internos responden 200`, rotos.length === 0, rotos.join(" | "));
+const urlsSitemap = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+comprobar(
+  "el sitemap lista justo las páginas indexables",
+  urlsSitemap.join(",") === paginas.filter((p) => p.indexable).map((p) => `https://samuelmartinez.dev/${p.ruta}`).join(","),
+  urlsSitemap.join(","),
+);
+const robots = await (await fetch(`${URL_BASE}robots.txt`)).text();
+comprobar("robots.txt deja pasar a todos y anuncia el sitemap", /User-agent: \*\s+Allow: \//.test(robots) && robots.includes("Sitemap: https://samuelmartinez.dev/sitemap.xml"));
+
+// 12. La 404 enseña la ruta que se pidió y lleva a la portada.
+await pagina.goto(`${URL_BASE}una/ruta/inventada`, { waitUntil: "networkidle0" });
+const ruta404 = await pagina.$$eval("[data-ruta]", (es) => es.map((e) => e.textContent));
+comprobar("la 404 enseña la ruta pedida", ruta404.length === 2 && ruta404.every((r) => r === "/una/ruta/inventada"), ruta404.join(","));
+
+// 13. Privacidad: con GA4 explica Google Analytics, su botón reabre el aviso y el prompt lleva a la portada.
+await pagina.goto(`${URL_BASE}privacidad/`, { waitUntil: "networkidle0" });
+const privacidad = await pagina.evaluate(() => ({
+  ga: document.body.textContent.includes("Google Analytics"),
+  volver: document.querySelector(".volver")?.getAttribute("href"),
+}));
+await pagina.click("main [data-cookies]");
+comprobar(
+  "privacidad: explica GA4, su botón reabre el aviso y el prompt lleva a la portada",
+  privacidad.ga && privacidad.volver === "/" && (await visible("[data-consentimiento]")),
+  JSON.stringify(privacidad),
+);
+
+// 14. Teclado: el primer Tab enseña «Saltar al contenido», y al pulsarlo el foco pasa al contenido.
+await pagina.goto(URL_BASE, { waitUntil: "networkidle0" });
+await pagina.keyboard.press("Tab");
+const saltarVisible = await pagina.evaluate(() => {
+  const a = document.activeElement;
+  return a?.classList.contains("saltar-contenido") && a.getBoundingClientRect().top >= 0;
+});
+await pagina.keyboard.press("Enter");
+const trasSaltar = await pagina.evaluate(() => location.hash);
+comprobar("el primer Tab enseña «Saltar al contenido» y lleva a #contenido", saltarVisible && trasSaltar === "#contenido", `${saltarVisible} ${trasSaltar}`);
+
+// 15. Las cifras dicen lo mismo en todas partes: la salida de la terminal, la barra de estado, la franja de Deep
+// Prep, llms.txt y la descripción de su página.
+const cifras = await pagina.evaluate(() => ({
+  terminal: document.querySelector("[data-terminal]").textContent.match(/Ran (\d+) tests/)?.[1],
+  estado: [...document.querySelectorAll(".estado span")].map((s) => s.textContent),
+  franja: [...document.querySelectorAll("#deep-prep .cifras div")].map((d) => d.textContent.replace(/\s+/g, " ").trim()),
+}));
+const llms = await (await fetch(`${URL_BASE}llms.txt`)).text();
+const n = cifras.terminal;
+const paginaDeepPrep = await (await fetch(`${URL_BASE}proyectos/deep-prep/`)).text();
+comprobar(
+  "las pruebas de Deep Prep coinciden en terminal, barra de estado, franja, llms.txt y su página",
+  n && cifras.estado.some((e) => e.includes(`${n} pruebas`)) && cifras.franja.some((f) => f.includes(n)) &&
+    llms.includes(`${n} (pruebas)`) && llms.includes(`${n} pruebas automatizadas`) && paginaDeepPrep.includes(`${n} pruebas`),
+  JSON.stringify({ n, estado: cifras.estado, franja: cifras.franja }),
+);
+
+// 16. Con movimiento reducido: la terminal sale entera de golpe, sin «Saltar animación», y el vídeo no arranca solo.
+const quieta = await navegador.newPage();
+await quieta.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+await quieta.setViewport({ width: 1440, height: 900 });
+await quieta.goto(URL_BASE, { waitUntil: "networkidle0" });
+await quieta.$eval("[data-video] video", (v) => v.scrollIntoView({ block: "center" }));
+await new Promise((r) => setTimeout(r, 1500));
+const reducido = await quieta.evaluate(() => ({
+  animando: document.querySelector("[data-terminal]").classList.contains("animando"),
+  saltar: document.querySelector("[data-saltar]").hidden,
+  video: document.querySelector("[data-video] video").paused,
+  barras: [...document.querySelectorAll("[data-evaluacion] .barras__pista i")].every((i) => i.getBoundingClientRect().width > 0),
+}));
+comprobar(
+  "con movimiento reducido la terminal sale entera, el vídeo no arranca y las barras ya están llenas",
+  !reducido.animando && reducido.saltar && reducido.video && reducido.barras,
+  JSON.stringify(reducido),
+);
+await quieta.close();
+
 comprobar("sin errores en la consola", errores.length === 0, errores.join(" | "));
-const ajenas = fallidas.filter((f) => !f.includes("/_vercel/insights/"));
+// Fuera quedan el script de Vercel (solo existe en Vercel) y la 404, que se pide a propósito.
+const ajenas = fallidas.filter((f) => !f.includes("/_vercel/insights/") && !/no-existe|inventada/.test(f));
 comprobar("sin recursos rotos (salvo el script de Vercel, que solo existe en Vercel)", ajenas.length === 0, ajenas.join(" | "));
-console.log("404 de Vercel Analytics (esperados fuera de Vercel):", fallidas.length - ajenas.length);
+console.log("404 de Vercel Analytics (esperados fuera de Vercel):", fallidas.filter((f) => f.includes("/_vercel/insights/")).length);
 
 await navegador.close();
 servidor.close();
