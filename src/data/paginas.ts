@@ -22,8 +22,8 @@ export type PaginaProyecto = {
   tabla?: { titulo: string; columnas: string[]; filas: string[][] };
   /** Bloques de código opcionales bajo la introducción (por ejemplo, un contrato). */
   ejemplos?: { etiqueta: string; codigo: string }[];
-  /** Captura real opcional bajo la introducción. */
-  captura?: { src: string; ancho: number; alto: number; alt: string; pie: string };
+  /** Captura real opcional bajo la introducción; `pequena` es la misma a 800 px de ancho, para el móvil (srcset). */
+  captura?: { src: string; pequena?: string; ancho: number; alto: number; alt: string; pie: string };
   flujo: { titulo: string; pasos: Paso[] };
   capas: { intro: string; filas: { nombre: string; donde: string; texto: string }[] };
   decisiones: Decision[];
@@ -50,6 +50,7 @@ export const paginas: Record<string, PaginaProyecto> = {
     ],
     captura: {
       src: "/proyectos/deep-prep-revision-2-1.webp",
+      pequena: "/proyectos/deep-prep-revision-2-1-800.webp",
       ancho: 1200,
       alto: 1056,
       alt: "Pantalla de Revisiones de Deep Prep 2.1: tendencias de la temporada, el mapa de dónde mueres con las muertes de la partida elegida en violeta y la revisión de una derrota con la diferencia de oro minuto a minuto",

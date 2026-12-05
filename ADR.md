@@ -280,3 +280,13 @@
 - **Decision:** La experiencia en Asomados pasa de «sep. – dic. 2026» a «sep. 2026 – actualidad», en la web (sin `fin` en `perfil.ts`; el `git log` de la portada solo pone `<time>` en las fechas que existen) y en el CV.
 - **Reason:** Sigue en Asomados después de las prácticas. Con «dic. 2026», a partir de enero la web y el CV dirían que ya no está allí, mientras la ficha dice «ahora: Desarrollador web en Asomados» y los datos estructurados lo ponen en `worksFor`.
 - **Source:** Samuel (sigue en Asomados), vía la sesión del repaso; Agent assumption (cómo escribirlo).
+
+## Captura de Revisiones en dos tamaños
+- **Decision:** La captura de la página de Deep Prep lleva `srcset` con una versión de 800 px (`deep-prep-revision-2-1-800.webp`, 26 KB frente a 50 KB). El campo `pequena` de `captura` en `paginas.ts` es opcional.
+- **Reason:** Lighthouse en móvil marcaba unos 40 KB de más: la imagen se ve a unos 380 px de ancho. Con pantallas de densidad 2 o menos se baja la pequeña; en las de más densidad, y al pulsarla, la grande, que es la que se lee bien.
+- **Source:** Agent assumption (repaso del 05/12/2026).
+
+## CSS en archivos, no dentro del HTML (medido)
+- **Decision:** Se queda `inlineStylesheets` por defecto de Astro (los CSS grandes van en archivos con hash y caché de un año). Tampoco se precarga el póster del vídeo en la página de Deep Prep.
+- **Reason:** Lighthouse marcaba los tres CSS como «render-blocking» (unos 270 ms estimados). Se probó con 5 pasadas alternas en móvil: con todo el CSS dentro del HTML el FCP casi no cambia (1 233 frente a 1 354 ms en la portada; 1 330 frente a 1 203 en Deep Prep), pero el TBT sube de 0 a unos 150 ms y la nota de rendimiento baja de 100 a 98. La precarga del póster con `fetchpriority="high"` dejó el LCP igual (1 579 frente a 1 585 ms). Ninguno de los dos compensa.
+- **Source:** Agent assumption (repaso del 05/12/2026), con las mediciones en `docs/REPASO-2026-12.md`.

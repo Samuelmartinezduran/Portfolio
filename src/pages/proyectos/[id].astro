@@ -160,6 +160,8 @@ const consola = pagina.pruebalo.comandos
                 <a href={pagina.captura.src}>
                   <img
                     src={pagina.captura.src}
+                    srcset={pagina.captura.pequena ? `${pagina.captura.pequena} 800w, ${pagina.captura.src} ${pagina.captura.ancho}w` : undefined}
+                    sizes={pagina.captura.pequena ? "(min-width: 64rem) 50rem, calc(100vw - 2rem)" : undefined}
                     width={pagina.captura.ancho}
                     height={pagina.captura.alto}
                     alt={pagina.captura.alt}
