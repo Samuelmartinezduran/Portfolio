@@ -270,3 +270,8 @@
   - **Lowmark** cumple dos de las tres condiciones de `docs/PUNTUACION-PROYECTOS-2026-11-13.md`: repositorio limpio (historial reescrito) y sin el nombre de plantilla. No hay demo pública; funciona en local con Docker, y la web no dice otra cosa.
 - **Reason:** Samuel lo tenía anotado en Desk («Añadir apartado «Otros proyectos» en samuelmartinez.dev») y pidió hacerlo. La nota de 5,5 era del código anterior a la reforma.
 - **Source:** Samuel (29/11/2026); Agent assumption (los textos y no enlazar Desk). Cifras: Desk, 49 pruebas con `npm test` en 78e59a0; Lowmark, 282 = 171 de Python, 98 del frontend y 13 de Rust, en 3b9f6f1.
+
+## Deep Prep 2.2.0
+- **Decision:** La web, `llms.txt`, `og.png` (desde `docs/og.html`) y el CV pasan a la versión 2.2.0 de Deep Prep (main, f53a9e5, publicada el 05/12/2026): 323 pruebas en 18 archivos (66 de la interfaz), 78,1 % de cobertura y mypy sin errores en 59 archivos, medidas ejecutándolas ese día sobre una copia de f53a9e5 («Ran 323 tests in 24.403s»). La página del proyecto cuenta el reproductor de las partidas grabadas (introducción, flujo, capas, calidad) y gana la decisión «Un reproductor que encadena los trozos», sacada de `docs/ARQUITECTURA.md` (4.14). El vídeo sigue siendo el de la 2.1 y su pie lo dice.
+- **Reason:** Repaso de diciembre: la web decía 281 pruebas y 76,9 % de la 2.1.0. El README de deep-prep aún no tenía las cifras nuevas en su cabecera, así que se midieron aquí y no se copiaron.
+- **Source:** Agent assumption (repaso del 05/12/2026).

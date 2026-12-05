@@ -1,5 +1,5 @@
 // Páginas de proyecto (/proyectos/<id>/). Todo sale de los repositorios: Deep Prep de su README y de
-// docs/ARQUITECTURA.md (main, 74a1439, versión 2.1.0); agenteval de su README, ADR.md, el código de
+// docs/ARQUITECTURA.md (main, f53a9e5, versión 2.2.0); agenteval de su README, ADR.md, el código de
 // packages/core y la CI (main, b2cd22a, versión 0.1.0). Si cambia una cifra en el repo, cambiarla aquí.
 // El asistente telefónico no tiene página todavía: su código está en el Mac.
 
@@ -37,16 +37,16 @@ export const paginas: Record<string, PaginaProyecto> = {
   "deep-prep": {
     titulo: "Deep Prep · app de escritorio para League of Legends",
     descripcion:
-      "Deep Prep prepara cada partida de League of Legends con datos de Master+ y la revisa sola al acabar. Python, Qt Quick y SQLite, con 281 pruebas y código abierto.",
+      "Deep Prep prepara cada partida de League of Legends con datos de Master+ y la revisa sola al acabar. Python, Qt Quick y SQLite, con 323 pruebas y código abierto.",
     cifras: [
-      { valor: "281", texto: "pruebas de Python" },
-      { valor: "59", texto: "de ellas, de la interfaz" },
-      { valor: "76,9 %", texto: "cobertura" },
+      { valor: "323", texto: "pruebas de Python" },
+      { valor: "66", texto: "de ellas, de la interfaz" },
+      { valor: "78,1 %", texto: "cobertura" },
       { valor: "1", texto: "dependencia de ejecución" },
     ],
     intro: [
       "Deep Prep es una app de escritorio para Windows que acompaña cada partida de League of Legends en tres momentos: la prepara con datos de partidas de Master o más, enseña un panel encima del juego mientras juegas y, al acabar, la revisa sola, con un clip de cada muerte.",
-      "Empezó como Porofesor, una herramienta para mí y unos amigos que reciben las versiones solas. La 2.0 la rehíce como proyecto de código abierto: paquete nuevo, pruebas de caracterización antes de reordenar nada, tipos estrictos, integración continua, un modo demo y una versión puente para que las copias 1.0 se pasaran solas. En la 2.1 cambié el panel web por una interfaz nativa con Qt Quick y adapté el panel a tu posición y al modo de juego.",
+      "Empezó como Porofesor, una herramienta para mí y unos amigos que reciben las versiones solas. La 2.0 la rehíce como proyecto de código abierto: paquete nuevo, pruebas de caracterización antes de reordenar nada, tipos estrictos, integración continua, un modo demo y una versión puente para que las copias 1.0 se pasaran solas. En la 2.1 cambié el panel web por una interfaz nativa con Qt Quick y adapté el panel a tu posición y al modo de juego. La 2.2 trae un reproductor de las partidas grabadas dentro de la app, en el reloj de la partida, y un tope de espacio para las grabaciones que ya no se puede quitar.",
     ],
     captura: {
       src: "/proyectos/deep-prep-revision-2-1.webp",
@@ -107,13 +107,13 @@ export const paginas: Record<string, PaginaProyecto> = {
         {
           nombre: "Después",
           texto:
-            "Cuando Riot publica la partida (hasta 20 intentos, uno por minuto), la revisa, guarda los LP y recorta un clip por muerte, 20 s antes y 4 s después, a prioridad mínima. Fuera de la Grieta no se graba ni se revisa.",
+            "Cuando Riot publica la partida (hasta 20 intentos, uno por minuto), la revisa, guarda los LP y recorta un clip por muerte, 20 s antes y 4 s después, a prioridad mínima. La partida entera se ve en el reproductor de la app, con tus muertes marcadas; desde la revisión, cada muerte se abre 15 s antes. Fuera de la Grieta no se graba ni se revisa.",
         },
       ],
     },
     capas: {
       intro:
-        "Python 3.14 con una sola dependencia de ejecución, PySide6-Essentials (Qt Quick). Lo demás es biblioteca estándar (http.server, sqlite3, urllib, ctypes) y un ffmpeg dentro del paquete. 40 módulos de Python, unas 10 700 líneas, y 57 archivos de QML, unas 7 000. El código va por capas, de más estable a más pegado a Windows.",
+        "Python 3.14 con una sola dependencia de ejecución, PySide6: los módulos esenciales de Qt Quick y, de los complementos, solo Qt Multimedia, para el reproductor. Lo demás es biblioteca estándar (http.server, sqlite3, urllib, ctypes) y un ffmpeg dentro del paquete. 41 módulos de Python, unas 11 500 líneas, y 59 archivos de QML, unas 7 900. El código va por capas, de más estable a más pegado a Windows.",
       filas: [
         {
           nombre: "Composición",
@@ -135,14 +135,14 @@ export const paginas: Record<string, PaginaProyecto> = {
         },
         {
           nombre: "Windows",
-          donde: "overlay.py · grabacion.py · clips.py · actualizador.py",
-          texto: "La ventana encima del juego, la grabación con ffmpeg, los recortes y las actualizaciones.",
+          donde: "overlay.py · grabacion.py · grabaciones.py · clips.py · actualizador.py",
+          texto: "La ventana encima del juego, la grabación con ffmpeg y su tope de espacio, los recortes y las actualizaciones.",
         },
         {
           nombre: "Interfaz",
           donde: "nativa/ · qml/ · servidor.py",
           texto:
-            "Dos ventanas de Qt Quick, la principal y el overlay. Lo que se escribe en pantalla se prepara en Python (vistas.py, probado sin Qt) y el QML solo lo coloca; servidor.py queda como canal de control.",
+            "Dos ventanas de Qt Quick, la principal y el overlay, y el reproductor de las grabaciones con Qt Multimedia. Lo que se escribe en pantalla se prepara en Python (vistas.py, probado sin Qt) y el QML solo lo coloca; servidor.py queda como canal de control.",
         },
       ],
     },
@@ -194,6 +194,15 @@ export const paginas: Record<string, PaginaProyecto> = {
         ],
       },
       {
+        titulo: "Un reproductor que encadena los trozos",
+        decision:
+          "Desde la 2.2 la partida grabada se ve dentro de la app. El reproductor (Qt Multimedia, con Media Foundation de Windows) recibe los trozos en orden con dónde empieza cada uno y los encadena: al acabar uno carga el siguiente, y un salto carga el trozo que lo tiene. Cada trozo empieza en el reloj de la partida, así que tus muertes caen en la barra de tiempo donde mueres.",
+        notas: [
+          { etiqueta: "Descartado", texto: "Juntar los trozos en un solo archivo al acabar y abrirlo con el reproductor de Windows: el doble de disco mientras se copia, y desde fuera no se puede saltar a una muerte. O el reproductor de Qt con su propio FFmpeg: unos 20 MB más, cuando Media Foundation ya lee los MKV que graba la app." },
+          { etiqueta: "Coste", texto: "El paquete lleva los complementos de PySide6 solo por Qt Multimedia (al empaquetar se quita el resto), y un trozo recién cargado y en pausa sale en negro con Media Foundation: el reproductor lo arranca un instante y lo para." },
+        ],
+      },
+      {
         titulo: "Una versión puente de Porofesor a Deep Prep",
         decision:
           "Las copias 1.0 buscan un Porofesor.exe en otro repositorio, y eso no se puede cambiar en lo ya instalado. Allí publiqué una copia byte a byte de DeepPrep.exe con ese nombre; al instalarse, muda los datos, la carpeta y los accesos directos. Lo cubren 26 pruebas.",
@@ -204,17 +213,17 @@ export const paginas: Record<string, PaginaProyecto> = {
       },
     ],
     calidad: {
-      medido: "Medido sobre main, versión 2.1.0.",
+      medido: "Medido sobre main, versión 2.2.0, el 5 de diciembre de 2026.",
       filas: [
-        { que: "Pruebas de Python", cifra: "281 en 16 archivos", como: "py -X utf8 -m unittest discover -s tests -t ." },
+        { que: "Pruebas de Python", cifra: "323 en 18 archivos", como: "py -X utf8 -m unittest discover -s tests -t ." },
         { que: "De caracterización", cifra: "12, contra 12 JSON esperados", como: "tests/test_caracterizacion.py" },
-        { que: "De la interfaz", cifra: "59, las de Qt sin pantalla", como: "tests/test_nativa.py" },
-        { que: "Cobertura", cifra: "76,9 %, con un mínimo del 70 %", como: "coverage run … && coverage report" },
-        { que: "Tipos", cifra: "mypy estricto, 0 errores en 57 archivos", como: "mypy" },
+        { que: "De la interfaz", cifra: "66, las de Qt sin pantalla", como: "tests/test_nativa.py" },
+        { que: "Cobertura", cifra: "78,1 %, con un mínimo del 70 %", como: "coverage run … && coverage report" },
+        { que: "Tipos", cifra: "mypy estricto, 0 errores en 59 archivos", como: "mypy" },
         { que: "Lint y formato", cifra: "ruff, 0 avisos", como: "ruff check . && ruff format --check ." },
         { que: "CI", cifra: "Windows con Python 3.14", como: "GitHub Actions" },
       ],
-      nota: "Antes de reordenar el código fijé con pruebas de caracterización lo que salía de las funciones grandes; con esa red partí la clase principal y ninguna función pasa de 50 líneas. Las pruebas de la interfaz cargan entera la de Qt sin pantalla, con todas las escenas de la demo, y fallan si Qt da un solo aviso. La lógica pura supera el 93 % de cobertura; lo que habla con Windows o con la red se queda por debajo (cliente del LoL 18,5 %, grabación 36,9 %) y lo pruebo a mano con el cliente real. Es el hueco principal.",
+      nota: "Antes de reordenar el código fijé con pruebas de caracterización lo que salía de las funciones grandes; con esa red partí la clase principal y ninguna función pasa de 50 líneas. Las pruebas de la interfaz cargan entera la de Qt sin pantalla, con todas las escenas de la demo y el reproductor encadenando dos vídeos de verdad, y fallan si Qt da un solo aviso. La lógica pura supera el 93 % de cobertura; lo que habla con Windows o con la red se queda por debajo (cliente del LoL 18,5 %, grabación 48,0 %) y lo pruebo a mano con el cliente real. Es el hueco principal.",
     },
     limites: [
       "Las actualizaciones no están firmadas: la huella SHA-256 detecta una descarga rota, no una versión maliciosa.",

@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-11-29";
+export const actualizada = "2026-12-05";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -21,7 +21,7 @@ export const persona = {
 // Bloque «sobre mí»: un párrafo que se entiende solo (unas 150 palabras), en primera persona y con
 // nombre completo y ubicación para que buscadores y asistentes de IA puedan citarlo tal cual.
 export const sobreMi =
-  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin tres proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (281 pruebas automatizadas y un 76,9 % de cobertura); un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
+  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin tres proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (323 pruebas automatizadas y un 78,1 % de cobertura); un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
 
 export const datosPersonales = [
   { clave: "ubicación", valor: "Vigo, Galicia (España) · presencial, híbrido o remoto" },
@@ -79,14 +79,14 @@ export const proyectos: Proyecto[] = [
     resumen:
       "Compañero para League of Legends: estudia al rival antes de la partida, muestra un overlay durante ella y, al terminar, prepara una revisión con la grabación y un clip de cada muerte.",
     detalle: [
-      "Publicada con instalador y actualizador automático, y con usuarios desde la versión 1.0. La 2.0 trajo una versión puente para que las 1.0 se actualizaran solas; la 2.1 cambia el panel web por una interfaz nativa con Qt Quick y adapta el panel a tu posición y al modo de juego.",
+      "Publicada con instalador y actualizador automático, y con usuarios desde la versión 1.0. La 2.0 trajo una versión puente para que las 1.0 se actualizaran solas; la 2.1 cambió el panel web por una interfaz nativa con Qt Quick, y la 2.2 añade un reproductor de las partidas grabadas, con tus muertes marcadas en la barra de tiempo.",
       "Cumple las normas de Riot para aplicaciones de terceros: el filtro que decide qué se puede mostrar en cada momento está en el motor, no en la interfaz.",
     ],
     stack: ["Python", "Qt Quick (PySide6)", "SQLite", "API de Riot", "ffmpeg", "GitHub Actions"],
-    // Medido en main (74a1439, versión 2.1.0) el 15/11/2026: 281 pruebas (59 de la interfaz), 76,9 % de cobertura.
+    // Medido en main (f53a9e5, versión 2.2.0) el 05/12/2026: 323 pruebas (66 de la interfaz), 78,1 % de cobertura.
     datos: [
-      { valor: "281", texto: "pruebas" },
-      { valor: "76,9 %", texto: "cobertura" },
+      { valor: "323", texto: "pruebas" },
+      { valor: "78,1 %", texto: "cobertura" },
       { valor: "mypy", texto: "tipado estricto" },
     ],
     enlaces: [{ texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/deep-prep" }],
@@ -306,7 +306,7 @@ export const temas = ["Python", "TypeScript", "Desarrollo web", "Agentes de IA",
 
 // Salidas reales de las pruebas de cada proyecto, para la terminal de la portada. Las carpetas usan el
 // identificador de cada proyecto en la web (el del asistente es privado y en disco se llama de otra forma).
-// - Deep Prep: main en 74a1439 (versión 2.1.0), ejecutado el 15/11/2026.
+// - Deep Prep: main en f53a9e5 (versión 2.2.0), ejecutado el 05/12/2026.
 // - Asistente: `supabase test db` según su TASKS.md del 05/11/2026 (15 archivos, 499 pruebas).
 // - agenteval: suite de ejemplo con el juez heurístico (sin clave de API), ejecutada el 08/11/2026 en b2cd22a.
 //   El 87 del dashboard es otra ejecución, con el juez LLM.
@@ -315,7 +315,7 @@ export const sesionTerminal: { comando: string; salida: Salida }[] = [
   { comando: "whoami", salida: { lineas: ["Samuel Martínez Durán · desarrollador web · Vigo"] } },
   {
     comando: "cd ~/deep-prep && python -m unittest discover -s tests -t .",
-    salida: { lineas: ["Ran 281 tests in 17.131s", "", "OK"] },
+    salida: { lineas: ["Ran 323 tests in 24.403s", "", "OK"] },
   },
   {
     comando: "cd ~/asistente-reservas && supabase test db",
@@ -342,4 +342,4 @@ export const sesionTerminal: { comando: string; salida: Salida }[] = [
 ];
 
 /** Resumen de la barra de estado: coincide con las salidas de la terminal. */
-export const estado = ["281 pruebas", "499 pruebas", "3/3 casos"];
+export const estado = ["323 pruebas", "499 pruebas", "3/3 casos"];
