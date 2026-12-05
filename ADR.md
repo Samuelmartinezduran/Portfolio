@@ -306,3 +306,8 @@
   - El cursor parpadea 4 s en vez de 8 (2.2.2 pide que no pase de 5). Matiza «Accesibilidad y estabilidad de la portada».
 - **Reason:** Lighthouse daba 100, pero no recorre la página con el teclado ni mira qué tapa qué.
 - **Source:** Agent assumption (repaso del 05/12/2026).
+
+## Dependencias: versiones con dos semanas
+- **Decision:** Astro pasa de 7.4.7 a 7.4.13 y puppeteer-core (solo para las pruebas) de 24.10.0 a 25.18.1. Se eligen las últimas versiones con al menos dos semanas publicadas, no las más nuevas (Astro 7.4.14 y puppeteer-core 26.0.0 tenían 4 y 3 días). TypeScript se queda en 5.9: la 7 es otra implementación y `@astrojs/check` aún pide la 5. Las versiones siguen fijadas sin `^`.
+- **Reason:** `npm audit` daba 3 avisos altos (`basic-ftp`, `extract-zip` y `ws`), todos de puppeteer-core 24, que solo se usa en las pruebas y nunca llega a la web; con la 25.18.1 sale 0. Dejar pasar dos semanas reduce el riesgo de instalar una versión comprometida antes de que alguien lo detecte.
+- **Source:** Agent assumption (repaso del 05/12/2026).
