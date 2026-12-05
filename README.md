@@ -1,20 +1,20 @@
 # samuelmartinez.dev
 
-Portfolio de Samuel Martínez Durán para buscar empleo como desarrollador. Una sola página estática hecha con
-Astro que se presenta como una herramienta de desarrollador: una terminal que ejecuta las pruebas reales de sus
-proyectos, paleta de comandos (Ctrl/Cmd+K) y los proyectos como archivos abiertos. Se publica en Vercel desde la
-rama `main`.
+Portfolio de Samuel Martínez Durán, desarrollador web. Web estática hecha con Astro que se presenta como una
+herramienta de desarrollador: una terminal que ejecuta las pruebas reales de sus proyectos, paleta de comandos
+(Ctrl/Cmd+K) y los proyectos como archivos abiertos, con una página propia para Deep Prep y agenteval. Se publica
+en Vercel desde la rama `main`.
 
 ## Desarrollo
 
-Requiere Node.js 22.12 o superior.
+Requiere Node.js 22.12 o superior dentro de la 22, o la 24 (la que usa Vercel; ver `engines` en `package.json`).
 
 ```sh
 npm ci
 npm run dev      # http://localhost:4321
 npm run verify             # astro check + astro build
 npm run preview            # sirve dist/ después de compilar
-npm run prueba:navegador   # 34 pruebas de comportamiento en Edge o Chrome (ver «Pruebas»)
+npm run prueba:navegador   # 67 pruebas en Edge o Chrome (ver «Pruebas»)
 ```
 
 ## Dónde está cada cosa
@@ -26,7 +26,7 @@ npm run prueba:navegador   # 34 pruebas de comportamiento en Edge o Chrome (ver 
 | Páginas de proyecto y su contenido | `src/pages/proyectos/[id].astro` y `src/data/paginas.ts` (sale de los repositorios) |
 | Cabecera, demostración y cifras de un proyecto (portada y su página) | `src/components/proyecto/` |
 | Barra de ventana y cierre con el contacto y el pie | `src/components/Ventana.astro` y `src/components/Contacto.astro` |
-| Metadatos, Open Graph, datos estructurados y Vercel Web Analytics | `src/components/Cabeza.astro` |
+| Metadatos, Open Graph, datos estructurados y Vercel Web Analytics | `src/components/Cabeza.astro` (los nodos de cada proyecto, en `src/lib/esquema.ts`) |
 | Aviso de cookies y carga de GA4 | `src/components/Consentimiento.astro` |
 | ID de GA4 y cuándo se carga cada analítica | `src/lib/analitica.ts` |
 | Documento HTML común | `src/layouts/Pagina.astro` |
@@ -36,7 +36,7 @@ npm run prueba:navegador   # 34 pruebas de comportamiento en Edge o Chrome (ver 
 | Fuentes, colores y piezas comunes | `src/styles/global.css` (reglas en `DESIGN.md`) |
 | `llms.txt` y `sitemap.xml` | `src/pages/llms.txt.ts` y `src/pages/sitemap.xml.ts`, generados con los mismos datos |
 | Vídeo de Deep Prep y capturas | `public/proyectos/` (MP4 y WebP; el vídeo de la 2.1 se monta con capturas de su interfaz de Qt, ver ADR; el mismo montaje es `docs/img/demo.gif` de deep-prep) |
-| CV en PDF | `public/cv/CV_Samuel_Martinez_Duran.pdf`, copia del de `~/Documents/CV` en el Mac |
+| CV en PDF | `public/cv/CV_Samuel_Martinez_Duran.pdf`, copia del de `Documents/CV` (el original es `cv.html`, con su README) |
 | Imagen para redes | `public/og.png` (1200 × 630, estilo terminal), hecha con `docs/og.html` |
 | Redirecciones de las páginas antiguas y caché | `vercel.json` |
 
@@ -61,16 +61,28 @@ falta las variables `RESEND_API_KEY`, `CONTACT_EMAIL` ni `VITE_GA_MEASUREMENT_ID
 
 ## Pruebas
 
-`npm run prueba:navegador` compila una copia con un ID de GA4 falso, la sirve en local y la recorre con el
-navegador del sistema (Edge en Windows, Chrome en macOS; otro con `NAVEGADOR=/ruta`). Comprueba el aviso de
-cookies, que GA4 no se carga sin aceptar, la paleta, los atajos, el vídeo y sus fases, la llamada del asistente, las
-barras de agenteval, las páginas de proyecto (h1, canónica, migas, siguiente proyecto y sitemap) y que no haya errores. Pasarlas antes
-de publicar cambios en los scripts.
+`npm run prueba:navegador` compila una copia con un ID de GA4 falso, la sirve en local (con la 404 de Astro, como
+Vercel) y la recorre con el navegador del sistema (Edge en Windows, Chrome en macOS; otro con `NAVEGADOR=/ruta`).
+
+- **Portada:** el aviso de cookies, que GA4 no se carga sin aceptar, la paleta, los atajos, el vídeo y sus fases, la
+  llamada del asistente, las barras de agenteval, «Otros proyectos» y la terminal.
+- **Todas las páginas** (portada, proyectos, privacidad y 404), a 1440 y 390 px: código HTTP, idioma, un h1,
+  título y descripción, canónica o `noindex`, JSON-LD legible, «Saltar al contenido», anclas y enlaces internos con
+  destino y que nada desborde en el móvil; el sitemap y `robots.txt`; la 404 con la ruta pedida y el botón de
+  cookies de `/privacidad/`.
+- **Teclado y movimiento reducido:** el primer Tab enseña «Saltar al contenido»; con `prefers-reduced-motion` la
+  terminal sale entera y el vídeo no arranca solo.
+- **Cifras:** las pruebas de Deep Prep dicen lo mismo en la terminal, la barra de estado, la franja, `llms.txt` y su
+  página.
+- Que no haya errores en la consola ni recursos rotos.
+
+Pasarlas antes de publicar cambios en los scripts o en las cifras.
 
 ## Revisiones
 
 - `docs/REVISION-2026-11-08.md`: coherencia, SEO, GEO, accesibilidad y analítica, con Lighthouse antes y después.
 - `docs/AUDITORIA-2026-11-13.md`: GA4, Search Console, Vercel Web Analytics y Lighthouse sobre producción, cinco días después de publicar.
+- `docs/REPASO-2026-12.md`: repaso de diciembre (contenido al día, rendimiento, accesibilidad, SEO y GEO, pruebas y dependencias).
 
 ## Decisiones
 
