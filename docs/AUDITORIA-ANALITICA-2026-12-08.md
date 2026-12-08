@@ -36,3 +36,9 @@ Periodo: 8 nov – 8 dic 2026 (30 días, desde la publicación). Fuentes: códig
 
 - La conservación de 2 meses limita las exploraciones de GA4 a 2 meses, pero los informes estándar no se ven afectados y es lo que promete `/privacidad/`.
 - No se pasa al modo de consentimiento «avanzado» (pings sin cookies): con este volumen GA4 no modela nada y en España es discutible.
+
+## Arreglado el mismo día
+
+- **1:** dimensiones personalizadas de evento «Comando» (`comando`) y «Vía de contacto» (`via`) creadas en GA4. Solo cuentan desde hoy: los eventos anteriores no las rellenan.
+- **2:** marca `?yo` / `?yo=no` (commit `bd48a8e`, ADR «Excluir mis visitas de la analítica») y filtro «Internal Traffic» de GA4 pasado a **Activo**. El Chrome del PC ya está marcado. Falta abrir `https://samuelmartinez.dev/?yo` una vez en el móvil, el Mac y cualquier otro navegador que uses.
+- 3 y 4 quedan como propuesta.
