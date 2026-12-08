@@ -17,6 +17,14 @@ export const VERSION_CONSENTIMIENTO = 1;
 /** Meses tras los que se vuelve a preguntar. La AEPD recomienda no pasar de 24. */
 export const MESES_VALIDEZ = 12;
 
+/**
+ * Clave de localStorage que marca un navegador como tráfico interno (el del dueño de la web). Se pone abriendo
+ * cualquier página con `?yo` y se quita con `?yo=no`. Con ella Vercel Web Analytics no envía nada y GA4 manda
+ * `traffic_type: "internal"`, que descarta el filtro «Internal Traffic» de la propiedad. Ver el ADR
+ * «Excluir mis visitas de la analítica».
+ */
+export const CLAVE_TRAFICO_INTERNO = "trafico-interno";
+
 /** Vercel Web Analytics: sin cookies; solo en compilaciones de Vercel (en local su script daría 404). */
 export const vercelAnalyticsActivo = Boolean(VERCEL_ENV);
 

@@ -6,7 +6,7 @@ import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal
 import geistLatin from "@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url";
 import Analytics from "@vercel/analytics/astro";
 import { experiencia, formacion, persona, temas } from "../data/perfil";
-import { vercelAnalyticsActivo } from "../lib/analitica";
+import { CLAVE_TRAFICO_INTERNO, vercelAnalyticsActivo } from "../lib/analitica";
 
 interface Props {
   titulo: string;
@@ -105,5 +105,25 @@ const esquema = {
 <meta name="twitter:card" content="summary_large_image" />
 
 {indexable && <script type="application/ld+json" set:html={JSON.stringify(esquema)} />}
+
+{/*
+  Tráfico interno (ver CLAVE_TRAFICO_INTERNO). Va en línea y antes de <Analytics />: el componente de Vercel lee
+  window.webAnalyticsBeforeSend al arrancar, y la URL se limpia antes de que GA4 o Vercel la lean.
+*/}
+<script is:inline define:vars={{ clave: CLAVE_TRAFICO_INTERNO }}>
+  try {
+    const parametros = new URLSearchParams(location.search);
+    if (parametros.has("yo")) {
+      if (parametros.get("yo") === "no") localStorage.removeItem(clave);
+      else localStorage.setItem(clave, "1");
+      parametros.delete("yo");
+      const resto = parametros.toString();
+      history.replaceState(history.state, "", location.pathname + (resto ? "?" + resto : "") + location.hash);
+    }
+    if (localStorage.getItem(clave)) window.webAnalyticsBeforeSend = () => null;
+  } catch {
+    // Sin almacenamiento no hay marca: la visita cuenta como cualquier otra.
+  }
+</script>
 
 {vercelAnalyticsActivo && <Analytics />}

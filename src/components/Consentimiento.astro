@@ -2,7 +2,7 @@
 // Aviso de cookies y carga de GA4. GA4 no se carga hasta que la persona acepta; «Aceptar» y «Rechazar»
 // tienen el mismo peso (criterio de la AEPD) y la elección se puede cambiar desde el pie o la paleta.
 // Si no hay GA4 configurado (src/lib/analitica.ts), no se pinta nada.
-import { GA_ID, MESES_VALIDEZ, VERSION_CONSENTIMIENTO, gaActivo } from "../lib/analitica";
+import { CLAVE_TRAFICO_INTERNO, GA_ID, MESES_VALIDEZ, VERSION_CONSENTIMIENTO, gaActivo } from "../lib/analitica";
 ---
 
 {
@@ -15,6 +15,7 @@ import { GA_ID, MESES_VALIDEZ, VERSION_CONSENTIMIENTO, gaActivo } from "../lib/a
       data-ga={GA_ID}
       data-version={VERSION_CONSENTIMIENTO}
       data-meses={MESES_VALIDEZ}
+      data-interno={CLAVE_TRAFICO_INTERNO}
       hidden
     >
       <p class="consentimiento__orden">
@@ -77,7 +78,18 @@ import { GA_ID, MESES_VALIDEZ, VERSION_CONSENTIMIENTO, gaActivo } from "../lib/a
         analytics_storage: "granted",
       });
       gtag("js", new Date());
-      gtag("config", id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+      let interno = false;
+      try {
+        interno = Boolean(localStorage.getItem(aviso.dataset.interno ?? ""));
+      } catch {
+        // Sin almacenamiento no hay marca de tráfico interno.
+      }
+      gtag("config", id, {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        // El filtro «Internal Traffic» de GA4 descarta los eventos con este valor.
+        ...(interno ? { traffic_type: "internal" } : {}),
+      });
       const s = document.createElement("script");
       s.async = true;
       s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;

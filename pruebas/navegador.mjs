@@ -446,6 +446,42 @@ comprobar(
 );
 await quieta.close();
 
+// 17. Tráfico interno: «?yo» marca el navegador y se quita de la URL; Vercel no envía nada y GA4 lleva
+// traffic_type «internal». «?yo=no» quita la marca. En un contexto aparte, para no tocar el almacenamiento del resto.
+const contextoInterno = await navegador.createBrowserContext();
+const interna = await contextoInterno.newPage();
+interna.on("pageerror", (e) => errores.push(String(e)));
+await interna.goto(`${URL_BASE}?yo#contacto`, { waitUntil: "networkidle0" });
+const marcado = await interna.evaluate(() => ({
+  url: location.search + location.hash,
+  marca: localStorage.getItem("trafico-interno"),
+  vercel: typeof window.webAnalyticsBeforeSend === "function" ? window.webAnalyticsBeforeSend({ type: "pageview" }) : "sin función",
+}));
+comprobar(
+  "«?yo» marca el navegador, sale de la URL y Vercel descarta el envío",
+  marcado.url === "#contacto" && marcado.marca === "1" && marcado.vercel === null,
+  JSON.stringify(marcado),
+);
+await interna.click("[data-consentir='si']");
+await new Promise((r) => setTimeout(r, 500));
+const configInterna = await interna.evaluate(() =>
+  JSON.stringify((window.dataLayer ?? []).map((a) => Array.from(a)).find((a) => a[0] === "config")),
+);
+comprobar("con la marca, GA4 envía traffic_type «internal»", configInterna.includes('"traffic_type":"internal"'), configInterna);
+await interna.goto(`${URL_BASE}?yo=no`, { waitUntil: "networkidle0" });
+const desmarcado = await interna.evaluate(() => ({
+  url: location.search,
+  marca: localStorage.getItem("trafico-interno"),
+  vercel: typeof window.webAnalyticsBeforeSend,
+  config: JSON.stringify((window.dataLayer ?? []).map((a) => Array.from(a)).find((a) => a[0] === "config")),
+}));
+comprobar(
+  "«?yo=no» quita la marca: Vercel y GA4 vuelven a contar",
+  desmarcado.url === "" && desmarcado.marca === null && desmarcado.vercel === "undefined" && !desmarcado.config.includes("traffic_type"),
+  JSON.stringify(desmarcado),
+);
+await contextoInterno.close();
+
 comprobar("sin errores en la consola", errores.length === 0, errores.join(" | "));
 // Fuera quedan el script de Vercel (solo existe en Vercel) y la 404, que se pide a propósito.
 const ajenas = fallidas.filter((f) => !f.includes("/_vercel/insights/") && !/no-existe|inventada/.test(f));
