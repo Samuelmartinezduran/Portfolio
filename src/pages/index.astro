@@ -1,14 +1,16 @@
 ---
-// Portada. Dirección «Colección»: la web se presenta como una colección de ropa en viñetas de manga. Cada
-// proyecto es una pieza con su demostración y su etiqueta (las cifras, de su repositorio), sobre negro lavado,
-// plata y un solo rojo. Mantiene la paleta de comandos (Ctrl/Cmd+K) y los atajos. Ver DESIGN.md y el ADR
-// «Dirección Colección».
+// Portada. Dirección «Antimagia»: negro con tinta salpicada, el nombre en letras enormes que caen y se amontonan,
+// el kanji 反魔法 dibujándose dentro de un texto que gira en espiral, cintas, un contador con todas las pruebas y
+// cada proyecto como pieza en el centro con sus cifras girando alrededor. Sin cajas ni bordes. Mantiene la
+// paleta de comandos (Ctrl/Cmd+K) y los atajos. Ver DESIGN.md y el ADR «Dirección Antimagia».
+import { Image } from "astro:assets";
 import Pagina from "../layouts/Pagina.astro";
+import Anillo from "../components/Anillo.astro";
 import Contacto from "../components/Contacto.astro";
 import Ventana from "../components/Ventana.astro";
-import Cabecera from "../components/proyecto/Cabecera.astro";
-import Demo from "../components/proyecto/Demo.astro";
-import Etiqueta from "../components/proyecto/Etiqueta.astro";
+import tintaLateral from "../assets/tinta/tinta-lateral.webp";
+import tintaEstallido from "../assets/tinta/tinta-estallido.webp";
+import posterDeepPrep from "../../public/proyectos/deep-prep-demo-2-1-poster-800.webp";
 import { paginas } from "../data/paginas";
 import {
   actualizada,
@@ -16,7 +18,9 @@ import {
   datosPersonales,
   experiencia,
   formacion,
+  fueraDelCodigo,
   habilidades,
+  llamada,
   otrosProyectos,
   persona,
   proyectos,
@@ -52,7 +56,7 @@ const grafo: Record<string, unknown>[] = [
 ];
 
 const comandos = [
-  { texto: "Ir a las piezas", atajo: "1", accion: "#proyectos" },
+  { texto: "Ir a los proyectos", atajo: "1", accion: "#proyectos" },
   { texto: "Ir a la trayectoria", atajo: "2", accion: "#experiencia" },
   { texto: "Ir a contacto", atajo: "3", accion: "#contacto" },
   { texto: "Abrir el CV (PDF)", atajo: "C", accion: persona.cv },
@@ -62,15 +66,56 @@ const comandos = [
   { texto: "Leer sobre mí", atajo: "", accion: "#sobre-mi" },
   ...proyectos.map((p) => ({ texto: `Ver ${p.nombre}`, atajo: "", accion: `#${p.id}` })),
   { texto: "Ver otros proyectos", atajo: "", accion: "#otros" },
+  { texto: "Fuera del código", atajo: "", accion: "#fuera" },
   ...(gaActivo ? [{ texto: "Preferencias de cookies", atajo: "", accion: "cookies" }] : []),
   { texto: "Desactivar atajos de una tecla", atajo: "", accion: "atajos" },
 ];
 
+// El nombre caído: cada letra con su sitio (en em), su giro y cuándo cae. Abajo MARTÍNEZ; encima, SAMUEL.
+const letras = [
+  { l: "M", x: 0, y: 0, r: -2, t: 0 },
+  { l: "A", x: 0.6, y: 0, r: 3, t: 0.06 },
+  { l: "R", x: 1.09, y: 0.02, r: -4, t: 0.12 },
+  { l: "T", x: 1.58, y: 0, r: 9, t: 0.18 },
+  { l: "Í", x: 2.06, y: 0, r: -6, t: 0.24, rojo: true },
+  { l: "N", x: 2.36, y: 0, r: 2, t: 0.3 },
+  { l: "E", x: 2.9, y: 0, r: -3, t: 0.36 },
+  { l: "Z", x: 3.34, y: 0.03, r: 15, t: 0.42 },
+  { l: "S", x: 0.02, y: 0.84, r: -10, t: 0.55 },
+  { l: "A", x: 0.46, y: 0.9, r: 6, t: 0.62 },
+  { l: "M", x: 0.93, y: 0.84, r: -3, t: 0.7 },
+  { l: "U", x: 1.53, y: 0.88, r: 12, t: 0.78 },
+  { l: "E", x: 2.02, y: 0.82, r: -8, t: 0.86 },
+  { l: "L", x: 2.44, y: 0.77, r: 21, t: 0.95 },
+];
+
 const enLetra: Record<number, string> = { 2: "Dos", 3: "Tres", 4: "Cuatro", 5: "Cinco" };
 const cuantas = enLetra[proyectos.length] ?? String(proyectos.length);
-const ahora = datosPersonales.find((d) => d.clave === "ahora")?.valor;
+const tres = (n: number) => String(n).padStart(3, "0");
 const primeraMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const partirFechas = (fechas: string) => fechas.split(" – ");
+
+// Contador: todas las pruebas automatizadas, sacadas de los mismos datos que el resto de la web.
+const pruebasDe = (id: string) => {
+  const p = proyectos.find((x) => x.id === id);
+  const dato = p?.datos.find((d) => d.texto.startsWith("pruebas"));
+  const enPagina = paginas[id]?.cifras.find((c) => c.texto.startsWith("pruebas"));
+  return Number((dato ?? enPagina)?.valor.replace(/\D/g, "") ?? 0);
+};
+const desglose = [
+  ...proyectos.map((p) => ({ nombre: p.id === "asistente-reservas" ? "Asistente de reservas" : p.nombre, n: pruebasDe(p.id) })),
+  ...otrosProyectos.map((o) => ({ nombre: o.nombre, n: o.pruebas })),
+]
+  .filter((d) => d.n > 0)
+  .sort((a, b) => b.n - a.n);
+const total = new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(desglose.reduce((s, d) => s + d.n, 0));
+
+// Texto del anillo de cada pieza: el nombre, sus cifras y lo principal de su stack.
+const textoAnillo = (p: (typeof proyectos)[number]) =>
+  [p.id === "asistente-reservas" ? "Asistente de reservas" : p.nombre, ...p.datos.slice(0, 2).map((d) => `${d.valor} ${d.texto.replace(/ \(.*\)$/, "")}`), ...p.stack.slice(0, 2).map((t) => t.replace(/ \(.*\)$/, ""))]
+    .join(" ● ")
+    .toUpperCase();
+const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastAPI", "SQLite", "React"];
 ---
 
 <Pagina titulo={titulo} descripcion={descripcion} grafo={grafo} tipo="profile">
@@ -81,130 +126,246 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
       </button>
     </Ventana>
 
-    <main id="contenido" class="envoltorio portada-web">
-      <!-- Portada: el nombre en gótica y, al lado, el kanji en vertical (反魔法, «antimagia»: sin magia). -->
-      <section class="portada vinetas" aria-labelledby="nombre">
-        <div class="portada__texto trama-esquina">
-          <p class="rotulo">Colección {actualizada.slice(0, 4)} · {proyectos.length} piezas</p>
-          <h1 id="nombre" class="portada__nombre">
-            {persona.nombre.split(" ").map((parte) => <span>{parte} </span>)}
-          </h1>
-          <p class="portada__intro">
-            Desarrollador web en {persona.ciudad}. Python y TypeScript. {cuantas} proyectos hechos de principio a fin
-            y sin magia: cada cifra de esta web sale de las pruebas de su repositorio.
-          </p>
-          <p class="mono portada__ahora">{ahora} · {persona.ciudad}, {persona.region}</p>
-          <p class="mono pista" data-pista>
-            Pulsa <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> para moverte o <kbd>Ctrl</kbd> <kbd>K</kbd> para todo lo
-            demás.
-          </p>
+    <main id="contenido">
+      <!-- Portada: una captura de Deep Prep oscurecida de fondo, tinta, el nombre caído y el kanji dibujándose en su espiral. -->
+      <section class="portada" aria-labelledby="nombre">
+        <Image class="portada__fondo" src={posterDeepPrep} alt="" widths={[400, 800]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />
+        <Image class="tinta portada__tinta" src={tintaLateral} alt="" widths={[800, 1376]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />
+        <div class="envoltorio portada__dentro">
+          <div class="portada__texto">
+            <p class="rotulo">Desarrollador web · {persona.ciudad}</p>
+            <div class="caidas" aria-hidden="true">
+              {
+                letras.map((x) => (
+                  <span
+                    class:list={["caida", { rojo: x.rojo }]}
+                    style={`left: ${x.x}em; bottom: ${x.y}em; --r: ${x.r}deg; animation-delay: ${x.t}s`}
+                  >
+                    {x.l}
+                  </span>
+                ))
+              }
+            </div>
+            <h1 id="nombre" class="portada__nombre">{persona.nombre}</h1>
+            <p class="portada__intro">
+              Desarrollador web en {persona.ciudad}. Python y TypeScript. {cuantas} proyectos hechos de principio a fin y
+              sin magia: cada cifra de esta web sale de sus pruebas.
+            </p>
+            <p class="mono pista" data-pista>
+              Pulsa <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> para moverte o <kbd>Ctrl</kbd> <kbd>K</kbd> para todo lo
+              demás.
+            </p>
+          </div>
+          <div class="portada__kanji" aria-hidden="true">
+            <Anillo id="kanji" texto="SIN MAGIA ● TODO COMPROBADO" lado={400} radio={180} aro={0} tamanoLetra={15} letra="mono" />
+            <Anillo
+              id="kanji-2"
+              texto="HANMAHŌ · ANTIMAGIA"
+              lado={400}
+              radio={140}
+              aro={158}
+              tamanoLetra={12}
+              letra="mono"
+              color="var(--acento)"
+              sentido="antihorario"
+            />
+            <svg class="kanji" viewBox="0 0 400 400" focusable="false">
+              <g>
+                <text class="trazo" x="200" y="148" style="animation-delay: 0.2s, 1.5s">反</text>
+                <text class="trazo" x="200" y="230" style="animation-delay: 0.7s, 2s">魔</text>
+                <text class="trazo" x="200" y="312" style="animation-delay: 1.2s, 2.5s">法</text>
+              </g>
+            </svg>
+          </div>
         </div>
-        <div class="portada__kanji" aria-hidden="true">
-          <span class="kanji" lang="ja">反魔法</span>
-          <span class="mono lectura">hanmahō · antimagia</span>
+      </section>
+
+      <div class="cinta cinta--papel" aria-hidden="true">
+        <div class="cinta__pista">
+          {[0, 1].map(() => <span>{cinta.map((t) => <>{t} <i>●</i> </>)}</span>)}
+        </div>
+      </div>
+
+      <section class="contador" aria-labelledby="contador-t">
+        <Image class="tinta contador__tinta" src={tintaEstallido} alt="" widths={[800, 1376]} sizes="100vw" loading="lazy" decoding="async" />
+        <div class="envoltorio contador__dentro">
+        <div class="contador__cifra">
+          <h2 id="contador-t" class="rotulo">Comprobado</h2>
+          <p class="contador__numero">{total}</p>
+          <p class="contador__texto">pruebas automatizadas en mis {desglose.length === 5 ? "cinco" : desglose.length} proyectos.</p>
+        </div>
+        <dl class="mono contador__desglose">
+          {
+            desglose.map((d) => (
+              <div>
+                <dt>{d.nombre}</dt>
+                <dd>{d.n}</dd>
+              </div>
+            ))
+          }
+        </dl>
         </div>
       </section>
 
       <section id="proyectos" class="piezas" aria-label="Proyectos">
         {
           proyectos.map((p, i) => (
-            <article id={p.id} class="pieza vinetas vinetas--columna" aria-labelledby={`${p.id}-t`}>
-              <Cabecera id={p.id} nombre={p.nombre} etiqueta={p.etiqueta} indice={i + 1} total={proyectos.length}>
-                <p class="cabecera__resumen">{p.resumen}</p>
-              </Cabecera>
-              <Demo proyecto={p} />
-              <div class="pieza__ficha">
+            <article id={p.id} class:list={["pieza envoltorio", { "pieza--derecha": i % 2 === 1 }]} aria-labelledby={`${p.id}-t`}>
+              <header class="pieza__cabeza">
+                <span class="pieza__n" aria-hidden="true">{tres(i + 1)}</span>
+                <h2 id={`${p.id}-t`} class="titular pieza__nombre">{p.nombre}</h2>
+                <p class="mono pieza__etiqueta">{p.etiqueta}</p>
+              </header>
+              <div class="pieza__escenario">
+                <Anillo id={p.id} texto={textoAnillo(p)} sentido={i % 2 === 1 ? "antihorario" : "horario"} />
+                {p.demo === "video" && p.video && (
+                  <figure class="pieza__centro pieza__centro--video" data-pieza-video>
+                    <video
+                      src={p.video.src}
+                      poster={p.video.posterPagina ?? p.video.poster}
+                      width={p.video.ancho}
+                      height={p.video.alto}
+                      muted
+                      loop
+                      playsinline
+                      controls
+                      preload="none"
+                      aria-label={p.video.alt}
+                    />
+                    <figcaption class="mono">
+                      <button type="button" class="pieza__pausa" data-video-boton hidden>
+                        ❚❚ pausar
+                      </button>
+                    </figcaption>
+                  </figure>
+                )}
+                {p.demo === "llamada" && (
+                  <ol class="pieza__centro charla" data-charla aria-label="Una llamada del guion de la demo">
+                    {llamada.map(({ quien, texto }) =>
+                      quien === "herramienta" ? (
+                        <li class="charla__h">
+                          <span class="solo-lector">Herramienta: </span>
+                          {texto}
+                        </li>
+                      ) : (
+                        <li class={`charla__b charla__b--${quien.toLowerCase()}`}>
+                          <span class="solo-lector">{quien}: </span>
+                          {texto}
+                        </li>
+                      ),
+                    )}
+                  </ol>
+                )}
+                {p.demo === "evaluacion" && p.evaluacion && (
+                  <p class="pieza__centro nota">
+                    <span class="nota__cifra">{p.evaluacion.total}</span>
+                    <span class="mono">/ 100</span>
+                    <span class="solo-lector">: nota de la suite weather-agent con el juez LLM</span>
+                  </p>
+                )}
+              </div>
+              <footer class="pieza__pie">
                 <div class="pieza__texto">
-                  {p.detalle.map((d) => (
-                    <p>{d}</p>
-                  ))}
+                  <p>{p.resumen}</p>
+                  {!paginas[p.id] && p.detalle.map((d) => <p class="pieza__detalle">{d}</p>)}
+                </div>
+                <p class="mono pieza__enlaces">
                   {paginas[p.id] && (
-                    <a class="enlace-flecha pieza__mas" href={`/proyectos/${p.id}/`}>
-                      Ver la pieza completa<span class="solo-lector">: {p.nombre}</span>
+                    <a class="enlace-flecha" href={`/proyectos/${p.id}/`}>
+                      Ver el proyecto<span class="solo-lector">: {p.nombre}</span>
                     </a>
                   )}
-                </div>
-                <div class="pieza__etiqueta trama">
-                  <Etiqueta proyecto={p} indice={i + 1} />
-                </div>
-              </div>
+                  {p.enlaces.map((e) => (
+                    <a href={e.url}>
+                      {e.texto}
+                      <span class="solo-lector"> de {p.nombre}</span>
+                    </a>
+                  ))}
+                  {p.enlaces.length === 0 && <span class="pieza__privado">Repositorio privado: lo enseño en una llamada</span>}
+                </p>
+              </footer>
             </article>
           ))
         }
       </section>
 
-      <section id="sobre-mi" class="perfil vinetas" aria-labelledby="sobre-mi-t">
-        <div class="perfil__texto">
-          <h2 id="sobre-mi-t" class="rotulo">Sobre mí</h2>
-          <p class="perfil__resumen">{sobreMi}</p>
+      <div class="cinta cinta--roja" aria-hidden="true">
+        <div class="cinta__pista">
+          {[0, 1].map(() => <span>Sin magia ● Todo comprobado ● Sin magia ● Todo comprobado ● Sin magia ● Todo comprobado ●</span>)}
         </div>
-        <div class="perfil__ficha trama">
-          <div class="papel ficha">
-            <p class="ficha__tipo">Ficha</p>
-            <dl>
-              {
-                datosPersonales.map((d) => (
-                  <div>
-                    <dt>{primeraMayuscula(d.clave)}</dt>
-                    <dd>{d.valor}</dd>
-                  </div>
-                ))
-              }
-            </dl>
-          </div>
+      </div>
+
+      <section id="fuera" class="fuera papel" aria-labelledby="fuera-t">
+        <Image class="fuera__tinta" src={tintaEstallido} alt="" widths={[800, 1376]} sizes="100vw" loading="lazy" decoding="async" />
+        <div class="envoltorio">
+          <h2 id="fuera-t" class="titular fuera__titulo">Fuera del código</h2>
+          <ul class="fuera__lista">
+            {
+              fueraDelCodigo.map((f) => (
+                <li>
+                  <p class="mono fuera__etiqueta">{f.etiqueta}</p>
+                  <p class:list={["fuera__valor", { "fuera__valor--hueco": !f.valor }]}>{f.valor ?? "[pendiente]"}</p>
+                  <p class="fuera__texto">{f.texto}</p>
+                </li>
+              ))
+            }
+          </ul>
         </div>
       </section>
 
-      <section id="experiencia" class="trayectoria vinetas" aria-labelledby="trayectoria-t">
-        <h2 id="trayectoria-t" class="rotulo trayectoria__titulo">Trayectoria</h2>
-        <div class="trayectoria__col">
-          <h3 class="mono trayectoria__sub">Experiencia</h3>
-          <ol>
+      <section id="sobre-mi" class="quien envoltorio" aria-labelledby="sobre-mi-t">
+        <div class="quien__texto">
+          <h2 id="sobre-mi-t" class="titular quien__titulo">Quién</h2>
+          <p class="quien__resumen">{sobreMi}</p>
+          <dl class="mono quien__datos">
+            {
+              datosPersonales.map((d) => (
+                <div>
+                  <dt>{primeraMayuscula(d.clave)}</dt>
+                  <dd>{d.valor}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div id="experiencia" class="trayectoria">
+          <h3 class="rotulo">Trayectoria</h3>
+          <ol class="trayectoria__lista">
             {
               experiencia.map((e) => {
                 const [desde, hasta] = partirFechas(e.fechas);
                 return (
                   <li>
-                    <span class="mono fecha">
+                    <span class="mono trayectoria__fecha trayectoria__fecha--ahora">
                       <time datetime={e.inicio}>{desde}</time> – {e.fin ? <time datetime={e.fin}>{hasta}</time> : hasta}
                     </span>
-                    <h4>
-                      {e.puesto} · {e.empresa}
-                    </h4>
-                    <ul>
-                      {e.puntos.map((pt) => (
-                        <li>{pt}</li>
-                      ))}
-                    </ul>
+                    <span>
+                      <strong>{e.puesto}</strong> · {e.empresa}
+                    </span>
                   </li>
                 );
               })
             }
-          </ol>
-        </div>
-        <div class="trayectoria__col">
-          <h3 class="mono trayectoria__sub">Formación</h3>
-          <ol>
             {
               formacion.map((fo) => (
                 <li>
-                  <span class="mono fecha">
+                  <span class="mono trayectoria__fecha">
                     <time datetime={fo.inicio}>{fo.inicio}</time> – <time datetime={fo.fin}>{fo.fin}</time>
                   </span>
-                  <h4>{fo.titulo}</h4>
-                  <p class="lugar">{fo.centro}</p>
+                  <span>
+                    <strong>{fo.titulo}</strong> · {fo.nombreCentro}
+                  </span>
                 </li>
               ))
             }
             <li>
-              <span class="mono fecha"><time datetime={cursos.fecha}>{cursos.fecha}</time></span>
-              <h4>Cursos de {cursos.entidad}</h4>
-              <p class="lugar">{cursos.lista}</p>
+              <span class="mono trayectoria__fecha"><time datetime={cursos.fecha}>{cursos.fecha}</time></span>
+              <span>
+                <strong>Cursos de {cursos.entidad}</strong> · {cursos.lista}
+              </span>
             </li>
           </ol>
-        </div>
-        <div class="trayectoria__col">
-          <h3 class="mono trayectoria__sub">Herramientas</h3>
+          <h3 class="rotulo trayectoria__herramientas">Herramientas</h3>
           <dl class="habilidades">
             {
               habilidades.map((h) => (
@@ -218,13 +379,13 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
         </div>
       </section>
 
-      <section id="otros" class="otros-proyectos" aria-labelledby="otros-t">
-        <h2 id="otros-t" class="rotulo">Fuera de colección</h2>
+      <section id="otros" class="otros-proyectos envoltorio" aria-labelledby="otros-t">
+        <h2 id="otros-t" class="rotulo">Otros proyectos</h2>
         <ul class="otros">
           {
             otrosProyectos.map((o) => (
               <li id={o.id}>
-                <h3>{o.nombre}</h3>
+                <h3 class="titular">{o.nombre}</h3>
                 <p class="otros__texto">{o.texto}</p>
                 <p class="mono otros__stack">
                   {/* Espacios duros: ni el punto ni «N pruebas» se quedan solos al saltar de línea. */}
@@ -282,6 +443,50 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const raiz = document.querySelector<HTMLElement>(".web")!;
   const aviso = document.querySelector<HTMLElement>("[data-aviso]");
+
+  // Vídeo de la pieza: se reproduce solo cuando se ve y se puede pausar. Con movimiento reducido no arranca solo y
+  // quedan los controles del navegador.
+  document.querySelectorAll<HTMLElement>("[data-pieza-video]").forEach((figura) => {
+    const video = figura.querySelector("video");
+    const boton = figura.querySelector<HTMLButtonElement>("[data-video-boton]");
+    if (!video || !boton || quieto) return;
+    video.controls = false;
+    boton.hidden = false;
+    let pausadoAMano = false;
+    const pintar = () => (boton.textContent = video.paused ? "▶ reproducir" : "❚❚ pausar");
+    video.addEventListener("play", pintar);
+    video.addEventListener("pause", pintar);
+    boton.addEventListener("click", () => {
+      pausadoAMano = !video.paused;
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    });
+    new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !pausadoAMano) video.play().catch(() => {});
+        else if (!e.isIntersecting && !video.paused) video.pause();
+      },
+      { threshold: 0.25 },
+    ).observe(video);
+  });
+
+  // Charla del asistente: al llegar a ella, las líneas salen una a una. Ocupan su sitio desde el principio.
+  document.querySelectorAll<HTMLElement>("[data-charla]").forEach((charla) => {
+    if (quieto) return;
+    const lineas = [...charla.querySelectorAll<HTMLElement>("li")];
+    charla.classList.add("charla--animando");
+    new IntersectionObserver(
+      async ([e], o) => {
+        if (!e.isIntersecting) return;
+        o.disconnect();
+        for (const l of lineas) {
+          await new Promise((r) => setTimeout(r, l.classList.contains("charla__h") ? 450 : 850));
+          l.classList.add("vista");
+        }
+      },
+      { threshold: 0.4 },
+    ).observe(charla);
+  });
 
   // Atajos de una tecla: se pueden desactivar (WCAG 2.1.4). La elección se recuerda en este navegador.
   const leerAtajos = () => {
@@ -413,14 +618,13 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
 </script>
 
 <style>
-  /* Base de las páginas (.web, kbd, viñetas, trama, rótulos y papel): en global.css. */
+  /* Base de las páginas (fuentes, colores, cintas, anillos, tinta y papel): en global.css. */
 
   /* Lo que recibe el foco solo para moverse (destinos de la paleta y los atajos) no lleva marco. */
   :global([tabindex="-1"]:focus) {
     outline: none;
   }
 
-  /* Botón de comandos de la barra */
   .comandos {
     display: flex;
     align-items: center;
@@ -455,317 +659,577 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     display: none;
   }
 
-  .portada-web {
-    display: flex;
-    flex-direction: column;
-    gap: var(--hueco);
-    padding-bottom: var(--hueco);
-  }
-
   /* Portada */
-  .portada__texto {
+  .portada {
     position: relative;
-    flex: 999 1 34rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-    padding: clamp(1.75rem, 4vw, 3.5rem);
     overflow: hidden;
   }
 
-  .trama-esquina::before {
-    content: "";
+  .portada :global(.portada__fondo) {
     position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 42%;
-    height: 55%;
-    background-image: radial-gradient(var(--trama) 1.3px, transparent 1.5px);
-    background-size: 8px 8px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.12;
+    filter: grayscale(1) contrast(1.3) blur(6px);
     pointer-events: none;
   }
 
-  .portada__texto > * {
+  .portada :global(.portada__tinta) {
+    opacity: 0.45;
+  }
+
+  .portada::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 40%;
+    background: linear-gradient(to bottom, rgb(17 17 18 / 0), var(--grafito));
+    pointer-events: none;
+  }
+
+  .portada__dentro {
     position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3rem;
+    min-height: min(46rem, 88vh);
+    padding-block: clamp(3rem, 8vw, 6rem) clamp(3rem, 6vw, 4.5rem);
   }
 
-  /* Alto fijo por línea y sin cortes: al llegar la gótica no se mueve nada (CLS 0). */
-  .portada__nombre {
-    font-family: var(--gotica);
-    font-size: clamp(3.25rem, 8.5vw, 8.5rem);
-    font-weight: 800;
-    line-height: 0.86;
-    color: #e4e6ea;
+  .portada__texto {
+    flex: 999 1 34rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
   }
 
-  .portada__nombre span {
+  /* El nombre caído: cada letra cae desde arriba y se queda torcida. Solo se mueve con transform (CLS 0). */
+  .caidas {
+    position: relative;
+    width: 4.1em;
+    height: 1.72em;
+    margin-block: 0.5rem;
+    font-family: var(--display);
+    font-size: clamp(4.5rem, 12.6vw, 12rem);
+    text-transform: uppercase;
+    color: var(--blanco);
+  }
+
+  .caida {
+    position: absolute;
     display: block;
-    white-space: nowrap;
+    line-height: 0.8;
+    transform: rotate(var(--r));
+    animation: caer 1s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+  }
+
+  .portada__nombre {
+    font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--blanco);
   }
 
   .portada__intro {
     max-width: 34rem;
-    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
     line-height: 1.55;
-    color: var(--texto-2-oscuro);
   }
 
-  .portada__ahora,
   .pista {
     font-size: 0.8125rem;
     color: var(--comentario);
   }
 
   .portada__kanji {
-    flex: 1 1 12rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.875rem;
-    padding: 2.5rem 1.5rem;
+    position: relative;
+    flex: 1 1 22rem;
+    max-width: 28rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
   }
 
   .kanji {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .kanji text {
     font-family: var(--mincho);
-    font-size: clamp(3.5rem, 7vw, 7rem);
+    font-size: 78px;
     font-weight: 700;
-    line-height: 1;
-    writing-mode: vertical-rl;
-    color: var(--acento);
+    text-anchor: middle;
+    fill: var(--acento);
+    stroke: var(--acento);
+    stroke-width: 1.4;
   }
 
-  .lectura {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    color: var(--comentario);
-    writing-mode: vertical-rl;
+  /* El kanji se dibuja trazo a trazo y después se rellena. */
+  .trazo {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+    fill-opacity: 0;
+    animation:
+      trazo 1.6s ease forwards,
+      relleno 0.6s ease forwards;
   }
 
-  /* Piezas */
-  .piezas {
+  /* Contador */
+  .contador {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contador :global(.contador__tinta) {
+    opacity: 0.22;
+  }
+
+  .contador__dentro {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 2rem 4rem;
+    padding-block: clamp(6rem, 10vw, 10rem);
+  }
+
+  .contador__cifra {
+    flex: 999 1 30rem;
+    min-width: 0;
+  }
+
+  .contador__numero {
+    margin-top: 0.75rem;
+    font-family: var(--display);
+    font-size: clamp(7rem, 23vw, 20.5rem);
+    line-height: 0.82;
+    color: var(--blanco);
+  }
+
+  .contador__texto {
+    margin-top: 1rem;
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    color: var(--blanco);
+  }
+
+  .contador__desglose {
+    flex: 1 1 17rem;
+    font-size: 0.875rem;
+  }
+
+  .contador__desglose div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.625rem;
+  }
+
+  .contador__desglose dd {
+    color: var(--blanco);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Piezas: cada proyecto en el centro, con sus cifras girando alrededor. */
+  .pieza {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--hueco);
-  }
-
-  .pieza {
+    align-items: center;
+    padding-block: clamp(4rem, 7vw, 6rem);
     scroll-margin-top: 1rem;
   }
 
-  .pieza .pieza__ficha {
+  .pieza__cabeza {
+    position: relative;
+    z-index: 2;
+    align-self: stretch;
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
-    background: var(--plata);
+    align-items: baseline;
+    gap: 0.5rem 1.75rem;
   }
 
-  .pieza__texto {
-    flex: 999 1 30rem;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: clamp(1.5rem, 3.5vw, 3rem);
-    background: var(--grafito);
-    color: var(--texto-2-oscuro);
+  .pieza--derecha .pieza__cabeza {
+    flex-direction: row-reverse;
+    text-align: right;
   }
 
-  .pieza__texto p {
-    max-width: 46rem;
+  .pieza__n {
+    font-family: var(--display);
+    font-size: clamp(4rem, 8vw, 7.5rem);
+    line-height: 0.9;
+    color: var(--acento);
   }
 
-  .pieza__mas {
-    align-self: flex-start;
-    margin-top: 0.5rem;
-    padding-block: 0.625rem;
-    color: var(--blanco);
+  .pieza__nombre {
+    font-size: clamp(3.25rem, 7.5vw, 7rem);
   }
 
   .pieza__etiqueta {
-    flex: 1 1 22rem;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    padding: clamp(1.25rem, 2.5vw, 2rem);
-    background-color: var(--grafito);
-  }
-
-  .pieza__etiqueta > :global(*) {
-    width: 100%;
-  }
-
-  /* Sobre mí */
-  .perfil__texto {
-    flex: 999 1 30rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    padding: clamp(1.5rem, 3.5vw, 3rem);
-  }
-
-  .perfil__resumen {
-    max-width: 46rem;
-    font-size: 1.125rem;
-    line-height: 1.65;
-    color: #c7cbd1;
-  }
-
-  .perfil__ficha {
-    flex: 1 1 20rem;
-    display: flex;
-    align-items: center;
-    padding: clamp(1.25rem, 2.5vw, 2rem);
-  }
-
-  .ficha {
-    width: 100%;
-    padding: 1.5rem;
-  }
-
-  .ficha__tipo {
-    margin-bottom: 0.875rem;
-    font-size: 0.6875rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--papel-2);
-  }
-
-  .ficha dl div {
-    padding-block: 0.625rem;
-    border-top: 1px dashed var(--papel-linea);
-  }
-
-  .ficha dl div:last-child {
-    border-bottom: 1px dashed var(--papel-linea);
-  }
-
-  .ficha dt {
-    color: var(--papel-2);
-  }
-
-  .ficha dd {
-    margin-top: 0.125rem;
-    font-weight: 500;
-  }
-
-  /* Trayectoria */
-  .trayectoria__titulo {
-    flex: 1 1 100%;
-    padding: 1.25rem clamp(1.5rem, 3.5vw, 3rem);
-  }
-
-  .trayectoria__col {
-    flex: 1 1 20rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-  }
-
-  .trayectoria__sub {
-    font-size: 0.75rem;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
     color: var(--comentario);
   }
 
-  .trayectoria ol {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+  .pieza__escenario {
+    position: relative;
+    width: min(48rem, 96vw);
+    aspect-ratio: 1;
+    margin-top: 0.5rem;
   }
 
-  .trayectoria ol > li {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+  .pieza__escenario::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgb(255 68 51 / 0.1), rgb(17 17 18 / 0) 62%);
   }
 
-  .fecha {
-    font-size: 0.75rem;
-    color: var(--comentario);
-  }
-
-  .trayectoria h4 {
+  .pieza__centro {
+    position: absolute;
+    left: 50%;
+    top: 50%;
     margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.35;
+    transform: translate(-50%, -50%) rotate(-2deg);
+  }
+
+  .pieza__centro--video {
+    width: 64%;
+  }
+
+  .pieza__centro--video video {
+    width: 100%;
+  }
+
+  .pieza__centro--video figcaption {
+    margin-top: 0.5rem;
+    text-align: right;
+  }
+
+  .pieza__pausa {
+    padding: 0.375rem 0.625rem;
+    background: var(--grafito);
+    color: var(--blanco);
+    border: 1px solid var(--borde-oscuro);
+    border-radius: 2px;
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .pieza__pausa:hover {
+    border-color: var(--acento);
+  }
+
+  .charla {
+    width: 58%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: clamp(0.75rem, 1.15vw, 0.9375rem);
+    line-height: 1.45;
+    transform: translate(-50%, -50%) rotate(1.5deg);
+  }
+
+  .charla li {
+    transition:
+      opacity 300ms ease,
+      translate 300ms ease;
+  }
+
+  .charla__b {
+    max-width: 85%;
+    padding: 0.75em 1em;
+  }
+
+  .charla__b--cliente {
+    align-self: flex-start;
+    background: var(--papel);
+    color: var(--papel-texto);
+    border-radius: 1.1em 1.1em 1.1em 0.25em;
+  }
+
+  .charla__b--asistente {
+    align-self: flex-end;
+    background: var(--grafito);
+    color: var(--blanco);
+    border: 2px solid var(--papel);
+    border-radius: 1.1em 1.1em 0.25em 1.1em;
+  }
+
+  .charla__h {
+    align-self: center;
+    padding: 0.4em 0.8em;
+    background: var(--grafito-2);
+    font-family: var(--mono);
+    font-size: 0.85em;
+    color: var(--texto-2-oscuro);
+    overflow-wrap: anywhere;
+  }
+
+  .charla__h:last-child {
+    outline: 1px solid var(--acento);
     color: var(--blanco);
   }
 
-  .trayectoria ul {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    margin-top: 0.25rem;
+  .charla--animando li:not(.vista) {
+    opacity: 0;
+    translate: 0 0.375rem;
   }
 
-  .trayectoria ul,
-  .lugar {
-    font-size: 0.9375rem;
-    line-height: 1.55;
+  .nota {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    transform: translate(-50%, -54%);
     color: var(--texto-2-oscuro);
   }
 
-  .trayectoria ul li::before {
-    content: "– ";
+  .nota__cifra {
+    font-family: var(--display);
+    font-size: clamp(8rem, 20vw, 16rem);
+    line-height: 0.85;
+    color: var(--acento);
+  }
+
+  .pieza__pie {
+    position: relative;
+    z-index: 2;
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem 3rem;
+    margin-top: 1rem;
+  }
+
+  .pieza__texto {
+    flex: 1 1 30rem;
+    max-width: 40rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .pieza__detalle {
+    font-size: 0.9375rem;
+    color: var(--texto-2-oscuro);
+  }
+
+  .pieza__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    font-size: 0.875rem;
+  }
+
+  .pieza__enlaces a {
+    padding-block: 0.625rem;
+    color: var(--blanco);
+  }
+
+  .pieza__privado {
+    padding-block: 0.625rem;
     color: var(--comentario);
+  }
+
+  /* Fuera del código, en papel */
+  .fuera {
+    position: relative;
+    margin-top: -0.5rem;
+    padding-block: clamp(6rem, 9vw, 8.75rem) clamp(5rem, 8vw, 7.5rem);
+    overflow: hidden;
+  }
+
+  .fuera :global(.fuera__tinta) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: invert(1);
+    mix-blend-mode: multiply;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .fuera .envoltorio {
+    position: relative;
+  }
+
+  .fuera__titulo {
+    margin-bottom: 3.5rem;
+    font-size: clamp(4rem, 9vw, 8.5rem);
+    color: var(--papel-texto);
+  }
+
+  .fuera__lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 2.5rem 3rem;
+  }
+
+  .fuera__etiqueta {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sello);
+  }
+
+  .fuera__valor {
+    margin-top: 0.5rem;
+    font-family: var(--display);
+    font-size: 2.125rem;
+    line-height: 1.05;
+    color: var(--papel-texto);
+  }
+
+  .fuera__valor--hueco {
+    color: var(--papel-2);
+  }
+
+  .fuera__texto {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--papel-2);
+  }
+
+  /* Quién y trayectoria */
+  .quien {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem 5rem;
+    padding-block: clamp(6rem, 9vw, 8.75rem);
+  }
+
+  .quien__texto {
+    flex: 999 1 30rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .quien__titulo {
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .quien__resumen {
+    max-width: 44rem;
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
+
+  .quien__datos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .quien__datos div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .quien__datos dt {
+    color: var(--comentario);
+  }
+
+  .trayectoria {
+    flex: 1 1 22rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    scroll-margin-top: 1rem;
+  }
+
+  .trayectoria__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .trayectoria__lista li,
+  .habilidades div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .trayectoria__lista strong {
+    font-weight: 600;
+    color: var(--blanco);
+  }
+
+  .trayectoria__fecha {
+    padding-top: 0.125rem;
+    font-size: 0.8125rem;
+    color: var(--comentario);
+  }
+
+  .trayectoria__fecha--ahora {
+    color: var(--acento);
+  }
+
+  .trayectoria__herramientas {
+    margin-top: 1.5rem;
   }
 
   .habilidades {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   .habilidades dt {
+    padding-top: 0.15rem;
     font-size: 0.75rem;
     color: var(--comentario);
   }
 
   .habilidades dd {
     font-size: 0.9375rem;
-    line-height: 1.55;
-    color: #c7cbd1;
   }
 
-  /* Otros proyectos: fuera de colección */
+  /* Otros proyectos */
   .otros-proyectos {
-    padding: clamp(1.5rem, 3.5vw, 3rem);
-    border: 2px solid var(--plata);
+    padding-bottom: clamp(5rem, 8vw, 7rem);
   }
 
   .otros li {
     display: grid;
     gap: 0.5rem;
-    padding-block: 1.5rem;
-    border-bottom: 1px solid var(--borde-oscuro);
-  }
-
-  .otros li:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
+    padding-top: 2rem;
   }
 
   @media (min-width: 56rem) {
     .otros li {
-      grid-template-columns: 10rem minmax(0, 1fr) 18rem;
+      grid-template-columns: 14rem minmax(0, 1fr) 18rem;
       gap: 2rem;
       align-items: baseline;
     }
   }
 
   .otros h3 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--blanco);
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
   }
 
   .otros__texto {
     font-size: 0.9375rem;
-    line-height: 1.55;
     color: var(--texto-2-oscuro);
   }
 
@@ -778,7 +1242,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
   .otros__stack a {
     display: inline-block;
     padding-block: 0.5rem;
-    color: #d9dce1;
+    color: var(--blanco);
   }
 
   /* Paleta de comandos */
@@ -788,12 +1252,12 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     padding: 0;
     background: var(--fondo);
     color: var(--blanco);
-    border: 2px solid var(--plata);
-    border-radius: 0;
+    border: 1px solid var(--borde-oscuro);
+    border-radius: 2px;
   }
 
   .paleta::backdrop {
-    background: rgba(15, 15, 16, 0.75);
+    background: rgb(12 12 13 / 0.75);
   }
 
   .paleta input {
@@ -861,7 +1325,47 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     translate: -50% 0;
   }
 
+  @keyframes caer {
+    0% {
+      transform: translateY(-170%) rotate(0deg);
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    78% {
+      transform: translateY(5%) rotate(var(--r));
+    }
+    100% {
+      transform: translateY(0) rotate(var(--r));
+      opacity: 1;
+    }
+  }
+
+  @keyframes trazo {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes relleno {
+    to {
+      fill-opacity: 1;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .caida,
+    .trazo {
+      animation: none;
+    }
+
+    .trazo {
+      stroke-dashoffset: 0;
+      fill-opacity: 1;
+    }
+
+    .charla li,
     .aviso {
       transition: none;
     }

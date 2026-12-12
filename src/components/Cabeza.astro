@@ -4,7 +4,7 @@
 import "../styles/global.css";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import geistLatin from "@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url";
-import gotica from "../assets/fuentes/grenze-gotisch-800-sub.woff2?url";
+import anton from "../assets/fuentes/anton-sub.woff2?url";
 import mincho from "../assets/fuentes/shippori-mincho-700-sub.woff2?url";
 import Analytics from "@vercel/analytics/astro";
 import { experiencia, formacion, persona, temas } from "../data/perfil";
@@ -82,11 +82,11 @@ const esquema = {
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Resumen para asistentes de IA" />
 
-<!-- Las fuentes que se ven nada más entrar: texto, mono y la gótica del nombre (y, en la portada, los kanji).
+<!-- Las fuentes que se ven nada más entrar: texto, mono y Anton, la de los titulares (y, en la portada, el kanji).
      El resto de subconjuntos, a demanda. -->
 <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={gotica} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={anton} as="font" type="font/woff2" crossorigin />
 {tipo === "profile" && <link rel="preload" href={mincho} as="font" type="font/woff2" crossorigin />}
 
 <meta property="og:type" content={tipo} />
@@ -98,7 +98,7 @@ const esquema = {
 <meta property="og:image" content={imagen} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Samuel Martínez Durán en letra gótica, el kanji 反魔法 en rojo y Null, la mascota, saludando" />
+<meta property="og:image:alt" content="SAMUEL MARTÍNEZ en letras enormes caídas sobre tinta salpicada y el kanji 反魔法 en rojo dentro de un texto que gira" />
 {
   tipo === "profile" && (
     <>

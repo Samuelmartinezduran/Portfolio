@@ -3,8 +3,8 @@
 ## Objetivo
 
 La web presenta a Samuel Martínez como desarrollador a quien contrata o selecciona: qué ha construido, con
-qué, cómo se comprueba y cómo contactar. No vende servicios ni menciona Veldria. Desde el 12/12/2026 además lleva su
-estética: oscura, con algo de streetwear y de manga, y distinta de la de cualquier portfolio de programador.
+qué, cómo se comprueba y cómo contactar. No vende servicios ni menciona Veldria. Lleva su estética: oscura, con
+algo de streetwear y de manga, y distinta de la de cualquier portfolio de programador.
 
 ## Voz
 
@@ -12,30 +12,43 @@ estética: oscura, con algo de streetwear y de manga, y distinta de la de cualqu
   código).
 - Decir el estado real de cada proyecto: publicada, beta, demo. Lo que no está probado se dice.
 - Sin adjetivos de relleno («apasionado», «innovador», «premium»).
-- El cambio personal no se cuenta: se nota en el estilo, no en el texto.
+- El cambio personal no se cuenta: se nota en el estilo, no en el texto. Nada del LoL ni de anime en «Fuera del
+  código»: serie, música y equipo.
 
-## Dirección: «Colección»
+## Dirección: «Antimagia»
 
-La web se presenta como una colección de ropa dibujada en viñetas de manga. Cada proyecto es una **pieza**
-(001 / 003) con su demostración y su **etiqueta**, como la de una prenda, donde van sus cifras, de qué está hecha y
-dónde está el código. La etiqueta lleva estampado el sello 検証 («comprobado»): cada cifra sale de su repositorio.
-Es la misma regla que su ropa (`proyecto_personaje/estilo_personal/guia_estilo.md`): base negra lavada, plata y el
-color solo en el detalle.
+Sale de tres referencias que eligió él (tablero del 12/12/2026): **Cav Empt** (el texto que gira en espiral
+alrededor de la prenda, su favorita), **Chainsaw Man** (tinta salpicada sobre negro y titulares condensados) y
+**Vibe Studio** (letras enormes que caen y se amontonan). El lema es «sin magia, todo comprobado», y el kanji
+反魔法 (hanmahō, «antimagia») lo resume.
+
+De arriba abajo, la portada es:
+
+1. El nombre, SAMUEL MARTÍNEZ, en letras que caen y se quedan amontonadas (la Í en rojo), sobre tinta y una captura
+   de Deep Prep oscurecida y desenfocada. Al lado, 反魔法 dibujándose trazo a trazo dentro de dos anillos de texto
+   que giran en sentidos contrarios. El h1 es el nombre completo, en Inter, debajo.
+2. Una cinta de papel inclinada con las tecnologías, desplazándose.
+3. El contador: todas las pruebas automatizadas de los cinco proyectos (se suman de los datos), con su desglose.
+4. Cada proyecto como pieza en el centro, con sus cifras girando alrededor: el vídeo de Deep Prep, la charla del
+   asistente en bocadillos y la nota 87 de agenteval. Número enorme en rojo y nombre en Anton.
+5. Una cinta roja: «Sin magia ● Todo comprobado».
+6. «Fuera del código», en una banda de papel: lo que suena en Spotify, la serie que está viendo y su equipo.
+7. «Quién»: el párrafo de presentación (el de los buscadores y asistentes de IA), la ficha, la trayectoria y las
+   herramientas. Después, «Otros proyectos».
+8. «ESCRÍBEME→» enorme sobre tinta, los datos de contacto y el pie.
 
 Reglas:
 
-- **Uno o dos detalles japoneses por página, nunca todos.** En la portada, el kanji en vertical 反魔法 (hanmahō,
-  «antimagia»: sin magia, todo comprobado) y el sello 検証 de las etiquetas. Los kanji son adorno
-  (`aria-hidden`); lo que significan está en el texto o en `docs/mascota`.
-- **La gótica solo en tres sitios:** el nombre, el «Escríbeme» y la nota grande de agenteval (y el titular de la
-  404). Todo lo demás, Inter y Geist Mono.
-- **Un solo color:** el rojo. Rótulos, números de pieza, el kanji, la flecha de «Escríbeme» y poco más.
-- **Null, la mascota,** sale como mucho en dos o tres sitios: saludando junto al «Escríbeme» y de brazos cruzados
-  en la 404. Es un dibujo, no un asistente que aparece en pantalla. Ver `docs/mascota/README.md`.
-- Todo lo que se enseña es real: la grabación de Deep Prep, el guion de la llamada del asistente y un caso del YAML
-  de agenteval con su nota. La única consola que queda es la de «Pruébalo», con los comandos de verdad.
-- La lectura no depende del adorno: los textos largos van en Inter, y sin JavaScript o con movimiento reducido se
-  ve todo el contenido de golpe.
+- **Sin cajas ni bordes a los lados.** Las secciones se separan con aire, con las cintas y con la banda de papel.
+- **Un solo color:** el rojo. Sobre papel, uno más oscuro.
+- **Anton para los titulares** y el nombre; Inter para leer; Geist Mono para rótulos y datos; Shippori Mincho solo
+  para 反魔法.
+- **Sin mascota.** Se probó un diablillo (Null) y se descartó. La 404 lleva solo dos ojos rojos que parpadean en la
+  oscuridad, y el favicon son esos ojos.
+- Todo lo que se enseña es real: la grabación de Deep Prep, el guion de la llamada del asistente y la nota de
+  agenteval. La única consola que queda es la de «Pruébalo», en las páginas de proyecto.
+- La lectura no depende del adorno: los anillos, la tinta, las letras caídas y el kanji son `aria-hidden`, y lo que
+  dicen está en el texto. Sin JavaScript o con movimiento reducido se ve todo quieto y entero.
 - La paleta de comandos (Ctrl/Cmd+K) y los atajos (1, 2, 3, C, G, L) siguen; los de una tecla se desactivan desde
   la paleta.
 
@@ -43,28 +56,26 @@ Reglas:
 
 | Pieza | Regla |
 |---|---|
-| Tipografía | Inter (400, 500, 600) para titulares y texto; Geist Mono 400 para rótulos, rutas, etiquetas y la consola; **Grenze Gotisch 800** para el nombre, «Escríbeme», la nota de agenteval y la 404; **Shippori Mincho 700** para los kanji. La gótica y la mincho van recortadas a los caracteres que se usan (13 y 5 KB, en `src/assets/fuentes` con su licencia OFL) y se precargan. |
-| Fondos | Negro lavado `#141415` con un grano fijo encima (6 % de opacidad); superficie `#1E1F23`; código y consola `#0F0F10`. |
-| Texto | Blanco `#EEF0F3`; secundario `#A9AEB6` (8,3:1); rótulos y fechas `#8E939B` (5,8:1). Nada por debajo de 4,5:1. |
-| Acento | Rojo `#FF4433` (5,2:1 sobre el fondo). Sobre papel, la tinta del sello `#C8201A` (4,8:1). |
-| Papel | Etiquetas, ficha, tablas, reserva de la agenda, bocadillos del cliente y aviso de cookies: `#ECEAE4`, texto `#141415`, secundario `#55565B` (6,2:1), líneas discontinuas `#A8A79F`. |
-| Viñetas | Bordes plateados `#BFC3C9` de 2 px: son el fondo que asoma por un hueco de 2 px (`.vinetas`), así quedan bien en una fila o en varias. Entre grupos de viñetas, 12 px. Sin esquinas redondeadas. |
-| Trama y líneas de acción | Trama de puntos (`.trama`) en una esquina de algunas viñetas y detrás de las etiquetas; líneas de acción (`.lineas-accion`) solo detrás del «Escríbeme». Nunca detrás de texto largo: los textos que van encima llevan fondo liso. |
-| Composición | Contenedor de 72 rem, múltiplos de 8 px. |
-| Sin | Degradados de color, sombras, cristal, texto con degradado, emojis. |
-| Movimiento | Vídeo en bucle que se pausa con un botón y solo corre cuando se ve; la llamada del asistente que se escribe una vez al llegar (con «↻ repetir»); las barras de agenteval que se llenan una vez; transiciones cortas al pasar el ratón. Con `prefers-reduced-motion` no se mueve nada y el vídeo no arranca solo. |
-| Estabilidad | Nada empuja el contenido al animarse ni al llegar las fuentes: la gótica tiene alto fijo por línea y no se parte (CLS 0). |
-| Piezas (portada) | Cabecera con número, nombre, etiqueta y resumen; la demostración a todo el ancho; debajo, el detalle a la izquierda y la etiqueta de papel con el sello a la derecha. |
-| Llamada del asistente | Como una página de manga: lo que dice el cliente en bocadillos de papel, lo que dice el asistente en bocadillos con borde y las herramientas en cuadros de narración. Al lado, la agenda con la reserva en papel. |
-| Otros proyectos | «Fuera de colección»: lista compacta con nombre, dos o tres líneas, stack con sus pruebas y el enlace al código. Sin demostración ni página. |
-| Páginas de proyecto | Mismo arranque en viñetas (cabecera grande, demostración, cuatro cifras e índice numerado) y siete apartados separados por una línea plateada, con el número en rojo y el rótulo a la izquierda, fijo en el ordenador. Las decisiones llevan «Descartado», «Por qué» o «Coste» en rojo; los límites, un «!» en rojo; la consola, el $ en rojo. Termina con la siguiente pieza sobre trama y el contacto. |
-| Aviso de cookies | Etiqueta de papel abajo a la izquierda, con «Aceptar» y «Rechazar» iguales. Solo aparece si hay GA4. |
-| Imagen para redes | `public/og.png`, desde `docs/og.html`: el nombre en gótica, el kanji en rojo y Null saludando. |
-| Favicon | La cabeza de Null en SVG (`public/favicon.svg`) y sus PNG de 48 y 180 px. |
+| Tipografía | Inter (400, 500, 600) para leer; Geist Mono 400 para rótulos, datos y la consola; **Anton** para titulares, el nombre, los números de pieza, el contador y las cintas; **Shippori Mincho 700** solo para el kanji. Anton y la mincho van recortadas a los caracteres que se usan (15 y 5 KB, en `src/assets/fuentes` con su licencia OFL) y se precargan. |
+| Fondos | Negro `#111112`; superficie `#1B1C1F`; código y consola `#0C0C0D`; la 404, `#0B0B0C`. |
+| Texto | Blanco `#EEF0F3` para titulares; corrido `#C7CBD1` (11,4:1); secundario `#A9AEB6` (8,5:1); rótulos y fechas `#8E939B` (6:1). Nada por debajo de 4,5:1. |
+| Acento | Rojo `#FF4433` (5,3:1 sobre el fondo). Sobre papel, `#C8201A` (4,8:1). |
+| Papel | La cinta de tecnologías, «Fuera del código», las tablas de las páginas de proyecto, los bocadillos del cliente y el aviso de cookies: `#ECEAE4`, texto `#111112`, secundario `#4A4B50` (7,6:1). |
+| Tinta | Dos texturas grises sobre negro (`src/assets/tinta`, generadas con Nano Banana 3), fundidas con `mix-blend-mode: screen`; sobre papel, invertidas y con `multiply`. Siempre detrás y decorativas. |
+| Anillos | `Anillo.astro`: el texto se reparte justo sobre la vuelta (`textLength`) y gira el SVG entero, nunca un grupo de dentro, para que lo mueva la tarjeta gráfica sin repintar (girar por dentro subía el TBT a 110 ms y bajaba Lighthouse a 99). |
+| Cintas | Inclinadas ±1,5°, a todo el ancho, con el texto desplazándose con `transform` (sin repintar). |
+| Sin | Cajas con borde, sombras, cristal, texto con degradado, emojis. |
+| Movimiento | Letras que caen al entrar (1 s), kanji que se dibuja (unos 3 s), anillos y cintas que giran y corren despacio, vídeo de la pieza que solo corre cuando se ve (con botón de pausa) y charla que sale línea a línea al llegar. Con `prefers-reduced-motion` no se mueve nada y el vídeo no arranca solo. |
+| Estabilidad | Nada empuja el contenido al animarse ni al llegar las fuentes: las letras caídas van en una caja de tamaño fijo en em y solo se mueven con `transform` (CLS 0). |
+| Páginas de proyecto | Número y nombre enormes en Anton, la demostración, las cifras en Anton, un índice numerado y siete apartados con el número en rojo y el rótulo a la izquierda, fijo en el ordenador. Las decisiones llevan «Descartado», «Por qué» o «Coste» en rojo; los límites, un «!» en rojo; la consola, el $ en rojo; las tablas, en papel. Termina con el siguiente proyecto, enorme, y el contacto. |
+| 404 | Dos ojos rojos rasgados que brillan y parpadean, «AQUÍ NO HAY NADA.» en Anton y la ruta pedida. |
+| Imagen para redes | `public/og.png`, desde `docs/og.html`: el nombre caído, tinta y 反魔法 en su anillo. |
+| Favicon | Los dos ojos rojos (`public/favicon.svg`) y sus PNG de 48 y 180 px. |
 
 ## Comprobar antes de publicar
 
 1. `npm run verify` sin errores y `npm run prueba:navegador` en verde.
 2. Lighthouse en móvil: 100 en las cuatro notas en la portada y las páginas de proyecto.
-3. Capturas a 1280 y 390 px de ancho: nada desborda y las cifras se leen.
+3. Capturas a 1440 y 390 px de ancho: nada desborda y las cifras se leen.
 4. Cada cifra de `src/data/perfil.ts` coincide con su repositorio y con el CV.
+5. «Fuera del código» sin huecos `[pendiente]`.

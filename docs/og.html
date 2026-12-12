@@ -2,10 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<!-- Fuente de public/og.png (1200 × 630), estilo «Colección». Para rehacerla, desde la raíz del repo:
+<!-- Fuente de public/og.png (1200 × 630), dirección «Antimagia». Para rehacerla, desde la raíz del repo:
      chrome --headless=new --allow-file-access-from-files --hide-scrollbars --window-size=1200,630
-            --screenshot=public/og.png docs/og.html
-     Las cifras tienen que ser las de src/data/perfil.ts. -->
+            --screenshot=public/og.png docs/og.html -->
 <style>
   @font-face {
     font-family: "Inter Variable";
@@ -17,9 +16,8 @@
     src: url("../node_modules/@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2") format("woff2");
   }
   @font-face {
-    font-family: "Grenze Gotisch";
-    src: url("../src/assets/fuentes/grenze-gotisch-800-sub.woff2") format("woff2");
-    font-weight: 800;
+    font-family: "Anton";
+    src: url("../src/assets/fuentes/anton-sub.woff2") format("woff2");
   }
   @font-face {
     font-family: "Shippori Mincho";
@@ -27,38 +25,48 @@
     font-weight: 700;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1200px; height: 630px; overflow: hidden; background: #141415; }
-  body { position: relative; color: #eef0f3; font-family: "Geist Mono", monospace; }
-  /* Viñetas: el fondo plateado asoma por el hueco de 2 px. */
-  .vinetas { position: absolute; inset: 36px; display: flex; gap: 2px; background: #bfc3c9; border: 2px solid #bfc3c9; }
-  .vinetas > div { background: #141415; position: relative; overflow: hidden; }
-  .texto { flex: 1; padding: 44px 52px; }
-  .trama { position: absolute; right: 0; bottom: 0; width: 46%; height: 58%;
-    background-image: radial-gradient(#2a2b30 1.4px, transparent 1.6px); background-size: 9px 9px; }
-  .rotulo { position: relative; font-size: 17px; letter-spacing: 0.12em; text-transform: uppercase; color: #ff4433; }
-  h1 { position: relative; margin-top: 26px; font-family: "Grenze Gotisch", serif; font-weight: 800; font-size: 104px;
-    line-height: 0.86; color: #e4e6ea; }
-  h1 span { display: block; white-space: nowrap; }
-  .linea { position: relative; margin-top: 30px; font-family: "Inter Variable", sans-serif; font-size: 25px; color: #a9aeb6; }
-  .web { position: absolute; left: 52px; bottom: 34px; font-size: 17px; color: #8e939b; }
-  .lado { width: 330px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 40px 0 0; }
-  .kanji { font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 84px; line-height: 1; writing-mode: vertical-rl; color: #ff4433; }
-  .null { width: 196px; margin-bottom: -8px; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #111112; }
+  body { position: relative; color: #eef0f3; font-family: "Inter Variable", sans-serif; }
+  .tinta { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; opacity: 0.5; }
+  .rotulo { position: absolute; left: 64px; top: 56px; font-family: "Geist Mono", monospace; font-size: 18px; letter-spacing: 0.14em; text-transform: uppercase; color: #ff4433; }
+  .caidas { position: absolute; left: 64px; top: 120px; width: 4.1em; height: 1.72em; font-family: "Anton", sans-serif; font-size: 186px; text-transform: uppercase; }
+  .caidas span { position: absolute; line-height: 0.8; }
+  .nombre { position: absolute; left: 64px; bottom: 92px; font-size: 30px; font-weight: 600; }
+  .linea { position: absolute; left: 64px; bottom: 52px; font-family: "Geist Mono", monospace; font-size: 18px; color: #a9aeb6; }
+  .anillo { position: absolute; right: 48px; top: 96px; width: 400px; height: 400px; }
+  .kanji { font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 78px; text-anchor: middle; fill: #ff4433; }
+  .cinta { position: absolute; left: -40px; right: -40px; bottom: -14px; height: 0; }
 </style>
 </head>
 <body>
-  <div class="vinetas">
-    <div class="texto">
-      <i class="trama"></i>
-      <p class="rotulo">Colección 2026 · 3 piezas</p>
-      <h1><span>Samuel</span><span>Martínez</span><span>Durán</span></h1>
-      <p class="linea">Desarrollador web en Vigo · Python y TypeScript</p>
-      <p class="web">samuelmartinez.dev</p>
-    </div>
-    <div class="lado">
-      <span class="kanji" lang="ja">反魔法</span>
-      <img class="null" src="../src/assets/null/null-saludo.webp" alt="">
-    </div>
+  <img class="tinta" src="../src/assets/tinta/tinta-lateral.webp" alt="">
+  <p class="rotulo">Desarrollador web · Vigo</p>
+  <div class="caidas">
+    <span style="left: 0em; bottom: 0em; transform: rotate(-2deg)">M</span>
+    <span style="left: 0.6em; bottom: 0em; transform: rotate(3deg)">A</span>
+    <span style="left: 1.09em; bottom: 0.02em; transform: rotate(-4deg)">R</span>
+    <span style="left: 1.58em; bottom: 0em; transform: rotate(9deg)">T</span>
+    <span style="left: 2.06em; bottom: 0em; transform: rotate(-6deg); color: #ff4433">Í</span>
+    <span style="left: 2.36em; bottom: 0em; transform: rotate(2deg)">N</span>
+    <span style="left: 2.9em; bottom: 0em; transform: rotate(-3deg)">E</span>
+    <span style="left: 3.34em; bottom: 0.03em; transform: rotate(15deg)">Z</span>
+    <span style="left: 0.02em; bottom: 0.84em; transform: rotate(-10deg)">S</span>
+    <span style="left: 0.46em; bottom: 0.9em; transform: rotate(6deg)">A</span>
+    <span style="left: 0.93em; bottom: 0.84em; transform: rotate(-3deg)">M</span>
+    <span style="left: 1.53em; bottom: 0.88em; transform: rotate(12deg)">U</span>
+    <span style="left: 2.02em; bottom: 0.82em; transform: rotate(-8deg)">E</span>
+    <span style="left: 2.44em; bottom: 0.77em; transform: rotate(21deg)">L</span>
   </div>
+  <p class="nombre">Samuel Martínez Durán</p>
+  <p class="linea">Python y TypeScript · samuelmartinez.dev</p>
+  <svg class="anillo" viewBox="0 0 400 400">
+    <defs><path id="a1" d="M200,200 m-180,0 a180,180 0 1,1 360,0 a180,180 0 1,1 -360,0"/><path id="a2" d="M200,200 m-140,0 a140,140 0 1,1 280,0 a140,140 0 1,1 -280,0"/></defs>
+    <text font-family="Geist Mono, monospace" font-size="15" fill="#eef0f3"><textPath href="#a1" textLength="1131" lengthAdjust="spacing">SIN MAGIA ● TODO COMPROBADO ● SIN MAGIA ● TODO COMPROBADO ● SIN MAGIA ● TODO COMPROBADO ●</textPath></text>
+    <circle cx="200" cy="200" r="158" fill="none" stroke="#eef0f3" stroke-opacity="0.18" stroke-width="7" stroke-dasharray="36 16"/>
+    <text font-family="Geist Mono, monospace" font-size="12" fill="#ff4433"><textPath href="#a2" textLength="880" lengthAdjust="spacing">HANMAHŌ · ANTIMAGIA · HANMAHŌ · ANTIMAGIA · HANMAHŌ · ANTIMAGIA ·</textPath></text>
+    <text class="kanji" x="200" y="148">反</text>
+    <text class="kanji" x="200" y="230">魔</text>
+    <text class="kanji" x="200" y="312">法</text>
+  </svg>
 </body>
 </html>

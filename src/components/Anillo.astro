@@ -1,0 +1,71 @@
+---
+// Anillo de texto que gira alrededor de algo, como el texto en espiral de Cav Empt. El texto se reparte justo
+// sobre la circunferencia (textLength), así que nunca queda un hueco ni se monta al cerrar el círculo. Lleva
+// además un aro discontinuo que gira al revés. Gira el SVG entero (no un grupo de dentro): así lo mueve la
+// tarjeta gráfica y no se repinta el texto en cada fotograma. Es decorativo: lo que dice ya está en la página.
+interface Props {
+  /** Identificador único en la página (para el trazado del texto). */
+  id: string;
+  /** Texto de una vuelta; se repite las veces que haga falta. */
+  texto: string;
+  /** Lado del cuadrado del SVG, en unidades de su viewBox. */
+  lado?: number;
+  /** Radio del texto. */
+  radio?: number;
+  /** Radio del aro discontinuo (0 para no ponerlo). */
+  aro?: number;
+  tamanoLetra?: number;
+  /** «display» (Anton) o «mono» (Geist Mono). */
+  letra?: "display" | "mono";
+  color?: string;
+  /** Vueltas del texto; por defecto, las que caben sin apretar las letras. */
+  repeticiones?: number;
+  sentido?: "horario" | "antihorario";
+}
+
+const {
+  id,
+  texto,
+  lado = 800,
+  radio = 370,
+  aro = 326,
+  tamanoLetra = 30,
+  letra = "display",
+  color = "var(--blanco)",
+  repeticiones,
+  sentido = "horario",
+} = Astro.props;
+
+const c = lado / 2;
+const trazado = `M${c},${c} m-${radio},0 a${radio},${radio} 0 1,1 ${radio * 2},0 a${radio},${radio} 0 1,1 -${radio * 2},0`;
+const largo = Math.round(2 * Math.PI * radio);
+// Cuántas veces cabe el texto en la vuelta sin apretarlo (ancho medio de la letra más su espaciado).
+const anchoLetra = tamanoLetra * (letra === "display" ? 0.53 : 0.7);
+const veces = repeticiones ?? Math.max(1, Math.round(largo / anchoLetra / (texto.length + 3)));
+const vuelta = Array.from({ length: veces }, () => `${texto} ● `).join("");
+const familia = letra === "display" ? "var(--display)" : "var(--mono)";
+const caja = `0 0 ${lado} ${lado}`;
+---
+
+<svg class:list={["anillo", { "anillo--atras": sentido === "antihorario" }]} viewBox={caja} aria-hidden="true" focusable="false">
+  <defs><path id={`aro-${id}`} d={trazado}></path></defs>
+  <text font-size={tamanoLetra} fill={color} style={`font-family: ${familia}; letter-spacing: 0.08em`}>
+    <textPath href={`#aro-${id}`} textLength={largo} lengthAdjust="spacing">{vuelta}</textPath>
+  </text>
+</svg>
+{
+  aro > 0 && (
+    <svg class:list={["anillo", { "anillo--atras": sentido === "horario" }]} viewBox={caja} aria-hidden="true" focusable="false">
+      <circle
+        cx={c}
+        cy={c}
+        r={aro}
+        fill="none"
+        stroke="var(--blanco)"
+        stroke-opacity="0.14"
+        stroke-width={Math.round(lado / 56)}
+        stroke-dasharray={`${Math.round(lado / 11)} ${Math.round(lado / 26)}`}
+      ></circle>
+    </svg>
+  )
+}

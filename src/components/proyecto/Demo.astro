@@ -295,16 +295,11 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
 </script>
 
 <style>
-  /* Cada demostración son viñetas: las partes se separan con la línea plateada (el fondo por el hueco). */
+  /* Cada demostración, sin cajas: las partes se separan con aire. */
   figure.demo {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    background: var(--plata);
-  }
-
-  .demo > * {
-    background: var(--grafito);
+    gap: 0.5rem;
   }
 
   .demo__pie {
@@ -392,8 +387,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
   .evaluacion {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
-    background: var(--plata);
+    gap: 1.5rem;
   }
 
   .llamada > *,
@@ -416,8 +410,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     right: 0;
     width: 38%;
     height: 45%;
-    background-image: radial-gradient(var(--trama) 1.2px, transparent 1.4px);
-    background-size: 7px 7px;
+    display: none;
     pointer-events: none;
   }
 
@@ -685,7 +678,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     grid-row: 2;
     display: block;
     height: 0.5rem;
-    background: var(--trama);
+    background: var(--grafito-2);
   }
 
   .barras__como {
@@ -722,9 +715,9 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
   }
 
   .evaluacion__cifra {
-    font-family: var(--gotica);
+    font-family: var(--display);
     font-size: clamp(4rem, 9vw, 6rem);
-    font-weight: 800;
+    font-weight: 400;
     line-height: 0.85;
     color: var(--acento);
   }

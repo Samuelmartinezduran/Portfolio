@@ -1,6 +1,5 @@
 ---
-// Franja de cifras grandes de un proyecto, cada una en su viñeta. Las líneas son el fondo plateado que asoma
-// por el hueco, así quedan bien en una fila o en dos.
+// Franja de cifras grandes de un proyecto, en Anton y sin cajas.
 interface Props {
   datos: { valor: string; texto: string }[];
 }
@@ -23,8 +22,7 @@ const { datos } = Astro.props;
   .cifras {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(13rem, 40vw), 1fr));
-    gap: 2px;
-    background: var(--plata);
+    gap: 2rem;
   }
 
   .cifras div {
@@ -32,15 +30,13 @@ const { datos } = Astro.props;
     flex-direction: column-reverse;
     justify-content: flex-end;
     gap: 0.625rem;
-    padding: 1.5rem clamp(1rem, 2.5vw, 2rem);
-    background: var(--grafito);
   }
 
   .cifras dd {
-    font-size: clamp(1.75rem, 4vw, 3rem);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.03em;
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 400;
+    line-height: 0.95;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     color: var(--blanco);

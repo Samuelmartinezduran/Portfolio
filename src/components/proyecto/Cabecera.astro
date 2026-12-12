@@ -1,6 +1,6 @@
 ---
-// Cabecera de una pieza: su número en la colección, el nombre a gran tamaño y la etiqueta. En la portada el
-// nombre es un h2; en la página del proyecto, el h1. Lo que se pase como hijo va debajo (el resumen).
+// Cabecera de la página de un proyecto: su número, el nombre enorme en Anton y la etiqueta. El nombre es un h2
+// por defecto y el h1 en la página del proyecto. Lo que se pase como hijo va debajo (el resumen).
 interface Props {
   id: string;
   nombre: string;
@@ -18,7 +18,7 @@ const Titulo = nivel === 1 ? "h1" : "h2";
 <header class:list={["cabecera", { "cabecera--grande": nivel === 1 }]}>
   <p class="mono cabecera__n">
     <span class="solo-lector">Pieza {indice} de {total}</span>
-    <span aria-hidden="true">{`${tresCifras(indice)} / ${tresCifras(total)}`}</span>
+    <span aria-hidden="true">{tresCifras(indice)}</span>
   </p>
   <Titulo id={`${id}-t`} class="cabecera__titulo">{nombre}</Titulo>
   <p class="mono cabecera__etiqueta">{etiqueta}</p>
@@ -31,28 +31,29 @@ const Titulo = nivel === 1 ? "h1" : "h2";
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.75rem 2rem;
-    padding: clamp(1.5rem, 3.5vw, 3rem);
   }
 
   .cabecera__n {
-    font-size: 0.875rem;
+    font-family: var(--display);
+    font-size: clamp(3rem, 6vw, 5rem);
+    line-height: 0.9;
     color: var(--acento);
   }
 
   .cabecera__titulo {
-    font-size: clamp(2.25rem, 5.5vw, 5rem);
-    font-weight: 600;
-    line-height: 0.95;
-    letter-spacing: -0.035em;
+    font-family: var(--display);
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 400;
+    line-height: 0.9;
+    text-transform: uppercase;
     text-wrap: balance;
     color: var(--blanco);
   }
 
   .cabecera--grande .cabecera__titulo {
     flex-basis: 100%;
-    font-size: clamp(3.25rem, 9vw, 8.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.045em;
+    font-size: clamp(4rem, 12vw, 11rem);
+    line-height: 0.85;
   }
 
   .cabecera--grande .cabecera__n {

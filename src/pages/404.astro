@@ -1,35 +1,26 @@
 ---
-// 404: «Aquí no hay nada.» en gótica, la ruta que se pidió y Null, la mascota, de brazos cruzados: en
-// programación, null es justo eso, que no hay nada.
+// 404: dos ojos rojos que parpadean en la oscuridad y «AQUÍ NO HAY NADA.». Sin mascota: solo los ojos.
 import { Image } from "astro:assets";
-import nullBrazos from "../assets/null/null-brazos-cruzados.webp";
 import Pagina from "../layouts/Pagina.astro";
 import Ventana from "../components/Ventana.astro";
+import tintaEstallido from "../assets/tinta/tinta-estallido.webp";
 ---
 
 <Pagina titulo="Página no encontrada · Samuel Martínez Durán" descripcion="Esta página no existe." indexable={false}>
-  <div class="web">
+  <div class="web no-encontrada">
+    <Image class="tinta no-encontrada__tinta" src={tintaEstallido} alt="" widths={[800, 1376]} sizes="100vw" loading="eager" decoding="async" />
     <Ventana ruta="/404" contacto="/#contacto" />
-    <main id="contenido" class="envoltorio no-encontrada">
-      <div class="vinetas">
-        <div class="no-encontrada__texto">
-          <p class="mono pedida">GET <span data-ruta>esta-ruta</span> → <span class="rojo">404</span></p>
-          <h1>Aquí no hay nada.</h1>
-          <p class="explica">Esta pieza no existe o ya no está en la colección: <span data-ruta>esta-ruta</span>.</p>
-          <a class="mono volver" href="/">← Volver a la colección</a>
-        </div>
-        <figure class="no-encontrada__null trama">
-          <Image
-            src={nullBrazos}
-            alt="Null, la mascota de la web: un diablillo negro de brazos cruzados, con ojos rojos y una chapa con ∅"
-            width={155}
-            height={280}
-            densities={[1, 2]}
-            loading="eager"
-          />
-          <figcaption class="mono">Null · aquí no hay nada</figcaption>
-        </figure>
-      </div>
+    <main id="contenido" class="envoltorio no-encontrada__dentro">
+      <svg class="ojos" role="img" aria-label="Dos ojos rojos que parpadean en la oscuridad" viewBox="0 0 320 110">
+        <g class="ojos__par">
+          <path d="M22,30 Q96,18 146,80 Q66,92 22,30 Z"></path>
+          <path d="M298,30 Q224,18 174,80 Q254,92 298,30 Z"></path>
+        </g>
+      </svg>
+      <p class="mono pedida">GET <span data-ruta>esta-ruta</span> → <span class="rojo">404</span></p>
+      <h1 class="titular">Aquí no hay nada.</h1>
+      <p class="explica">Esta página no existe: <span data-ruta>esta-ruta</span>. Solo quedan unos ojos en la oscuridad.</p>
+      <a class="mono volver" href="/">← Volver a la portada</a>
     </main>
   </div>
 </Pagina>
@@ -41,23 +32,50 @@ import Ventana from "../components/Ventana.astro";
 
 <style>
   .no-encontrada {
+    position: relative;
     display: flex;
-    align-items: center;
-    min-height: calc(100vh - 6rem);
-    padding-bottom: 2rem;
+    flex-direction: column;
+    background: #0b0b0c;
+    overflow: hidden;
   }
 
-  .no-encontrada .vinetas {
+  /* En una columna flexible los márgenes automáticos encogen la barra y el contenido: a todo el ancho. */
+  .no-encontrada > :global(.barra),
+  .no-encontrada__dentro {
     width: 100%;
   }
 
-  .no-encontrada__texto {
-    flex: 999 1 30rem;
+  .no-encontrada :global(.no-encontrada__tinta) {
+    opacity: 0.08;
+  }
+
+  .no-encontrada__dentro {
+    position: relative;
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 1.5rem;
-    padding: clamp(1.75rem, 4vw, 3.5rem);
+    gap: 1.75rem;
+    padding-block: 2.5rem 6rem;
+    text-align: center;
+  }
+
+  .ojos {
+    width: min(22.5rem, 70vw);
+    height: auto;
+    filter: drop-shadow(0 0 16px rgb(255 68 51 / 0.75));
+    animation: aparecer 2.5s ease 0.4s both;
+  }
+
+  .ojos path {
+    fill: var(--acento);
+  }
+
+  .ojos__par {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: parpadeo 4.5s ease-in-out infinite;
   }
 
   .pedida {
@@ -66,17 +84,12 @@ import Ventana from "../components/Ventana.astro";
     overflow-wrap: anywhere;
   }
 
-  /* Alto fijo por línea: al llegar la gótica no se mueve nada. */
   h1 {
-    font-family: var(--gotica);
-    font-size: clamp(3.25rem, 8vw, 7.5rem);
-    font-weight: 800;
-    line-height: 0.9;
-    color: #e4e6ea;
+    font-size: clamp(3.5rem, 9vw, 8.25rem);
   }
 
   .explica {
-    max-width: 32rem;
+    max-width: 30rem;
     font-size: 1.125rem;
     line-height: 1.6;
     color: var(--texto-2-oscuro);
@@ -84,32 +97,35 @@ import Ventana from "../components/Ventana.astro";
   }
 
   .volver {
-    align-self: flex-start;
-    padding-block: 0.625rem;
+    padding-block: 0.75rem;
     font-size: 0.875rem;
     color: var(--blanco);
   }
 
-  .no-encontrada__null {
-    flex: 1 1 18rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    margin: 0;
-    padding: 2.5rem 1.5rem 2rem;
+  @keyframes parpadeo {
+    0%,
+    90%,
+    100% {
+      transform: scaleY(1);
+    }
+    94% {
+      transform: scaleY(0.08);
+    }
   }
 
-  .no-encontrada__null img {
-    width: clamp(7.5rem, 14vw, 9.75rem);
-    height: auto;
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
-  .no-encontrada__null figcaption {
-    padding: 0.25rem 0.625rem;
-    background: var(--grafito);
-    font-size: 0.75rem;
-    color: var(--texto-2-oscuro);
+  @media (prefers-reduced-motion: reduce) {
+    .ojos,
+    .ojos__par {
+      animation: none;
+    }
   }
 </style>

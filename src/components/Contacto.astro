@@ -1,8 +1,8 @@
 ---
-// Cierre común: el «Escríbeme→» enorme en gótica sobre líneas de acción, Null saludando, los datos de contacto y
-// el pie. Mide los clics en el correo (evento «contacto» de GA4) y abre las preferencias de cookies desde el pie.
+// Cierre común: el «ESCRÍBEME→» enorme sobre tinta, los datos de contacto y el pie. Mide los clics en el correo
+// (evento «contacto» de GA4) y abre las preferencias de cookies desde el pie.
 import { Image } from "astro:assets";
-import nullSaludo from "../assets/null/null-saludo.webp";
+import tintaLateral from "../assets/tinta/tinta-lateral.webp";
 import { actualizada, persona } from "../data/perfil";
 import { gaActivo } from "../lib/analitica";
 
@@ -14,32 +14,30 @@ const fechaLarga = new Intl.DateTimeFormat("es-ES", {
 }).format(new Date(`${actualizada}T00:00:00Z`));
 ---
 
-<section id="contacto" class="contacto envoltorio" aria-labelledby="contacto-t">
-  <div class="contacto__vineta lineas-accion">
-    <div class="contacto__texto">
-      <h2 id="contacto-t" class="rotulo contacto__rotulo">Contacto</h2>
-      <a class="contacto__grande" href={`mailto:${persona.correo}`}>Escríbeme<span aria-hidden="true">→</span></a>
-      <ul class="mono contacto__lista">
-        <li><span>correo</span><a href={`mailto:${persona.correo}`}>{persona.correo}</a></li>
-        <li><span>linkedin</span><a href={persona.linkedin}>{persona.nombre}</a></li>
-        <li><span>github</span><a href={persona.github}>Samuelmartinezduran</a></li>
-        <li><span>cv</span><a href={persona.cv}>CV_Samuel_Martinez_Duran.pdf</a></li>
-      </ul>
-    </div>
-    <Image class="contacto__null" src={nullSaludo} alt="" width={200} height={240} densities={[1, 2]} loading="lazy" decoding="async" />
+<section id="contacto" class="contacto" aria-labelledby="contacto-t">
+  <Image class="tinta contacto__tinta" src={tintaLateral} alt="" widths={[800, 1376]} sizes="100vw" loading="lazy" decoding="async" />
+  <div class="envoltorio contacto__dentro">
+    <h2 id="contacto-t" class="rotulo">Contacto</h2>
+    <a class="contacto__grande" href={`mailto:${persona.correo}`}>Escríbeme<span aria-hidden="true">→</span></a>
+    <ul class="mono contacto__lista">
+      <li><span>correo</span><a href={`mailto:${persona.correo}`}>{persona.correo}</a></li>
+      <li><span>linkedin</span><a href={persona.linkedin}>{persona.nombre}</a></li>
+      <li><span>github</span><a href={persona.github}>Samuelmartinezduran</a></li>
+      <li><span>cv</span><a href={persona.cv}>CV_Samuel_Martinez_Duran.pdf</a></li>
+    </ul>
+    <footer class="mono pie">
+      © 2026 {persona.nombre} · hecha con Astro · <a href="/privacidad/">privacidad</a>
+      {
+        gaActivo && (
+          <>
+            {" "}
+            · <button type="button" class="enlace-boton" data-cookies>cookies</button>
+          </>
+        )
+      }{" "}
+      · actualizada el <time datetime={actualizada}>{fechaLarga}</time>
+    </footer>
   </div>
-  <footer class="mono pie">
-    © 2026 {persona.nombre} · hecha con Astro · <a href="/privacidad/">privacidad</a>
-    {
-      gaActivo && (
-        <>
-          {" "}
-          · <button type="button" class="enlace-boton" data-cookies>cookies</button>
-        </>
-      )
-    }{" "}
-    · actualizada el <time datetime={actualizada}>{fechaLarga}</time>
-  </footer>
 </section>
 
 <script>
@@ -53,60 +51,39 @@ const fechaLarga = new Intl.DateTimeFormat("es-ES", {
 
 <style>
   .contacto {
-    padding-bottom: 2rem;
-  }
-
-  .contacto__vineta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.5rem 2rem;
-    padding: clamp(2.5rem, 7vw, 6rem) clamp(1.25rem, 4vw, 3.5rem) 0;
-    border: 2px solid var(--plata);
+    position: relative;
     overflow: hidden;
   }
 
-  .contacto__texto {
+  .contacto :global(.contacto__tinta) {
+    opacity: 0.35;
+  }
+
+  .contacto__dentro {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.5rem;
-    min-width: 0;
-    padding-bottom: clamp(2rem, 5vw, 4rem);
-  }
-
-  /* Los textos van sobre fondo liso para que las líneas de acción no estorben al leer. */
-  .contacto__rotulo,
-  .contacto__lista {
-    padding: 0.375rem 0.625rem;
-    background: var(--grafito);
+    gap: 2rem;
+    padding-block: clamp(5rem, 8vw, 8rem) 2.5rem;
   }
 
   .contacto__grande {
-    display: block;
-    padding: 0.05em 0.25em 0.12em;
-    background: var(--grafito);
-    font-family: var(--gotica);
-    font-size: clamp(3rem, 10vw, 9.5rem);
-    font-weight: 800;
-    line-height: 1;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.12em;
+    font-family: var(--display);
+    font-size: clamp(4.25rem, 15vw, 14.5rem);
+    line-height: 0.85;
+    text-transform: uppercase;
     white-space: nowrap;
-    color: #e4e6ea;
-    text-decoration: none;
-    transition: color 300ms;
-  }
-
-  .contacto__grande:hover {
     color: var(--blanco);
+    text-decoration: none;
   }
 
   .contacto__grande span {
-    display: inline-block;
-    margin-left: 0.15em;
     font-family: var(--sans);
-    font-size: 0.6em;
-    font-weight: 400;
+    font-size: 0.5em;
     color: var(--acento);
     transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -133,18 +110,11 @@ const fechaLarga = new Intl.DateTimeFormat("es-ES", {
 
   .contacto__lista a {
     overflow-wrap: anywhere;
-    color: #d9dce1;
-  }
-
-  /* Null asoma por abajo, saludando. */
-  .contacto__null {
-    width: clamp(7.5rem, 16vw, 12.5rem);
-    height: auto;
-    margin-bottom: -0.75rem;
+    color: var(--blanco);
   }
 
   .pie {
-    padding-top: 1.5rem;
+    padding-top: 2rem;
     font-size: 0.75rem;
     line-height: 1.8;
     color: var(--comentario);
@@ -167,7 +137,6 @@ const fechaLarga = new Intl.DateTimeFormat("es-ES", {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .contacto__grande,
     .contacto__grande span {
       transition: none;
     }

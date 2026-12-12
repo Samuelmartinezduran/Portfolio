@@ -302,3 +302,13 @@ export const habilidades = [
 
 /** Temas que la persona domina, para los datos estructurados (knowsAbout). */
 export const temas = ["Python", "TypeScript", "Desarrollo web", "Agentes de IA", "Evaluación de LLM", "PostgreSQL", "Astro", "WordPress"];
+
+/**
+ * «Fuera del código»: un poco de lo que hay detrás. `valor: null` es un hueco pendiente: se ve como «[pendiente]»
+ * en la rama de prueba y hay que rellenarlo antes de publicar. Nada del LoL ni de anime (decisión suya, 13/12/2026).
+ */
+export const fueraDelCodigo: { etiqueta: string; valor: string | null; texto: string }[] = [
+  { etiqueta: "Suena ahora", valor: null, texto: "Lo que suene en Spotify, en directo (falta conectarlo)." },
+  { etiqueta: "Viendo", valor: null, texto: "La serie que tenga empezada." },
+  { etiqueta: "Equipo", valor: "Wooting 60HE+", texto: "Teclado analógico y una Radeon RX 7800 XT." },
+];

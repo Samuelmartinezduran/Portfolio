@@ -1,7 +1,7 @@
 // Pruebas en un navegador real. En la portada, el comportamiento: aviso de cookies y GA4, paleta de comandos,
-// atajos, vídeo, llamada, barras, gótica, etiquetas y sellos. Después, todas las páginas (portada, proyectos, privacidad, 404):
+// atajos, vídeo, charla, contador y anillos; en las páginas de proyecto, fases y barras. Después, todas las páginas (portada, proyectos, privacidad, 404):
 // metadatos, datos estructurados, enlaces internos, móvil, movimiento reducido, teclado y que las cifras digan lo
-// mismo en la etiqueta, llms.txt y el JSON-LD. Uso: `npm run prueba:navegador`.
+// mismo en el contador, llms.txt y el JSON-LD. Uso: `npm run prueba:navegador`.
 //
 // 1. Compila una copia en dist-prueba/ como si fuera producción en Vercel, con un ID de GA4 falso.
 // 2. La sirve en un puerto local con un servidor estático mínimo.
@@ -188,21 +188,32 @@ comprobar(
   (await pagina.evaluate(() => localStorage.getItem("atajos"))) === "no",
 );
 
-// 7. Vídeo: arranca al verse y el botón lo pausa.
-await pagina.$eval("[data-video] video", (v) => v.scrollIntoView({ block: "center" }));
+// 7. Vídeo de la pieza: arranca al verse y el botón lo pausa.
+await pagina.$eval("[data-pieza-video] video", (v) => v.scrollIntoView({ block: "center" }));
 await new Promise((r) => setTimeout(r, 2500));
-const enMarcha = await pagina.$eval("[data-video] video", (v) => !v.paused);
+const enMarcha = await pagina.$eval("[data-pieza-video] video", (v) => !v.paused);
 comprobar("el vídeo se reproduce al verse", enMarcha);
 await pagina.click("[data-video-boton]");
 await new Promise((r) => setTimeout(r, 300));
-const tras = await pagina.$eval("[data-video] video", (v) => v.paused);
+const tras = await pagina.$eval("[data-pieza-video] video", (v) => v.paused);
 const textoBoton = await pagina.$eval("[data-video-boton]", (b) => b.textContent.trim());
 comprobar("el botón pausa el vídeo", tras && textoBoton.includes("reproducir"), textoBoton);
 
-// 7b. Fases del vídeo: pulsar «overlay» salta a su segundo y la marca como actual.
-await pagina.$$eval("[data-capitulos] button", (bs) => bs.find((b) => b.textContent.trim() === "overlay").click());
+// 7b. Charla del asistente: al verla, todas sus líneas acaban a la vista.
+await pagina.$eval("[data-charla]", (c) => c.scrollIntoView({ block: "center" }));
+await pagina
+  .waitForFunction(() => [...document.querySelectorAll("[data-charla] li")].every((l) => l.classList.contains("vista")), { timeout: 15000 })
+  .catch(() => {});
+const charlaFin = await pagina.$$eval("[data-charla] li", (ls) => ls.length > 0 && ls.every((l) => l.classList.contains("vista")));
+comprobar("la charla del asistente sale entera al verla", charlaFin);
+
+// 7c. Páginas de proyecto: las fases del vídeo de Deep Prep y las barras de agenteval.
+const detalle = await navegador.newPage();
+await detalle.setViewport({ width: 1440, height: 900 });
+await detalle.goto(`${URL_BASE}proyectos/deep-prep/`, { waitUntil: "networkidle0" });
+await detalle.$$eval("[data-capitulos] button", (bs) => bs.find((b) => b.textContent.trim() === "overlay").click());
 await new Promise((r) => setTimeout(r, 600));
-const fase = await pagina.$eval("[data-video] video", (v) => {
+const fase = await detalle.$eval("[data-video] video", (v) => {
   v.pause();
   const actual = document.querySelector("[data-capitulos] [aria-current='step']");
   const boton = [...document.querySelectorAll("[data-capitulos] button")].find((x) => x.textContent.trim() === "overlay");
@@ -214,64 +225,53 @@ comprobar(
   `t=${fase.t} (fase de ${fase.desde} a ${fase.hasta})`,
 );
 comprobar("la fase pulsada queda marcada", fase.actual === "overlay", fase.actual ?? "ninguna");
-
-// 7c. Llamada del asistente: al verla se reproduce entera y la reserva entra en la agenda.
-await pagina.$eval("[data-llamada]", (c) => c.scrollIntoView({ block: "center" }));
-await pagina
-  .waitForFunction(() => document.querySelector("[data-llamada-estado]").textContent.includes("agenda"), { timeout: 15000 })
-  .catch(() => {});
-const llamadaFin = await pagina.$eval("[data-llamada]", (c) => ({
-  lineas: [...c.querySelectorAll(".linea")].every((l) => l.classList.contains("vista")),
-  reserva: c.querySelector("[data-agenda-reserva]").classList.contains("vista"),
-  repetir: !c.querySelector("[data-llamada-repetir]").hidden,
-}));
-comprobar(
-  "la llamada termina con la reserva en la agenda",
-  llamadaFin.lineas && llamadaFin.reserva && llamadaFin.repetir,
-  JSON.stringify(llamadaFin),
-);
-
-// 7d. agenteval: las barras se llenan al verse.
-await pagina.$eval("[data-evaluacion]", (c) => c.scrollIntoView({ block: "center" }));
+await detalle.goto(`${URL_BASE}proyectos/agenteval/`, { waitUntil: "networkidle0" });
+await detalle.$eval("[data-evaluacion]", (c) => c.scrollIntoView({ block: "center" }));
 await new Promise((r) => setTimeout(r, 1500));
-const anchos = await pagina.$$eval("[data-evaluacion] .barras__pista i", (is) =>
+const anchos = await detalle.$$eval("[data-evaluacion] .barras__pista i", (is) =>
   is.map((i) => Math.round((i.getBoundingClientRect().width / i.parentElement.getBoundingClientRect().width) * 100)),
 );
 comprobar("las barras de agenteval se llenan con su nota", anchos.join(",") === "100,67,100", anchos.join(","));
+await detalle.close();
 
-// 8. Portada: el nombre completo en gótica (cargada), el kanji como adorno y cada pieza con su etiqueta y sello.
+// 8. Portada: el nombre completo como h1, Anton cargada, el kanji y los anillos como adorno, y el contador igual
+// a la suma de su desglose.
 const portada = await pagina.evaluate(async () => {
   await document.fonts.ready;
   const h1 = document.querySelector("h1");
+  const numero = (t) => Number(t.replace(/\D/g, ""));
+  const desglose = [...document.querySelectorAll(".contador__desglose dd")].map((d) => numero(d.textContent));
   return {
     h1: h1?.textContent.replace(/\s+/g, " ").trim(),
-    gotica: getComputedStyle(h1).fontFamily.includes("Grenze Gotisch") && document.fonts.check('800 1em "Grenze Gotisch"'),
+    anton: document.fonts.check('1em "Anton"'),
     kanji: document.querySelector(".portada__kanji")?.getAttribute("aria-hidden") === "true",
-    etiquetas: document.querySelectorAll(".pieza .etiqueta").length,
-    sellos: [...document.querySelectorAll(".pieza .sello")].every((s) => s.getAttribute("aria-hidden") === "true"),
+    anillos: [...document.querySelectorAll(".pieza")].filter((p) => p.querySelector(".anillo[aria-hidden='true']")).length,
+    total: numero(document.querySelector(".contador__numero").textContent),
+    suma: desglose.reduce((a, b) => a + b, 0),
     terminal: !!document.querySelector("[data-terminal]"),
   };
 });
 comprobar(
-  "la portada lleva el nombre en gótica, el kanji de adorno y una etiqueta con sello por pieza",
-  portada.h1 === "Samuel Martínez Durán" && portada.gotica && portada.kanji && portada.etiquetas === 3 && portada.sellos && !portada.terminal,
+  "la portada lleva el nombre como h1, Anton, el kanji y los anillos de adorno y el contador cuadra",
+  portada.h1 === "Samuel Martínez Durán" && portada.anton && portada.kanji && portada.anillos === 3 &&
+    portada.total === portada.suma && portada.total > 0 && !portada.terminal,
   JSON.stringify(portada),
 );
 
-// 8b. Otros proyectos («Fuera de colección»): la lista compacta, sin desbordar.
+// 8b. Otros proyectos: la lista compacta, sin desbordar.
 const otros = await pagina.evaluate(() => ({
   filas: [...document.querySelectorAll(".otros li")].map((li) => li.id),
   desborda: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 }));
 comprobar(
-  "«Fuera de colección» lista Desk y Lowmark",
+  "«Otros proyectos» lista Desk y Lowmark",
   otros.filas.join(",") === "desk,lowmark" && !otros.desborda,
   JSON.stringify(otros),
 );
 
 // 9. Páginas de proyecto: la portada las enlaza, cargan con su h1, su canónica y sus migas, y el enlace al
 // siguiente proyecto funciona.
-const enlacesProyecto = await pagina.$$eval(".pieza__mas", (as) => as.map((a) => a.getAttribute("href")));
+const enlacesProyecto = await pagina.$$eval(".pieza__enlaces a[href^='/proyectos/']", (as) => as.map((a) => a.getAttribute("href")));
 comprobar(
   "la portada enlaza la página de Deep Prep y la de agenteval",
   enlacesProyecto.join(",") === "/proyectos/deep-prep/,/proyectos/agenteval/",
@@ -420,34 +420,35 @@ await pagina.keyboard.press("Enter");
 const trasSaltar = await pagina.evaluate(() => location.hash);
 comprobar("el primer Tab enseña «Saltar al contenido» y lleva a #contenido", saltarVisible && trasSaltar === "#contenido", `${saltarVisible} ${trasSaltar}`);
 
-// 15. Las cifras dicen lo mismo en todas partes: la etiqueta de Deep Prep en la portada, llms.txt y su página.
+// 15. Las cifras dicen lo mismo en todas partes: el contador de la portada, llms.txt y la página de Deep Prep.
 const cifras = await pagina.evaluate(() => ({
-  etiqueta: [...document.querySelectorAll("#deep-prep .etiqueta__datos div")].map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent].join(" ")),
+  desglose: [...document.querySelectorAll(".contador__desglose div")].map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent]),
 }));
 const llms = await (await fetch(`${URL_BASE}llms.txt`)).text();
-const n = cifras.etiqueta.find((e) => e.startsWith("Pruebas "))?.split(" ")[1];
+const n = cifras.desglose.find(([nombre]) => nombre === "Deep Prep")?.[1];
 const paginaDeepPrep = await (await fetch(`${URL_BASE}proyectos/deep-prep/`)).text();
 comprobar(
-  "las pruebas de Deep Prep coinciden en su etiqueta, llms.txt y su página",
+  "las pruebas de Deep Prep coinciden en el contador, llms.txt y su página",
   n && llms.includes(`pruebas: ${n}`) && llms.includes(`${n} pruebas automatizadas`) && paginaDeepPrep.includes(`${n} pruebas`),
-  JSON.stringify({ n, etiqueta: cifras.etiqueta }),
+  JSON.stringify({ n, desglose: cifras.desglose }),
 );
 
-// 16. Con movimiento reducido: la llamada sale entera de golpe, el vídeo no arranca solo y las barras ya están llenas.
+// 16. Con movimiento reducido: la charla sale entera de golpe, el vídeo no arranca solo y las barras ya están llenas.
 const quieta = await navegador.newPage();
 await quieta.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
 await quieta.setViewport({ width: 1440, height: 900 });
 await quieta.goto(URL_BASE, { waitUntil: "networkidle0" });
-await quieta.$eval("[data-video] video", (v) => v.scrollIntoView({ block: "center" }));
+await quieta.$eval("[data-pieza-video] video", (v) => v.scrollIntoView({ block: "center" }));
 await new Promise((r) => setTimeout(r, 1500));
 const reducido = await quieta.evaluate(() => ({
-  llamada: !document.querySelector("[data-llamada]").classList.contains("llamada--animando"),
-  video: document.querySelector("[data-video] video").paused,
-  barras: [...document.querySelectorAll("[data-evaluacion] .barras__pista i")].every((i) => i.getBoundingClientRect().width > 0),
+  charla: !document.querySelector("[data-charla]").classList.contains("charla--animando"),
+  video: document.querySelector("[data-pieza-video] video").paused,
 }));
+await quieta.goto(`${URL_BASE}proyectos/agenteval/`, { waitUntil: "networkidle0" });
+reducido.barras = await quieta.$$eval("[data-evaluacion] .barras__pista i", (is) => is.every((i) => i.getBoundingClientRect().width > 0));
 comprobar(
-  "con movimiento reducido la llamada sale entera, el vídeo no arranca y las barras ya están llenas",
-  reducido.llamada && reducido.video && reducido.barras,
+  "con movimiento reducido la charla sale entera, el vídeo no arranca y las barras ya están llenas",
+  reducido.charla && reducido.video && reducido.barras,
   JSON.stringify(reducido),
 );
 await quieta.close();
