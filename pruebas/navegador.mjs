@@ -1,7 +1,7 @@
 // Pruebas en un navegador real. En la portada, el comportamiento: aviso de cookies y GA4, paleta de comandos,
-// atajos, vídeo, llamada, barras y terminal. Después, todas las páginas (portada, proyectos, privacidad, 404):
+// atajos, vídeo, llamada, barras, gótica, etiquetas y sellos. Después, todas las páginas (portada, proyectos, privacidad, 404):
 // metadatos, datos estructurados, enlaces internos, móvil, movimiento reducido, teclado y que las cifras digan lo
-// mismo en la terminal, la barra de estado, llms.txt y el JSON-LD. Uso: `npm run prueba:navegador`.
+// mismo en la etiqueta, llms.txt y el JSON-LD. Uso: `npm run prueba:navegador`.
 //
 // 1. Compila una copia en dist-prueba/ como si fuera producción en Vercel, con un ID de GA4 falso.
 // 2. La sirve en un puerto local con un servidor estático mínimo.
@@ -239,28 +239,39 @@ const anchos = await pagina.$$eval("[data-evaluacion] .barras__pista i", (is) =>
 );
 comprobar("las barras de agenteval se llenan con su nota", anchos.join(",") === "100,67,100", anchos.join(","));
 
-// 8. La terminal termina y oculta «Saltar animación» (se da hasta 20 s desde la última carga).
-await pagina.waitForFunction(() => !document.querySelector("[data-terminal]").classList.contains("animando"), { timeout: 20000 }).catch(() => {});
-const terminalAcabada = await pagina.$eval("[data-terminal]", (t) => !t.classList.contains("animando"));
-const saltarOculto = await pagina.$eval("[data-saltar]", (b) => b.hidden);
-comprobar("la terminal termina y oculta «Saltar animación»", terminalAcabada && saltarOculto);
+// 8. Portada: el nombre completo en gótica (cargada), el kanji como adorno y cada pieza con su etiqueta y sello.
+const portada = await pagina.evaluate(async () => {
+  await document.fonts.ready;
+  const h1 = document.querySelector("h1");
+  return {
+    h1: h1?.textContent.replace(/\s+/g, " ").trim(),
+    gotica: getComputedStyle(h1).fontFamily.includes("Grenze Gotisch") && document.fonts.check('800 1em "Grenze Gotisch"'),
+    kanji: document.querySelector(".portada__kanji")?.getAttribute("aria-hidden") === "true",
+    etiquetas: document.querySelectorAll(".pieza .etiqueta").length,
+    sellos: [...document.querySelectorAll(".pieza .sello")].every((s) => s.getAttribute("aria-hidden") === "true"),
+    terminal: !!document.querySelector("[data-terminal]"),
+  };
+});
+comprobar(
+  "la portada lleva el nombre en gótica, el kanji de adorno y una etiqueta con sello por pieza",
+  portada.h1 === "Samuel Martínez Durán" && portada.gotica && portada.kanji && portada.etiquetas === 3 && portada.sellos && !portada.terminal,
+  JSON.stringify(portada),
+);
 
-// 8b. Otros proyectos: la lista compacta, con su pestaña y sus destinos en el `ls` de la terminal.
+// 8b. Otros proyectos («Fuera de colección»): la lista compacta, sin desbordar.
 const otros = await pagina.evaluate(() => ({
   filas: [...document.querySelectorAll(".otros li")].map((li) => li.id),
-  pestana: !!document.querySelector(".pestanas a[href='#otros']"),
-  ls: [...document.querySelectorAll(".ls a")].every((a) => document.querySelector(a.getAttribute("href"))),
   desborda: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 }));
 comprobar(
-  "«Otros proyectos» lista Desk y Lowmark con su pestaña",
-  otros.filas.join(",") === "desk,lowmark" && otros.pestana && otros.ls && !otros.desborda,
+  "«Fuera de colección» lista Desk y Lowmark",
+  otros.filas.join(",") === "desk,lowmark" && !otros.desborda,
   JSON.stringify(otros),
 );
 
 // 9. Páginas de proyecto: la portada las enlaza, cargan con su h1, su canónica y sus migas, y el enlace al
 // siguiente proyecto funciona.
-const enlacesProyecto = await pagina.$$eval(".proyecto__mas", (as) => as.map((a) => a.getAttribute("href")));
+const enlacesProyecto = await pagina.$$eval(".pieza__mas", (as) => as.map((a) => a.getAttribute("href")));
 comprobar(
   "la portada enlaza la página de Deep Prep y la de agenteval",
   enlacesProyecto.join(",") === "/proyectos/deep-prep/,/proyectos/agenteval/",
@@ -296,11 +307,11 @@ comprobar(
 // JSON-LD que se puede leer, «Saltar al contenido» con destino, enlaces internos con destino y nada que desborde
 // a 390 px de ancho.
 const paginas = [
-  { ruta: "", estado: 200, indexable: true, h1: "Samuel Martínez Durán." },
+  { ruta: "", estado: 200, indexable: true, h1: "Samuel Martínez Durán" },
   { ruta: "proyectos/deep-prep/", estado: 200, indexable: true, h1: "Deep Prep" },
   { ruta: "proyectos/agenteval/", estado: 200, indexable: true, h1: "agenteval" },
   { ruta: "privacidad/", estado: 200, indexable: false, h1: "Privacidad y cookies." },
-  { ruta: "esta-ruta-no-existe/", estado: 404, indexable: false, h1: "Esta página no existe." },
+  { ruta: "esta-ruta-no-existe/", estado: 404, indexable: false, h1: "Aquí no hay nada." },
 ];
 const enlacesInternos = new Set();
 for (const { ruta, estado, indexable, h1 } of paginas) {
@@ -409,24 +420,20 @@ await pagina.keyboard.press("Enter");
 const trasSaltar = await pagina.evaluate(() => location.hash);
 comprobar("el primer Tab enseña «Saltar al contenido» y lleva a #contenido", saltarVisible && trasSaltar === "#contenido", `${saltarVisible} ${trasSaltar}`);
 
-// 15. Las cifras dicen lo mismo en todas partes: la salida de la terminal, la barra de estado, la franja de Deep
-// Prep, llms.txt y la descripción de su página.
+// 15. Las cifras dicen lo mismo en todas partes: la etiqueta de Deep Prep en la portada, llms.txt y su página.
 const cifras = await pagina.evaluate(() => ({
-  terminal: document.querySelector("[data-terminal]").textContent.match(/Ran (\d+) tests/)?.[1],
-  estado: [...document.querySelectorAll(".estado span")].map((s) => s.textContent),
-  franja: [...document.querySelectorAll("#deep-prep .cifras div")].map((d) => d.textContent.replace(/\s+/g, " ").trim()),
+  etiqueta: [...document.querySelectorAll("#deep-prep .etiqueta__datos div")].map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent].join(" ")),
 }));
 const llms = await (await fetch(`${URL_BASE}llms.txt`)).text();
-const n = cifras.terminal;
+const n = cifras.etiqueta.find((e) => e.startsWith("Pruebas "))?.split(" ")[1];
 const paginaDeepPrep = await (await fetch(`${URL_BASE}proyectos/deep-prep/`)).text();
 comprobar(
-  "las pruebas de Deep Prep coinciden en terminal, barra de estado, franja, llms.txt y su página",
-  n && cifras.estado.some((e) => e.includes(`${n} pruebas`)) && cifras.franja.some((f) => f.includes(n)) &&
-    llms.includes(`pruebas: ${n}`) && llms.includes(`${n} pruebas automatizadas`) && paginaDeepPrep.includes(`${n} pruebas`),
-  JSON.stringify({ n, estado: cifras.estado, franja: cifras.franja }),
+  "las pruebas de Deep Prep coinciden en su etiqueta, llms.txt y su página",
+  n && llms.includes(`pruebas: ${n}`) && llms.includes(`${n} pruebas automatizadas`) && paginaDeepPrep.includes(`${n} pruebas`),
+  JSON.stringify({ n, etiqueta: cifras.etiqueta }),
 );
 
-// 16. Con movimiento reducido: la terminal sale entera de golpe, sin «Saltar animación», y el vídeo no arranca solo.
+// 16. Con movimiento reducido: la llamada sale entera de golpe, el vídeo no arranca solo y las barras ya están llenas.
 const quieta = await navegador.newPage();
 await quieta.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
 await quieta.setViewport({ width: 1440, height: 900 });
@@ -434,14 +441,13 @@ await quieta.goto(URL_BASE, { waitUntil: "networkidle0" });
 await quieta.$eval("[data-video] video", (v) => v.scrollIntoView({ block: "center" }));
 await new Promise((r) => setTimeout(r, 1500));
 const reducido = await quieta.evaluate(() => ({
-  animando: document.querySelector("[data-terminal]").classList.contains("animando"),
-  saltar: document.querySelector("[data-saltar]").hidden,
+  llamada: !document.querySelector("[data-llamada]").classList.contains("llamada--animando"),
   video: document.querySelector("[data-video] video").paused,
   barras: [...document.querySelectorAll("[data-evaluacion] .barras__pista i")].every((i) => i.getBoundingClientRect().width > 0),
 }));
 comprobar(
-  "con movimiento reducido la terminal sale entera, el vídeo no arranca y las barras ya están llenas",
-  !reducido.animando && reducido.saltar && reducido.video && reducido.barras,
+  "con movimiento reducido la llamada sale entera, el vídeo no arranca y las barras ya están llenas",
+  reducido.llamada && reducido.video && reducido.barras,
   JSON.stringify(reducido),
 );
 await quieta.close();

@@ -2,8 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<!-- Fuente de public/og.png (1200 × 630). Para rehacerla, abrir este archivo con Edge o Chrome a 1200 × 630 y
-     capturar la página entera; las cifras tienen que ser las de src/data/perfil.ts (salida y estado). -->
+<!-- Fuente de public/og.png (1200 × 630), estilo «Colección». Para rehacerla, desde la raíz del repo:
+     chrome --headless=new --allow-file-access-from-files --hide-scrollbars --window-size=1200,630
+            --screenshot=public/og.png docs/og.html
+     Las cifras tienen que ser las de src/data/perfil.ts. -->
 <style>
   @font-face {
     font-family: "Inter Variable";
@@ -14,34 +16,49 @@
     font-family: "Geist Mono";
     src: url("../node_modules/@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2") format("woff2");
   }
+  @font-face {
+    font-family: "Grenze Gotisch";
+    src: url("../src/assets/fuentes/grenze-gotisch-800-sub.woff2") format("woff2");
+    font-weight: 800;
+  }
+  @font-face {
+    font-family: "Shippori Mincho";
+    src: url("../src/assets/fuentes/shippori-mincho-700-sub.woff2") format("woff2");
+    font-weight: 700;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1200px; height: 630px; overflow: hidden; background: #0b0d11; }
-  body { position: relative; color: #f8fafc; font-family: "Geist Mono", monospace; }
-  .barra { position: absolute; left: 0; top: 0; width: 1200px; height: 60px; border-bottom: 1px solid #2c303a; }
-  .punto { position: absolute; top: 24px; width: 12px; height: 12px; border-radius: 50%; background: #2c303a; }
-  .ruta-ventana { position: absolute; left: 131px; top: 0; line-height: 60px; font-size: 18px; color: #a3a9b6; }
-  .terminal { position: absolute; left: 64px; top: 104px; font-size: 22px; line-height: 36px; white-space: pre; }
-  .prompt { color: #4ade80; }
-  .ruta { color: #8f9fff; }
-  .dolar, .salida { color: #a3a9b6; }
-  .bien { color: #4ade80; }
-  h1 { position: absolute; left: 64px; top: 460px; font-family: "Inter Variable", sans-serif; font-weight: 600; font-size: 83.5px; line-height: 1; letter-spacing: -0.035em; color: #f8fafc; white-space: nowrap; }
-  h1 span { color: #ff5f1f; }
-  .estado { position: absolute; left: 0; top: 587px; width: 1200px; height: 43px; background: #ff5f1f; color: #111318; font-size: 17px; line-height: 43px; padding: 0 40px; display: flex; gap: 28px; white-space: pre; }
-  .estado .web { margin-left: auto; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #141415; }
+  body { position: relative; color: #eef0f3; font-family: "Geist Mono", monospace; }
+  /* Viñetas: el fondo plateado asoma por el hueco de 2 px. */
+  .vinetas { position: absolute; inset: 36px; display: flex; gap: 2px; background: #bfc3c9; border: 2px solid #bfc3c9; }
+  .vinetas > div { background: #141415; position: relative; overflow: hidden; }
+  .texto { flex: 1; padding: 44px 52px; }
+  .trama { position: absolute; right: 0; bottom: 0; width: 46%; height: 58%;
+    background-image: radial-gradient(#2a2b30 1.4px, transparent 1.6px); background-size: 9px 9px; }
+  .rotulo { position: relative; font-size: 17px; letter-spacing: 0.12em; text-transform: uppercase; color: #ff4433; }
+  h1 { position: relative; margin-top: 26px; font-family: "Grenze Gotisch", serif; font-weight: 800; font-size: 104px;
+    line-height: 0.86; color: #e4e6ea; }
+  h1 span { display: block; white-space: nowrap; }
+  .linea { position: relative; margin-top: 30px; font-family: "Inter Variable", sans-serif; font-size: 25px; color: #a9aeb6; }
+  .web { position: absolute; left: 52px; bottom: 34px; font-size: 17px; color: #8e939b; }
+  .lado { width: 330px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 40px 0 0; }
+  .kanji { font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 84px; line-height: 1; writing-mode: vertical-rl; color: #ff4433; }
+  .null { width: 196px; margin-bottom: -8px; }
 </style>
 </head>
 <body>
-  <div class="barra">
-    <i class="punto" style="left: 40px; background: #ff5f1f"></i>
-    <i class="punto" style="left: 63px"></i>
-    <i class="punto" style="left: 86px"></i>
-    <span class="ruta-ventana">samuel@vigo: ~/portfolio</span>
+  <div class="vinetas">
+    <div class="texto">
+      <i class="trama"></i>
+      <p class="rotulo">Colección 2026 · 3 piezas</p>
+      <h1><span>Samuel</span><span>Martínez</span><span>Durán</span></h1>
+      <p class="linea">Desarrollador web en Vigo · Python y TypeScript</p>
+      <p class="web">samuelmartinez.dev</p>
+    </div>
+    <div class="lado">
+      <span class="kanji" lang="ja">反魔法</span>
+      <img class="null" src="../src/assets/null/null-saludo.webp" alt="">
+    </div>
   </div>
-  <div class="terminal"><span class="prompt">samuel@vigo</span><span class="ruta">~</span><span class="dolar">$</span> python -m unittest discover -s tests -t .
-<span class="salida">Ran 323 tests in 24.403s</span>
-<span class="bien">OK</span></div>
-  <h1>Samuel Martínez Durán<span>.</span></h1>
-  <div class="estado"><span>⎇ main</span><span>✓ 323 pruebas</span><span>✓ 499 pruebas</span><span>✓ 3/3 casos</span><span class="web">samuelmartinez.dev</span></div>
 </body>
 </html>

@@ -1,14 +1,37 @@
 ---
+// 404: «Aquí no hay nada.» en gótica, la ruta que se pidió y Null, la mascota, de brazos cruzados: en
+// programación, null es justo eso, que no hay nada.
+import { Image } from "astro:assets";
+import nullBrazos from "../assets/null/null-brazos-cruzados.webp";
 import Pagina from "../layouts/Pagina.astro";
+import Ventana from "../components/Ventana.astro";
 ---
 
 <Pagina titulo="Página no encontrada · Samuel Martínez Durán" descripcion="Esta página no existe." indexable={false}>
-  <main id="contenido" class="no-encontrada mono">
-    <p><span class="prompt">samuel@vigo</span><span class="ruta">~</span>$ cd <span data-ruta>esta-ruta</span></p>
-    <p class="error">bash: cd: <span data-ruta>esta-ruta</span>: No such file or directory</p>
-    <h1>Esta página no existe<span class="naranja">.</span></h1>
-    <p><a href="/">cd ~ &nbsp;→ volver al inicio</a></p>
-  </main>
+  <div class="web">
+    <Ventana ruta="/404" contacto="/#contacto" />
+    <main id="contenido" class="envoltorio no-encontrada">
+      <div class="vinetas">
+        <div class="no-encontrada__texto">
+          <p class="mono pedida">GET <span data-ruta>esta-ruta</span> → <span class="rojo">404</span></p>
+          <h1>Aquí no hay nada.</h1>
+          <p class="explica">Esta pieza no existe o ya no está en la colección: <span data-ruta>esta-ruta</span>.</p>
+          <a class="mono volver" href="/">← Volver a la colección</a>
+        </div>
+        <figure class="no-encontrada__null trama">
+          <Image
+            src={nullBrazos}
+            alt="Null, la mascota de la web: un diablillo negro de brazos cruzados, con ojos rojos y una chapa con ∅"
+            width={155}
+            height={280}
+            densities={[1, 2]}
+            loading="eager"
+          />
+          <figcaption class="mono">Null · aquí no hay nada</figcaption>
+        </figure>
+      </div>
+    </main>
+  </div>
 </Pagina>
 
 <script>
@@ -18,42 +41,75 @@ import Pagina from "../layouts/Pagina.astro";
 
 <style>
   .no-encontrada {
-    display: grid;
-    align-content: center;
-    gap: 1rem;
-    min-height: 100vh;
-    padding: 2rem var(--margen);
-    background: #0b0d11;
-    color: var(--blanco);
-    font-size: 0.9375rem;
+    display: flex;
+    align-items: center;
+    min-height: calc(100vh - 6rem);
+    padding-bottom: 2rem;
   }
 
-  .prompt {
-    color: #4ade80;
+  .no-encontrada .vinetas {
+    width: 100%;
   }
 
-  .ruta {
-    color: #8f9fff;
+  .no-encontrada__texto {
+    flex: 999 1 30rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 4vw, 3.5rem);
   }
 
-  .error {
-    color: #f87171;
+  .pedida {
+    font-size: 0.8125rem;
+    color: var(--comentario);
+    overflow-wrap: anywhere;
   }
 
+  /* Alto fijo por línea: al llegar la gótica no se mueve nada. */
   h1 {
-    margin-block: 1.5rem;
-    font-family: var(--sans);
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1;
+    font-family: var(--gotica);
+    font-size: clamp(3.25rem, 8vw, 7.5rem);
+    font-weight: 800;
+    line-height: 0.9;
+    color: #e4e6ea;
   }
 
-  .naranja {
-    color: var(--acento);
+  .explica {
+    max-width: 32rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--texto-2-oscuro);
+    overflow-wrap: anywhere;
   }
 
-  a {
+  .volver {
+    align-self: flex-start;
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
     color: var(--blanco);
+  }
+
+  .no-encontrada__null {
+    flex: 1 1 18rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 2.5rem 1.5rem 2rem;
+  }
+
+  .no-encontrada__null img {
+    width: clamp(7.5rem, 14vw, 9.75rem);
+    height: auto;
+  }
+
+  .no-encontrada__null figcaption {
+    padding: 0.25rem 0.625rem;
+    background: var(--grafito);
+    font-size: 0.75rem;
+    color: var(--texto-2-oscuro);
   }
 </style>

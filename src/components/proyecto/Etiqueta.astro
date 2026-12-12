@@ -1,0 +1,143 @@
+---
+// Etiqueta de una pieza, como la de una prenda: sus cifras, de qué está hecha y dónde está el código. Lleva
+// estampado el sello 検証 («comprobado»), el control de calidad: cada cifra sale de su repositorio.
+import type { Proyecto } from "../../data/perfil";
+
+interface Props {
+  proyecto: Proyecto;
+  indice: number;
+}
+
+const { proyecto: p, indice } = Astro.props;
+const primeraMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const conLicencia = p.repo && !p.datos.some((d) => d.texto === "licencia");
+---
+
+<div class="etiqueta papel">
+  <span class="sello" aria-hidden="true" lang="ja">検証</span>
+  <p class="etiqueta__tipo">Etiqueta · pieza {String(indice).padStart(3, "0")}</p>
+  <p class="etiqueta__nombre">{p.nombre}</p>
+  <dl class="etiqueta__datos">
+    {
+      p.datos.map((d) => (
+        <div>
+          <dt>{primeraMayuscula(d.texto)}</dt>
+          <dd>{d.valor}</dd>
+        </div>
+      ))
+    }
+    <div class="etiqueta__bloque">
+      <dt>Composición</dt>
+      <dd>{p.stack.join(" · ")}</dd>
+    </div>
+    {
+      conLicencia && (
+        <div>
+          <dt>Licencia</dt>
+          <dd>{p.repo!.licencia}</dd>
+        </div>
+      )
+    }
+  </dl>
+  <p class="etiqueta__pie">Hecho en Vigo</p>
+  {
+    p.enlaces.length > 0 ? (
+      <p class="etiqueta__enlaces">
+        {p.enlaces.map((e) => (
+          <a class="enlace-flecha" href={e.url}>
+            {e.texto}
+            <span class="solo-lector"> de {p.nombre}</span>
+          </a>
+        ))}
+      </p>
+    ) : (
+      <p class="etiqueta__enlaces etiqueta__privado">Repositorio privado: lo enseño en una llamada.</p>
+    )
+  }
+</div>
+
+<style>
+  .etiqueta {
+    padding: 1.5rem;
+  }
+
+  .etiqueta .sello {
+    top: 0.875rem;
+    right: 0.875rem;
+  }
+
+  .etiqueta__tipo {
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--papel-2);
+  }
+
+  .etiqueta__nombre {
+    margin: 0.25rem 5rem 1.25rem 0;
+    font-family: var(--sans);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* Dato a la izquierda y cifra a la derecha, arriba; la composición, debajo de su rótulo. */
+  .etiqueta__datos div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.125rem 1rem;
+    padding-block: 0.5625rem;
+    border-top: 1px dashed var(--papel-linea);
+  }
+
+  .etiqueta__datos div:last-child {
+    border-bottom: 1px dashed var(--papel-linea);
+  }
+
+  .etiqueta__datos dt {
+    color: var(--papel-2);
+  }
+
+  .etiqueta__datos dd {
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .etiqueta__datos .etiqueta__bloque {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .etiqueta__bloque dd {
+    text-align: left;
+  }
+
+  .etiqueta__pie {
+    margin-top: 1rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--papel-2);
+  }
+
+  .etiqueta__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.75rem;
+  }
+
+  .etiqueta__enlaces a {
+    padding-block: 0.625rem;
+    color: var(--papel-texto);
+  }
+
+  .etiqueta__enlaces a::after {
+    color: var(--sello);
+  }
+
+  .etiqueta__privado {
+    padding-block: 0.625rem;
+    color: var(--papel-2);
+  }
+</style>

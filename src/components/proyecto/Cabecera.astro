@@ -1,6 +1,6 @@
 ---
-// Cabecera de un proyecto: la ruta del archivo con su número y el nombre a gran tamaño. En la portada el
-// nombre es un h2; en la página del proyecto, el h1.
+// Cabecera de una pieza: su número en la colección, el nombre a gran tamaño y la etiqueta. En la portada el
+// nombre es un h2; en la página del proyecto, el h1. Lo que se pase como hijo va debajo (el resumen).
 interface Props {
   id: string;
   nombre: string;
@@ -8,52 +8,68 @@ interface Props {
   indice: number;
   total: number;
   nivel?: 1 | 2;
-  /** Ruta que se enseña arriba; por defecto, la del README del proyecto. */
-  ruta?: string;
 }
 
-const { id, nombre, etiqueta, indice, total, nivel = 2, ruta = `proyectos/${id}/README.md` } = Astro.props;
-const dosCifras = (n: number) => String(n).padStart(2, "0");
+const { id, nombre, etiqueta, indice, total, nivel = 2 } = Astro.props;
+const tresCifras = (n: number) => String(n).padStart(3, "0");
 const Titulo = nivel === 1 ? "h1" : "h2";
 ---
 
-<p class="mono ruta">
-  <span>{ruta}</span>
-  <span aria-hidden="true">{`${dosCifras(indice)} / ${dosCifras(total)}`}</span>
-</p>
-<header class="cabeza">
-  <p class="mono md" aria-hidden="true"># </p>
-  <Titulo id={`${id}-t`} class="titulo">{nombre}</Titulo>
-  <p class="mono etiqueta">{etiqueta}</p>
+<header class:list={["cabecera", { "cabecera--grande": nivel === 1 }]}>
+  <p class="mono cabecera__n">
+    <span class="solo-lector">Pieza {indice} de {total}</span>
+    <span aria-hidden="true">{`${tresCifras(indice)} / ${tresCifras(total)}`}</span>
+  </p>
+  <Titulo id={`${id}-t`} class="cabecera__titulo">{nombre}</Titulo>
+  <p class="mono cabecera__etiqueta">{etiqueta}</p>
+  <slot />
 </header>
 
 <style>
-  .ruta {
+  .cabecera {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--borde-oscuro);
-    font-size: 0.75rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 2rem;
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+  }
+
+  .cabecera__n {
+    font-size: 0.875rem;
+    color: var(--acento);
+  }
+
+  .cabecera__titulo {
+    font-size: clamp(2.25rem, 5.5vw, 5rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    color: var(--blanco);
+  }
+
+  .cabecera--grande .cabecera__titulo {
+    flex-basis: 100%;
+    font-size: clamp(3.25rem, 9vw, 8.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+
+  .cabecera--grande .cabecera__n {
+    flex-basis: 100%;
+  }
+
+  .cabecera__etiqueta {
+    font-size: 0.8125rem;
     color: var(--comentario);
   }
 
-  .cabeza {
-    margin-top: clamp(1.5rem, 3vw, 2.5rem);
-  }
-
-  .titulo {
+  .cabecera :global(.cabecera__resumen) {
+    flex-basis: 100%;
+    max-width: 46rem;
     margin-top: 0.25rem;
-    font-size: clamp(2.75rem, 8vw, 6.5rem);
-    font-weight: 600;
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
-  }
-
-  .etiqueta {
-    margin-top: 1rem;
-    font-size: 0.8125rem;
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    line-height: 1.6;
     color: var(--texto-2-oscuro);
   }
 </style>

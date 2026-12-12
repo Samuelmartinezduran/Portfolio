@@ -1,25 +1,54 @@
 /* Base común de samuelmartinez.dev: fuentes, colores y piezas que usan varias páginas.
-   Reglas de Veldria (Corporativismo/04_Sistema/manual-identidad.md) con el naranja como acento y los
-   colores de sintaxis de la terminal. Ver DESIGN.md. */
+   Dirección «Colección»: negro lavado, plata, un solo rojo, viñetas de manga y etiquetas de ropa. Ver DESIGN.md. */
 
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource/geist-mono/400.css";
 
-:root {
-  --grafito: #111318;
-  --grafito-2: #1b1e25; /* superficie sobre grafito */
-  --blanco: #f8fafc;
-  --borde-oscuro: #2c303a;
-  --texto-2-oscuro: #a3a9b6; /* 7,9:1 sobre grafito */
+/* Gótica solo para el nombre, el «Escríbeme» y pocos titulares; kanji solo para dos detalles. Las dos están
+   recortadas a los caracteres que se usan (src/assets/fuentes, con su licencia OFL). */
+@font-face {
+  font-family: "Grenze Gotisch";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../assets/fuentes/grenze-gotisch-800-sub.woff2") format("woff2");
+}
 
-  /* Acento: naranja (6,1:1 sobre grafito). */
-  --acento: #ff5f1f;
+@font-face {
+  font-family: "Shippori Mincho";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fuentes/shippori-mincho-700-sub.woff2") format("woff2");
+}
+
+:root {
+  --grafito: #141415; /* negro lavado: fondo de la página */
+  --grafito-2: #1e1f23; /* superficie */
+  --fondo: #0f0f10; /* código y consola */
+  --blanco: #eef0f3;
+  --texto-2-oscuro: #a9aeb6; /* 8,3:1 sobre el fondo */
+  --comentario: #8e939b; /* 5,8:1 */
+  --borde-oscuro: #2b2c30;
+  --plata: #bfc3c9; /* líneas de las viñetas */
+  --papel: #eceae4; /* etiquetas */
+  --papel-texto: #141415;
+  --papel-2: #55565b; /* 6,2:1 sobre papel */
+  --papel-linea: #a8a79f;
+  --trama: #2a2b30;
+
+  /* Acento: rojo (5,2:1 sobre el fondo). Sobre papel, la tinta del sello (4,8:1). */
+  --acento: #ff4433;
+  --sello: #c8201a;
 
   --sans: "Inter Variable", Inter, Arial, Helvetica, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --gotica: "Grenze Gotisch", Georgia, serif;
+  --mincho: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
 
   --contenedor: 72rem;
   --margen: clamp(1rem, 4vw, 3rem);
+  --hueco: 0.75rem; /* entre grupos de viñetas */
 }
 
 *,
@@ -49,6 +78,17 @@ body {
   background: var(--grafito);
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+}
+
+/* Grano de tela lavada encima de todo. Es una imagen fija y no recibe clics. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 h1,
@@ -110,6 +150,7 @@ a:hover {
 
 .enlace-flecha::after {
   content: "→";
+  color: var(--acento);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -126,32 +167,15 @@ a:hover {
   white-space: nowrap;
 }
 
-/* Páginas con aspecto de editor (portada y páginas de proyecto). Ver DESIGN.md. */
+/* Contenedor de las páginas (portada, proyectos, 404 y legal). */
 .web {
-  --fondo: #0b0d11;
-  --comentario: #858c99; /* 5,5:1 sobre grafito y 5,8:1 sobre la terminal */
   background: var(--grafito);
   color: var(--blanco);
   min-height: 100vh;
 }
 
-.web a {
-  text-decoration-color: var(--acento);
-}
-
-.web .naranja {
+.web .rojo {
   color: var(--acento);
-}
-
-.web .md {
-  color: var(--acento);
-  font-size: 0.875rem;
-  font-weight: 400;
-}
-
-.web .comentario {
-  color: var(--comentario);
-  font-size: 0.875rem;
 }
 
 .web kbd {
@@ -165,4 +189,85 @@ a:hover {
   font-size: 0.75em;
   text-align: center;
   color: var(--blanco);
+}
+
+.envoltorio {
+  max-width: calc(var(--contenedor) + 2 * var(--margen));
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+/* Viñetas: las líneas plateadas son el fondo que asoma por el hueco de 2 px, así quedan bien en una fila o en
+   varias. Cada hijo es una viñeta y tapa el fondo. */
+.vinetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: var(--plata);
+  border: 2px solid var(--plata);
+}
+
+.vinetas--columna {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.vinetas > * {
+  min-width: 0;
+  background: var(--grafito);
+}
+
+/* Trama de puntos, como la de un manga. */
+.trama {
+  background-image: radial-gradient(var(--trama) 1.2px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+
+/* Líneas de acción detrás de un rótulo. */
+.lineas-accion {
+  background: repeating-conic-gradient(from 0deg at 50% 50%, #1c1d20 0deg 2deg, var(--grafito) 2deg 7deg);
+}
+
+/* Rótulo pequeño de sección: mono, en mayúsculas y en rojo. */
+.rotulo {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+/* Etiqueta de ropa: las cifras y los datos de cada pieza, en papel. */
+.papel {
+  position: relative;
+  background: var(--papel);
+  color: var(--papel-texto);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.papel a {
+  text-decoration-color: var(--sello);
+}
+
+/* Sello de control de calidad: kanji en vertical, decorativo. */
+.sello {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border: 3px solid var(--sello);
+  color: var(--sello);
+  font-family: var(--mincho);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.05;
+  writing-mode: vertical-rl;
+  transform: rotate(-8deg);
+  opacity: 0.92;
+  user-select: none;
 }

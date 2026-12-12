@@ -18,10 +18,7 @@ import { CLAVE_TRAFICO_INTERNO, GA_ID, MESES_VALIDEZ, VERSION_CONSENTIMIENTO, ga
       data-interno={CLAVE_TRAFICO_INTERNO}
       hidden
     >
-      <p class="consentimiento__orden">
-        <span class="consentimiento__prompt">samuel@vigo</span>
-        <span class="consentimiento__ruta">~</span>$ cookies --analitica
-      </p>
+      <p class="consentimiento__orden">Cookies</p>
       <p class="consentimiento__texto">
         ¿Me dejas medir las visitas con Google Analytics? Solo para saber qué se lee; sin publicidad.{" "}
         <a href="/privacidad/">Política de privacidad</a>
@@ -143,18 +140,18 @@ import { CLAVE_TRAFICO_INTERNO, GA_ID, MESES_VALIDEZ, VERSION_CONSENTIMIENTO, ga
 </script>
 
 <style>
+  /* Una etiqueta de papel abajo a la izquierda, con los dos botones iguales. */
   .consentimiento {
     position: fixed;
     left: 1rem;
     bottom: 1rem;
     z-index: 40;
     width: min(32rem, calc(100% - 2rem));
-    padding: 1rem 1.25rem;
-    background: #0b0d11;
-    color: var(--blanco);
-    border: 1px solid var(--borde-oscuro);
-    border-left: 2px solid var(--acento);
-    border-radius: 2px;
+    padding: 1rem 1.25rem 1.125rem;
+    background: var(--papel);
+    color: var(--papel-texto);
+    border: 2px solid var(--grafito);
+    outline: 2px solid var(--plata);
     font-size: 0.8125rem;
     line-height: 1.6;
   }
@@ -163,23 +160,23 @@ import { CLAVE_TRAFICO_INTERNO, GA_ID, MESES_VALIDEZ, VERSION_CONSENTIMIENTO, ga
     display: none;
   }
 
-  .consentimiento__prompt {
-    color: #4ade80;
-  }
-
-  .consentimiento__ruta {
-    color: #8f9fff;
+  .consentimiento__orden {
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--papel-2);
   }
 
   .consentimiento__texto {
-    margin-top: 0.5rem;
+    margin-top: 0.375rem;
     font-family: var(--sans);
     font-size: 0.9375rem;
-    color: var(--texto-2-oscuro);
+    color: #3f4045;
   }
 
   .consentimiento__texto a {
-    color: var(--blanco);
+    color: var(--papel-texto);
+    text-decoration-color: var(--sello);
   }
 
   .consentimiento__botones {
@@ -194,16 +191,15 @@ import { CLAVE_TRAFICO_INTERNO, GA_ID, MESES_VALIDEZ, VERSION_CONSENTIMIENTO, ga
     min-height: 2.5rem;
     padding: 0.5rem 1rem;
     background: transparent;
-    color: var(--blanco);
-    border: 1px solid var(--blanco);
-    border-radius: 2px;
+    color: var(--papel-texto);
+    border: 1px solid var(--papel-texto);
     font-family: var(--mono);
     font-size: 0.8125rem;
     cursor: pointer;
   }
 
   .consentimiento button:hover {
-    border-color: var(--acento);
-    color: var(--acento);
+    border-color: var(--sello);
+    color: var(--sello);
   }
 </style>

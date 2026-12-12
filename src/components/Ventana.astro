@@ -1,80 +1,72 @@
 ---
-// Barra de ventana común a la portada y a las páginas de proyecto: puntos, ruta y el CV siempre a mano.
-// En las páginas de proyecto, «~/portfolio» lleva a la portada. Lo que se pase como hijo va a la derecha.
+// Barra de arriba, común a la portada y a las páginas de proyecto: la marca, las secciones y el CV siempre a
+// mano. En las páginas de proyecto la marca lleva a la portada. Lo que se pase como hijo va a la derecha.
 import { persona } from "../data/perfil";
 
 interface Props {
-  /** Lo que va detrás de «~/portfolio», por ejemplo «/proyectos/deep-prep». */
+  /** En las páginas de proyecto, su ruta (por ejemplo «/proyectos/deep-prep»): los enlaces apuntan a la portada. */
   ruta?: string;
+  /** A dónde lleva «Contacto»: a la sección de la propia página, salvo en las que no la tienen (la 404). */
+  contacto?: string;
 }
 
-const { ruta = "" } = Astro.props;
+const { ruta = "", contacto = "#contacto" } = Astro.props;
+const base = ruta ? "/" : "";
 ---
 
-<header class="ventana">
-  <span class="ventana__puntos" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="mono ventana__ruta">
-    <span class="ventana__usuario">samuel@vigo: </span>{ruta ? <a href="/">~/portfolio</a> : "~/portfolio"}{ruta}
-  </span>
-  <a class="mono ventana__cv" href={persona.cv}>cv.pdf</a>
+<header class="barra envoltorio">
+  <a class="mono barra__marca" href="/">{ruta && <span aria-hidden="true">← </span>}samuelmartinez.dev</a>
+  <nav class="mono barra__nav" aria-label="Secciones">
+    <a href={`${base}#proyectos`}>Piezas</a>
+    <a href={`${base}#sobre-mi`}>Sobre mí</a>
+    <a href={contacto}>Contacto</a>
+    <a href={persona.cv}>CV</a>
+  </nav>
   <slot />
 </header>
 
 <style>
-  .ventana {
+  .barra {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
-    padding: 0.75rem var(--margen);
-    background: var(--fondo);
-    border-bottom: 1px solid var(--borde-oscuro);
-  }
-
-  .ventana__puntos {
-    display: flex;
-    gap: 0.375rem;
-  }
-
-  .ventana__puntos i {
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 50%;
-    background: var(--borde-oscuro);
-  }
-
-  .ventana__puntos i:first-child {
-    background: var(--acento);
-  }
-
-  /* Una sola línea: en el móvil se va «samuel@vigo:» y, si aún no cabe, la ruta se corta con «…». */
-  .ventana__ruta {
-    min-width: 0;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.25rem;
     font-size: 0.8125rem;
-    color: var(--texto-2-oscuro);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    letter-spacing: 0.02em;
   }
 
-  @media (max-width: 30rem) {
-    .ventana__usuario {
-      display: none;
-    }
-  }
-
-  .ventana__ruta a {
-    color: var(--blanco);
-  }
-
-  .ventana__cv {
-    margin-left: auto;
-    padding: 0.5rem 0.25rem;
-    font-size: 0.8125rem;
-    color: var(--blanco);
+  .barra a {
+    color: #d9dce1;
     text-decoration: none;
   }
 
-  .ventana__cv:hover {
-    color: var(--acento);
+  .barra a:hover {
+    color: var(--blanco);
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+  }
+
+  .barra__marca {
+    margin-right: auto;
+    padding-block: 0.5rem;
+  }
+
+  .barra__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  .barra__nav a {
+    padding-block: 0.5rem;
+  }
+
+  /* En el móvil, la marca y los comandos arriba y las secciones debajo, en su propia fila. */
+  @media (max-width: 40rem) {
+    .barra__nav {
+      order: 3;
+      flex-basis: 100%;
+    }
   }
 </style>

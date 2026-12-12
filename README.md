@@ -1,9 +1,10 @@
 # samuelmartinez.dev
 
 Portfolio de Samuel Martínez Durán, desarrollador web. Web estática hecha con Astro que se presenta como una
-herramienta de desarrollador: una terminal que ejecuta las pruebas reales de sus proyectos, paleta de comandos
-(Ctrl/Cmd+K) y los proyectos como archivos abiertos, con una página propia para Deep Prep y agenteval. Se publica
-en Vercel desde la rama `main`.
+colección de ropa en viñetas de manga: cada proyecto es una pieza con su demostración real y su etiqueta (las
+cifras, de su repositorio), sobre negro lavado, plata y un solo rojo, con Null, la mascota, en el contacto y la 404.
+Mantiene la paleta de comandos (Ctrl/Cmd+K) y tiene una página propia para Deep Prep y agenteval. Se publica en
+Vercel desde la rama `main`. Reglas en `DESIGN.md`.
 
 ## Desarrollo
 
@@ -22,10 +23,10 @@ npm run prueba:navegador   # 71 pruebas en Edge o Chrome (ver «Pruebas»)
 | Qué | Dónde |
 |---|---|
 | Textos, proyectos, experiencia y cifras | `src/data/perfil.ts` (sale del CV; si cambia uno, cambiar el otro) |
-| La portada, con su JavaScript (terminal, paleta y atajos) | `src/pages/index.astro` |
+| La portada, con su JavaScript (paleta y atajos) | `src/pages/index.astro` |
 | Páginas de proyecto y su contenido | `src/pages/proyectos/[id].astro` y `src/data/paginas.ts` (sale de los repositorios) |
-| Cabecera, demostración y cifras de un proyecto (portada y su página) | `src/components/proyecto/` |
-| Barra de ventana y cierre con el contacto y el pie | `src/components/Ventana.astro` y `src/components/Contacto.astro` |
+| Cabecera, demostración, etiqueta y cifras de un proyecto (portada y su página) | `src/components/proyecto/` |
+| Barra de arriba y cierre con el contacto, Null y el pie | `src/components/Ventana.astro` y `src/components/Contacto.astro` |
 | Metadatos, Open Graph, datos estructurados y Vercel Web Analytics | `src/components/Cabeza.astro` (los nodos de cada proyecto, en `src/lib/esquema.ts`) |
 | Aviso de cookies y carga de GA4 | `src/components/Consentimiento.astro` |
 | ID de GA4 y cuándo se carga cada analítica | `src/lib/analitica.ts` |
@@ -37,10 +38,14 @@ npm run prueba:navegador   # 71 pruebas en Edge o Chrome (ver «Pruebas»)
 | `llms.txt` y `sitemap.xml` | `src/pages/llms.txt.ts` y `src/pages/sitemap.xml.ts`, generados con los mismos datos |
 | Vídeo de Deep Prep y capturas | `public/proyectos/` (MP4 y WebP; el vídeo de la 2.1 se monta con capturas de su interfaz de Qt, ver ADR; el mismo montaje es `docs/img/demo.gif` de deep-prep) |
 | CV en PDF | `public/cv/CV_Samuel_Martinez_Duran.pdf`, copia del de `Documents/CV` (el original es `cv.html`, con su README) |
-| Imagen para redes | `public/og.png` (1200 × 630, estilo terminal), hecha con `docs/og.html` |
+| Imagen para redes | `public/og.png` (1200 × 630, estilo «Colección»), hecha con `docs/og.html` |
+| Null, la mascota: imágenes, bocetos y cómo se generaron | `src/assets/null/` y `docs/mascota/README.md` |
+| Gótica y kanji recortados, con su licencia OFL | `src/assets/fuentes/` |
 | Redirecciones de las páginas antiguas y caché | `vercel.json` |
 
-Las fuentes (Inter y Geist Mono) vienen de Fontsource y se sirven desde la propia web.
+Las fuentes se sirven desde la propia web: Inter y Geist Mono vienen de Fontsource; Grenze Gotisch y Shippori Mincho,
+recortadas a los caracteres que se usan, de Google Fonts (si se añade un carácter en gótica o un kanji, hay que
+volver a recortarlas: ver el ADR «Dirección Colección»).
 
 ## Publicar
 
@@ -65,15 +70,15 @@ falta las variables `RESEND_API_KEY`, `CONTACT_EMAIL` ni `VITE_GA_MEASUREMENT_ID
 Vercel) y la recorre con el navegador del sistema (Edge en Windows, Chrome en macOS; otro con `NAVEGADOR=/ruta`).
 
 - **Portada:** el aviso de cookies, que GA4 no se carga sin aceptar, la paleta, los atajos, el vídeo y sus fases, la
-  llamada del asistente, las barras de agenteval, «Otros proyectos» y la terminal.
+  llamada del asistente, las barras de agenteval, el nombre en gótica, las etiquetas con su sello y «Fuera de
+  colección».
 - **Todas las páginas** (portada, proyectos, privacidad y 404), a 1440 y 390 px: código HTTP, idioma, un h1,
   título y descripción, canónica o `noindex`, JSON-LD legible, «Saltar al contenido», anclas y enlaces internos con
   destino y que nada desborde en el móvil; el sitemap y `robots.txt`; la 404 con la ruta pedida y el botón de
   cookies de `/privacidad/`.
 - **Teclado y movimiento reducido:** el primer Tab enseña «Saltar al contenido»; con `prefers-reduced-motion` la
-  terminal sale entera y el vídeo no arranca solo.
-- **Cifras:** las pruebas de Deep Prep dicen lo mismo en la terminal, la barra de estado, la franja, `llms.txt` y su
-  página.
+  llamada sale entera, las barras ya están llenas y el vídeo no arranca solo.
+- **Cifras:** las pruebas de Deep Prep dicen lo mismo en su etiqueta, `llms.txt` y su página.
 - Que no haya errores en la consola ni recursos rotos.
 
 Pasarlas antes de publicar cambios en los scripts o en las cifras.

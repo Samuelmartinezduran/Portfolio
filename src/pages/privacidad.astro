@@ -16,10 +16,10 @@ const conGA = GA_ID !== "";
 >
   <div class="legal">
     <p class="mono orden">
-      <a href="/" class="volver">samuel@vigo</a><span class="ruta">~</span>$ cat privacidad.md
+      <a href="/" class="volver">← samuelmartinez.dev</a>
     </p>
     <main id="contenido">
-      <h1>Privacidad y cookies<span class="naranja">.</span></h1>
+      <h1>Privacidad y cookies<span class="rojo">.</span></h1>
       <p class="mono fecha">Revisada el <time datetime={revisada}>8 de noviembre de 2026</time></p>
 
       <h2>Quién es el responsable</h2>
@@ -85,7 +85,7 @@ const conGA = GA_ID !== "";
         <a href="https://www.aepd.es">aepd.es</a>.
       </p>
 
-      <p class="mono volver-inicio"><a href="/">cd ~ → volver al inicio</a></p>
+      <p class="mono volver-inicio"><a href="/">← Volver a la colección</a></p>
     </main>
   </div>
 </Pagina>
@@ -98,7 +98,7 @@ const conGA = GA_ID !== "";
   .legal {
     min-height: 100vh;
     padding: clamp(1.5rem, 5vw, 4rem) var(--margen) 6rem;
-    background: #0b0d11;
+    background: var(--grafito);
   }
 
   .legal main {
@@ -112,12 +112,12 @@ const conGA = GA_ID !== "";
 
   /* El prompt lleva a la portada: subrayado, como el resto de enlaces, para que no dependa solo del color. */
   .volver {
-    color: #4ade80;
+    color: var(--blanco);
     text-decoration-color: currentColor;
   }
 
   .ruta {
-    color: #8f9fff;
+    color: var(--comentario);
   }
 
   h1 {
@@ -128,14 +128,14 @@ const conGA = GA_ID !== "";
     letter-spacing: -0.04em;
   }
 
-  .naranja {
+  .rojo {
     color: var(--acento);
   }
 
   .fecha {
     margin-top: 1rem;
     font-size: 0.8125rem;
-    color: #fbbf77;
+    color: var(--acento);
   }
 
   h2 {
@@ -169,7 +169,7 @@ const conGA = GA_ID !== "";
   code {
     font-family: var(--mono);
     font-size: 0.875em;
-    color: #fbbf77;
+    color: var(--acento);
   }
 
   .boton-cookies {

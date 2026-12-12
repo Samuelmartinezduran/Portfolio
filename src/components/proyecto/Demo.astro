@@ -67,8 +67,8 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
           </button>
         ))}
       </div>
-      <figcaption class="mono comentario">
-        // {p.video.pie}{" "}
+      <figcaption class="mono demo__pie">
+        {p.video.pie}{" "}
         <button type="button" class="video__boton" data-video-boton hidden>
           ❚❚ pausar
         </button>
@@ -135,8 +135,8 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
           </ul>
         </div>
       </div>
-      <figcaption class="mono comentario">
-        // Una reserva del guion de la demo: lo que dice el cliente, las herramientas que llama el agente y lo que
+      <figcaption class="mono demo__pie">
+        Una reserva del guion de la demo: lo que dice el cliente, las herramientas que llama el agente y lo que
         ve el personal al colgar.
       </figcaption>
     </figure>
@@ -152,6 +152,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
           <pre class="mono yaml" set:html={pintarYaml(p.evaluacion.caso)} />
         </div>
         <div class="evaluacion__nota">
+          <p class="evaluacion__rotulo mono">Nota del caso</p>
           <ul class="barras">
             {p.evaluacion.dimensiones.map((d) => (
               <li class={d.valor >= 90 ? "barras--bien" : "barras--medio"} style={`--valor: ${d.valor}`}>
@@ -173,7 +174,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
           <p class="mono evaluacion__formula">{formula(p.evaluacion.dimensiones)}</p>
         </div>
       </div>
-      <figcaption class="mono comentario">// {p.evaluacion.fuente}</figcaption>
+      <figcaption class="mono demo__pie">{p.evaluacion.fuente}</figcaption>
     </figure>
   )
 }
@@ -294,26 +295,33 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
 </script>
 
 <style>
-  .demo {
-    margin-top: clamp(1.75rem, 4vw, 3rem);
+  /* Cada demostración son viñetas: las partes se separan con la línea plateada (el fondo por el hueco). */
+  figure.demo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--plata);
   }
 
-  .demo > figcaption {
-    margin-top: 0.75rem;
+  .demo > * {
+    background: var(--grafito);
+  }
+
+  .demo__pie {
+    padding: 0.875rem clamp(1rem, 2.5vw, 1.5rem);
     font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--comentario);
   }
 
   .demo__marco {
     background: var(--fondo);
-    border: 1px solid var(--borde-oscuro);
-    border-radius: 2px;
-    overflow: hidden;
   }
 
-  /* overflow: hidden recorta el marco de foco del vídeo (con sus controles): lo pinta el marco. */
+  /* El marco de foco del vídeo (con sus controles) lo pinta su caja. */
   .demo__marco:focus-within {
     outline: 2px solid var(--acento);
-    outline-offset: 3px;
+    outline-offset: -2px;
   }
 
   .demo__marco video {
@@ -327,12 +335,13 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.5rem;
-    margin-top: 0.75rem;
+    padding: 0.875rem clamp(1rem, 2.5vw, 1.5rem) 0.5rem;
   }
 
   .capitulos button {
     display: grid;
     gap: 0.5rem;
+    min-height: 2.75rem;
     padding: 0 0 0.25rem;
     background: none;
     border: 0;
@@ -351,7 +360,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
 
   .capitulos__barra {
     display: block;
-    height: 2px;
+    height: 3px;
     background: var(--borde-oscuro);
   }
 
@@ -377,175 +386,245 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     border-color: var(--acento);
   }
 
-  /* Llamada del asistente */
-  .llamada {
-    display: grid;
-    gap: 1rem;
+  /* Llamada del asistente, como una página de manga: lo que dice cada uno en bocadillos y las herramientas en
+     cuadros de narración. */
+  .llamada,
+  .evaluacion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    background: var(--plata);
   }
 
-  .llamada__panel,
-  .agenda {
-    background: var(--fondo);
-    border: 1px solid var(--borde-oscuro);
-    border-radius: 2px;
+  .llamada > *,
+  .evaluacion > * {
+    min-width: 0;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
   }
 
   .llamada__panel {
-    padding: clamp(1rem, 3vw, 1.75rem);
-    font-size: 0.875rem;
-    line-height: 1.6;
+    position: relative;
+    flex: 999 1 30rem;
+    background: var(--grafito);
+  }
+
+  /* Trama en la esquina, por detrás de los bocadillos. */
+  .llamada__panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 38%;
+    height: 45%;
+    background-image: radial-gradient(var(--trama) 1.2px, transparent 1.4px);
+    background-size: 7px 7px;
+    pointer-events: none;
+  }
+
+  .llamada__panel > * {
+    position: relative;
   }
 
   .llamada__cabeza {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.75rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid var(--borde-oscuro);
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.25rem;
     font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--comentario);
   }
 
   .llamada__repetir {
-    background: none;
-    border: 0;
-    padding: 0;
+    padding: 0.25rem 0.5rem;
+    background: var(--grafito);
     color: var(--blanco);
+    border: 1px solid var(--borde-oscuro);
+    border-radius: 2px;
     font: inherit;
+    text-transform: none;
+    letter-spacing: 0;
     cursor: pointer;
   }
 
   .llamada__repetir:hover {
-    color: var(--acento);
+    border-color: var(--acento);
   }
 
   .llamada__lineas {
-    display: grid;
-    gap: 0.625rem;
-    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
   }
 
   .linea {
-    display: grid;
-    grid-template-columns: 5.75rem minmax(0, 1fr);
-    gap: 0.75rem;
-    color: var(--blanco);
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    max-width: min(85%, 30rem);
     transition:
-      opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
-      translate 400ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 300ms ease,
+      translate 300ms ease;
   }
 
   .linea__quien {
+    font-size: 0.75rem;
     color: var(--comentario);
+  }
+
+  .linea > span:last-child {
+    padding: 0.75rem 1rem;
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .linea--cliente {
+    align-self: flex-start;
+  }
+
+  .linea--cliente > span:last-child {
+    background: var(--papel);
+    color: var(--papel-texto);
+    border-radius: 1.25rem 1.25rem 1.25rem 0.25rem;
+  }
+
+  .linea--asistente {
+    align-self: flex-end;
+    align-items: flex-end;
   }
 
   .linea--asistente .linea__quien {
-    color: #8f9fff;
+    color: var(--acento);
   }
 
+  .linea--asistente > span:last-child {
+    background: var(--grafito);
+    color: var(--blanco);
+    border: 2px solid var(--papel);
+    border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+  }
+
+  /* Cuadros de narración: las herramientas que llama el agente. */
   .linea--h {
-    color: var(--comentario);
-    font-size: 0.8125rem;
+    align-self: center;
+    max-width: 100%;
   }
 
   .linea--h .linea__quien {
-    padding-left: 1.5rem;
-    color: #4ade80;
+    display: none;
+  }
+
+  .linea--h > span:last-child {
+    padding: 0.5rem 0.875rem;
+    background: #1b1c1f;
+    border: 1px solid #5b5e64;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    color: var(--texto-2-oscuro);
+    overflow-wrap: anywhere;
+  }
+
+  .linea--h:last-child > span:last-child {
+    border-color: var(--acento);
+    color: var(--blanco);
   }
 
   .linea__ok {
-    color: #4ade80;
+    color: var(--blanco);
   }
 
   .agenda {
-    align-self: start;
+    flex: 1 1 18rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: var(--grafito);
   }
 
   .agenda__cabeza {
-    padding: 0.875rem 1.25rem;
-    border-bottom: 1px solid var(--borde-oscuro);
     font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--comentario);
   }
 
   .agenda ul {
-    list-style: none;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
   }
 
   .agenda__franja {
-    display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    gap: 0.75rem;
+    display: flex;
     align-items: center;
-    min-height: 3.5rem;
-    padding: 0.5rem 1.25rem;
-  }
-
-  .agenda__franja + .agenda__franja {
+    gap: 1rem;
+    min-height: 3rem;
+    padding-block: 0.5rem;
     border-top: 1px solid var(--borde-oscuro);
   }
 
+  .agenda__franja:last-child {
+    border-bottom: 1px solid var(--borde-oscuro);
+  }
+
   .agenda__hora {
-    font-size: 0.8125rem;
     color: var(--comentario);
   }
 
+  .agenda__franja--reserva .agenda__hora {
+    color: var(--blanco);
+  }
+
   .agenda__reserva {
+    flex: 1 1 auto;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.625rem;
-    padding: 0.5rem 0.75rem;
-    border-left: 2px solid var(--acento);
-    background: var(--grafito-2);
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding: 0.625rem 0.75rem;
+    background: var(--papel);
+    color: var(--papel-texto);
     transition:
-      opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
-      translate 500ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 400ms ease,
+      scale 400ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .agenda__origen {
-    font-size: 0.6875rem;
-    color: var(--texto-2-oscuro);
-    padding: 0.125rem 0.375rem;
-    border: 1px solid var(--borde-oscuro);
-    border-radius: 2px;
+    color: var(--sello);
   }
 
-  .llamada--animando .linea:not(.vista),
-  .llamada--animando .agenda__franja--reserva:not(.vista) .agenda__reserva {
+  .llamada--animando .linea:not(.vista) {
     opacity: 0;
     translate: 0 0.375rem;
   }
 
-  /* Evaluación de agenteval */
-  .evaluacion {
-    display: grid;
-    gap: 1rem;
+  .llamada--animando .agenda__franja--reserva:not(.vista) .agenda__reserva {
+    opacity: 0;
+    scale: 0.96;
   }
 
-  .evaluacion__caso,
-  .evaluacion__nota {
+  /* agenteval: el caso del YAML y la nota por dimensiones. */
+  .evaluacion__caso {
+    flex: 999 1 30rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
     background: var(--fondo);
-    border: 1px solid var(--borde-oscuro);
-    border-radius: 2px;
-    padding: clamp(1rem, 3vw, 1.75rem);
   }
 
   .evaluacion__archivo {
-    padding-bottom: 0.75rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid var(--borde-oscuro);
     font-size: 0.75rem;
-    color: #8f9fff;
+    color: var(--comentario);
   }
 
   .yaml {
     margin: 0;
+    overflow-x: auto;
     font-size: 0.8125rem;
     line-height: 1.7;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
     color: var(--texto-2-oscuro);
   }
 
@@ -554,24 +633,38 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
   }
 
   .yaml :global(.y-s) {
-    color: #fbbf77;
+    color: #c7cbd1;
   }
 
   .yaml :global(.y-n) {
-    color: #8f9fff;
+    color: var(--acento);
+  }
+
+  .evaluacion__nota {
+    flex: 1 1 20rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    background: var(--grafito);
+  }
+
+  .evaluacion__rotulo {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--comentario);
   }
 
   .barras {
     display: grid;
     gap: 1.25rem;
-    list-style: none;
   }
 
   /* Nombre y nota arriba, la barra a todo el ancho (igual en las tres) y el peso debajo. */
   .barras li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.5rem 1rem;
+    gap: 0.375rem 1rem;
     align-items: baseline;
   }
 
@@ -592,7 +685,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     grid-row: 2;
     display: block;
     height: 0.5rem;
-    background: var(--grafito-2);
+    background: var(--trama);
   }
 
   .barras__como {
@@ -606,12 +699,8 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     display: block;
     height: 100%;
     width: calc(var(--valor) * 1%);
-    background: #4ade80;
+    background: #d9dce1;
     transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .barras--medio .barras__pista i {
-    background: #fbbf77;
   }
 
   .barras li:nth-child(2) .barras__pista i {
@@ -625,8 +714,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
   .evaluacion__total {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
-    margin-top: 1.75rem;
+    gap: 0.625rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--borde-oscuro);
     color: var(--comentario);
@@ -634,16 +722,15 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
   }
 
   .evaluacion__cifra {
-    font-size: clamp(3.5rem, 8vw, 5.5rem);
-    font-weight: 600;
-    line-height: 0.9;
-    letter-spacing: -0.04em;
-    color: var(--blanco);
-    font-variant-numeric: tabular-nums;
+    font-family: var(--gotica);
+    font-size: clamp(4rem, 9vw, 6rem);
+    font-weight: 800;
+    line-height: 0.85;
+    color: var(--acento);
   }
 
   .evaluacion__formula {
-    margin-top: 0.5rem;
+    margin-top: -0.5rem;
     font-size: 0.75rem;
     color: var(--comentario);
   }
@@ -656,16 +743,6 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     opacity: 0;
   }
 
-  @media (min-width: 64rem) {
-    .llamada {
-      grid-template-columns: 7fr 5fr;
-    }
-
-    .evaluacion {
-      grid-template-columns: 6fr 5fr;
-    }
-  }
-
   @media (max-width: 40rem) {
     .capitulos {
       gap: 0.25rem;
@@ -676,17 +753,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     }
 
     .linea {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.125rem;
-    }
-
-    .linea--h .linea__quien {
-      display: none;
-    }
-
-    .linea--h {
-      padding-left: 1rem;
-      border-left: 1px solid #4ade80;
+      max-width: 100%;
     }
   }
 

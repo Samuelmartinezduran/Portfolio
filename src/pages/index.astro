@@ -1,26 +1,25 @@
 ---
-// Portada. La web se presenta como una herramienta de desarrollador: una terminal que ejecuta las pruebas
-// reales, paleta de comandos (Ctrl/Cmd+K) y atajos, y el perfil y los proyectos como archivos abiertos.
-// Ver DESIGN.md y los ADR «Dirección Terminal» y «Revisión de coherencia, SEO y GEO».
+// Portada. Dirección «Colección»: la web se presenta como una colección de ropa en viñetas de manga. Cada
+// proyecto es una pieza con su demostración y su etiqueta (las cifras, de su repositorio), sobre negro lavado,
+// plata y un solo rojo. Mantiene la paleta de comandos (Ctrl/Cmd+K) y los atajos. Ver DESIGN.md y el ADR
+// «Dirección Colección».
 import Pagina from "../layouts/Pagina.astro";
 import Contacto from "../components/Contacto.astro";
 import Ventana from "../components/Ventana.astro";
 import Cabecera from "../components/proyecto/Cabecera.astro";
-import Cifras from "../components/proyecto/Cifras.astro";
 import Demo from "../components/proyecto/Demo.astro";
+import Etiqueta from "../components/proyecto/Etiqueta.astro";
 import { paginas } from "../data/paginas";
 import {
   actualizada,
   cursos,
   datosPersonales,
-  estado,
   experiencia,
   formacion,
   habilidades,
   otrosProyectos,
   persona,
   proyectos,
-  sesionTerminal,
   sobreMi,
 } from "../data/perfil";
 import { gaActivo } from "../lib/analitica";
@@ -53,8 +52,8 @@ const grafo: Record<string, unknown>[] = [
 ];
 
 const comandos = [
-  { texto: "Ir a proyectos", atajo: "1", accion: "#proyectos" },
-  { texto: "Ir a experiencia", atajo: "2", accion: "#experiencia" },
+  { texto: "Ir a las piezas", atajo: "1", accion: "#proyectos" },
+  { texto: "Ir a la trayectoria", atajo: "2", accion: "#experiencia" },
   { texto: "Ir a contacto", atajo: "3", accion: "#contacto" },
   { texto: "Abrir el CV (PDF)", atajo: "C", accion: persona.cv },
   { texto: "Abrir GitHub", atajo: "G", accion: persona.github },
@@ -66,267 +65,188 @@ const comandos = [
   ...(gaActivo ? [{ texto: "Preferencias de cookies", atajo: "", accion: "cookies" }] : []),
   { texto: "Desactivar atajos de una tecla", atajo: "", accion: "atajos" },
 ];
-const archivos = [
-  { id: "sobre-mi", nombre: "sobre-mi.md" },
-  ...proyectos.map((p) => ({ id: p.id, nombre: `${p.id}.md` })),
-  { id: "otros", nombre: "otros.md" },
-];
+
+const enLetra: Record<number, string> = { 2: "Dos", 3: "Tres", 4: "Cuatro", 5: "Cinco" };
+const cuantas = enLetra[proyectos.length] ?? String(proyectos.length);
+const ahora = datosPersonales.find((d) => d.clave === "ahora")?.valor;
+const primeraMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const partirFechas = (fechas: string) => fechas.split(" – ");
 ---
 
 <Pagina titulo={titulo} descripcion={descripcion} grafo={grafo} tipo="profile">
   <div class="web" data-correo={persona.correo}>
-    <!-- Barra de ventana -->
     <Ventana>
-      <button class="mono ventana__k" type="button" data-abrir-paleta aria-haspopup="dialog">
+      <button class="mono comandos" type="button" data-abrir-paleta aria-haspopup="dialog">
         <kbd>Ctrl</kbd> <kbd>K</kbd> <span>comandos</span>
       </button>
     </Ventana>
 
-    <main id="contenido">
-      <!-- Terminal: las órdenes reservan su sitio desde el principio para que nada salte al escribir. -->
-      <section class="terminal" aria-label="Terminal con las pruebas de los proyectos" data-terminal>
-        <div class="terminal__cuerpo mono">
-          {
-            sesionTerminal.map(({ comando, salida }) => (
-              <div class="bloque">
-                <p class="orden">
-                  <span class="orden__prompt" aria-hidden="true">
-                    <span class="prompt">samuel@vigo</span>
-                    <span class="ruta">~</span>
-                    <span class="dolar">$</span>
-                  </span>
-                  <span class="solo-lector">$ {comando}</span>
-                  <span class="orden__comando" aria-hidden="true">
-                    <span class="fantasma">{comando}</span>
-                    <span class="tecleo" data-texto={comando}>
-                      {comando}
-                    </span>
-                  </span>
-                </p>
-                {salida.tabla ? (
-                  <pre class="salida salida--tabla" tabindex="0" role="region" aria-label="Salida de agenteval">{salida.lineas.map((l) => <span class={l.includes("PROMEDIO") ? "bien" : undefined}>{`${l}\n`}</span>)}</pre>
-                ) : (
-                  <div class="salida">
-                    {salida.lineas.map((l) => (
-                      <p class={/^(OK|All tests)/.test(l) ? "bien" : undefined}>{l || " "}</p>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))
-          }
-          <div class="bloque">
-            <p class="orden">
-              <span class="orden__prompt" aria-hidden="true">
-                <span class="prompt">samuel@vigo</span>
-                <span class="ruta">~</span>
-                <span class="dolar">$</span>
-              </span>
-              <span class="solo-lector">$ ls proyectos/</span>
-              <span class="orden__comando" aria-hidden="true">
-                <span class="fantasma">ls proyectos/</span>
-                <span class="tecleo" data-texto="ls proyectos/">ls proyectos/</span>
-              </span>
-            </p>
-            <ul class="salida ls" aria-label="Proyectos">
-              {[...proyectos, ...otrosProyectos].map((p) => <li><a href={`#${p.id}`}>{p.id}/</a></li>)}
-            </ul>
-          </div>
-          <p class="orden final" aria-hidden="true">
-            <span class="orden__prompt">
-              <span class="prompt">samuel@vigo</span>
-              <span class="ruta">~</span>
-              <span class="dolar">$</span>
-            </span>
-            <span class="cursor"></span>
-          </p>
-        </div>
-        <div class="terminal__lado">
-          <h1>
-            {persona.nombre}<span class="naranja">.</span>
+    <main id="contenido" class="envoltorio portada-web">
+      <!-- Portada: el nombre en gótica y, al lado, el kanji en vertical (反魔法, «antimagia»: sin magia). -->
+      <section class="portada vinetas" aria-labelledby="nombre">
+        <div class="portada__texto trama-esquina">
+          <p class="rotulo">Colección {actualizada.slice(0, 4)} · {proyectos.length} piezas</p>
+          <h1 id="nombre" class="portada__nombre">
+            {persona.nombre.split(" ").map((parte) => <span>{parte} </span>)}
           </h1>
-          <p>
-            Desarrollador web en {persona.ciudad}. Python y TypeScript. En la terminal, las pruebas reales de
-            mis proyectos: los comandos tal cual y lo que devuelven.
+          <p class="portada__intro">
+            Desarrollador web en {persona.ciudad}. Python y TypeScript. {cuantas} proyectos hechos de principio a fin
+            y sin magia: cada cifra de esta web sale de las pruebas de su repositorio.
           </p>
+          <p class="mono portada__ahora">{ahora} · {persona.ciudad}, {persona.region}</p>
           <p class="mono pista" data-pista>
             Pulsa <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> para moverte o <kbd>Ctrl</kbd> <kbd>K</kbd> para todo lo
             demás.
           </p>
-          <button class="mono saltar" type="button" data-saltar>Saltar animación ↵</button>
+        </div>
+        <div class="portada__kanji" aria-hidden="true">
+          <span class="kanji" lang="ja">反魔法</span>
+          <span class="mono lectura">hanmahō · antimagia</span>
         </div>
       </section>
 
-      <!-- Barra de estado: resume lo que acaba de salir en la terminal. -->
-      <div class="estado mono" role="group" aria-label="Estado de las pruebas">
-        <span class="estado__rama">⎇ main</span>
-        {estado.map((e) => <span>✓ {e}</span>)}
-      </div>
+      <section id="proyectos" class="piezas" aria-label="Proyectos">
+        {
+          proyectos.map((p, i) => (
+            <article id={p.id} class="pieza vinetas vinetas--columna" aria-labelledby={`${p.id}-t`}>
+              <Cabecera id={p.id} nombre={p.nombre} etiqueta={p.etiqueta} indice={i + 1} total={proyectos.length}>
+                <p class="cabecera__resumen">{p.resumen}</p>
+              </Cabecera>
+              <Demo proyecto={p} />
+              <div class="pieza__ficha">
+                <div class="pieza__texto">
+                  {p.detalle.map((d) => (
+                    <p>{d}</p>
+                  ))}
+                  {paginas[p.id] && (
+                    <a class="enlace-flecha pieza__mas" href={`/proyectos/${p.id}/`}>
+                      Ver la pieza completa<span class="solo-lector">: {p.nombre}</span>
+                    </a>
+                  )}
+                </div>
+                <div class="pieza__etiqueta trama">
+                  <Etiqueta proyecto={p} indice={i + 1} />
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </section>
 
-      <!-- Perfil y proyectos como archivos abiertos en el editor -->
-      <section id="proyectos" class="editor" aria-label="Sobre mí y proyectos">
-        <nav class="pestanas mono" aria-label="Archivos">
-          {
-            archivos.map((a, i) => (
-              <a href={`#${a.id}`} aria-current={i === 0 ? "true" : undefined}>
-                {a.nombre}
-              </a>
-            ))
-          }
-        </nav>
-
-        <article id="sobre-mi" class="archivo" aria-labelledby="sobre-mi-t">
-          <p class="archivo__ruta mono">README.md</p>
-          <div class="archivo__cuerpo archivo__cuerpo--perfil">
-            <div class="archivo__texto">
-              <p class="mono md" aria-hidden="true"># </p>
-              <h2 id="sobre-mi-t">Sobre mí</h2>
-              <p class="resumen">{sobreMi}</p>
-            </div>
-            <dl class="mono ficha">
+      <section id="sobre-mi" class="perfil vinetas" aria-labelledby="sobre-mi-t">
+        <div class="perfil__texto">
+          <h2 id="sobre-mi-t" class="rotulo">Sobre mí</h2>
+          <p class="perfil__resumen">{sobreMi}</p>
+        </div>
+        <div class="perfil__ficha trama">
+          <div class="papel ficha">
+            <p class="ficha__tipo">Ficha</p>
+            <dl>
               {
                 datosPersonales.map((d) => (
                   <div>
-                    <dt>{d.clave}</dt>
+                    <dt>{primeraMayuscula(d.clave)}</dt>
                     <dd>{d.valor}</dd>
                   </div>
                 ))
               }
             </dl>
           </div>
-        </article>
+        </div>
+      </section>
 
-        {
-          proyectos.map((p, i) => (
-            <article id={p.id} class="archivo proyecto" aria-labelledby={`${p.id}-t`}>
-              <Cabecera id={p.id} nombre={p.nombre} etiqueta={p.etiqueta} indice={i + 1} total={proyectos.length} />
-              <Demo proyecto={p} />
-              <Cifras datos={p.datos} />
-              <div class="proyecto__cuerpo">
-                <div class="proyecto__texto">
-                  <p class="resumen">{p.resumen}</p>
-                  {p.detalle.map((d) => (
-                    <p class="detalle">{d}</p>
-                  ))}
-                  {paginas[p.id] && (
-                    <a class="proyecto__mas" href={`/proyectos/${p.id}/`}>
-                      Ver el proyecto completo<span class="solo-lector">: {p.nombre}</span>
-                      <span class="naranja" aria-hidden="true">
-                        {" "}
-                        →
-                      </span>
-                    </a>
-                  )}
-                </div>
-                <div class="proyecto__ficha">
-                  <h3 class="mono md">
-                    <span aria-hidden="true">## </span>stack
-                  </h3>
-                  <ul class="mono chips">
-                    {p.stack.map((t) => (
-                      <li>{t}</li>
-                    ))}
-                  </ul>
-                  <p class="enlaces">
-                    {p.enlaces.length > 0 ? (
-                      p.enlaces.map((e) => (
-                        <a class="enlace-flecha" href={e.url}>
-                          {e.texto}
-                          <span class="solo-lector"> de {p.nombre}</span>
-                        </a>
-                      ))
-                    ) : (
-                      <span class="mono comentario">// repositorio privado: lo enseño en una llamada</span>
-                    )}
-                  </p>
-                </div>
-              </div>
-            </article>
-          ))
-        }
-
-        <article id="otros" class="archivo proyecto" aria-labelledby="otros-t">
-          <p class="archivo__ruta mono">proyectos/otros.md</p>
-          <p class="mono md otros__md" aria-hidden="true"># </p>
-          <h2 id="otros-t">Otros proyectos</h2>
-          <ul class="otros">
+      <section id="experiencia" class="trayectoria vinetas" aria-labelledby="trayectoria-t">
+        <h2 id="trayectoria-t" class="rotulo trayectoria__titulo">Trayectoria</h2>
+        <div class="trayectoria__col">
+          <h3 class="mono trayectoria__sub">Experiencia</h3>
+          <ol>
             {
-              otrosProyectos.map((o) => (
-                <li id={o.id}>
-                  <h3>{o.nombre}</h3>
-                  <div>
-                    <p>{o.texto}</p>
-                    <p class="mono otros__stack">
-                      {/* Espacios duros: ni el punto ni «N pruebas» se quedan solos al saltar de línea. */}
-                      {[o.stack, `${o.pruebas} pruebas`].join(" · ").replaceAll(" · ", " · ")}
-                    </p>
-                  </div>
+              experiencia.map((e) => {
+                const [desde, hasta] = partirFechas(e.fechas);
+                return (
+                  <li>
+                    <span class="mono fecha">
+                      <time datetime={e.inicio}>{desde}</time> – {e.fin ? <time datetime={e.fin}>{hasta}</time> : hasta}
+                    </span>
+                    <h4>
+                      {e.puesto} · {e.empresa}
+                    </h4>
+                    <ul>
+                      {e.puntos.map((pt) => (
+                        <li>{pt}</li>
+                      ))}
+                    </ul>
+                  </li>
+                );
+              })
+            }
+          </ol>
+        </div>
+        <div class="trayectoria__col">
+          <h3 class="mono trayectoria__sub">Formación</h3>
+          <ol>
+            {
+              formacion.map((fo) => (
+                <li>
+                  <span class="mono fecha">
+                    <time datetime={fo.inicio}>{fo.inicio}</time> – <time datetime={fo.fin}>{fo.fin}</time>
+                  </span>
+                  <h4>{fo.titulo}</h4>
+                  <p class="lugar">{fo.centro}</p>
+                </li>
+              ))
+            }
+            <li>
+              <span class="mono fecha"><time datetime={cursos.fecha}>{cursos.fecha}</time></span>
+              <h4>Cursos de {cursos.entidad}</h4>
+              <p class="lugar">{cursos.lista}</p>
+            </li>
+          </ol>
+        </div>
+        <div class="trayectoria__col">
+          <h3 class="mono trayectoria__sub">Herramientas</h3>
+          <dl class="habilidades">
+            {
+              habilidades.map((h) => (
+                <div>
+                  <dt class="mono">{h.grupo}</dt>
+                  <dd>{h.lista}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </section>
+
+      <section id="otros" class="otros-proyectos" aria-labelledby="otros-t">
+        <h2 id="otros-t" class="rotulo">Fuera de colección</h2>
+        <ul class="otros">
+          {
+            otrosProyectos.map((o) => (
+              <li id={o.id}>
+                <h3>{o.nombre}</h3>
+                <p class="otros__texto">{o.texto}</p>
+                <p class="mono otros__stack">
+                  {/* Espacios duros: ni el punto ni «N pruebas» se quedan solos al saltar de línea. */}
+                  {[o.stack, `${o.pruebas} pruebas`].join(" · ").replaceAll(" · ", " · ")}
+                  <br />
                   {o.enlace ? (
-                    <a class="enlace-flecha" href={o.enlace.url}>
+                    <a href={o.enlace.url}>
                       {o.enlace.texto}
                       <span class="solo-lector"> de {o.nombre}</span>
                     </a>
                   ) : (
-                    <span class="mono comentario">// repositorio privado</span>
+                    "Repositorio privado"
                   )}
-                </li>
-              ))
-            }
-          </ul>
-        </article>
-      </section>
-
-      <!-- Experiencia y formación como log de git -->
-      <section id="experiencia" class="git" aria-labelledby="git-t">
-        <p class="mono md" aria-hidden="true">$ git log --oneline --graph trayectoria</p>
-        <h2 id="git-t" class="solo-lector">Experiencia y formación</h2>
-        <ol class="grafo">
-          {
-            experiencia.map((e) => {
-              const [desde, hasta] = partirFechas(e.fechas);
-              return (
-                <li>
-                  <span class="mono fecha">
-                    <time datetime={e.inicio}>{desde}</time> – {e.fin ? <time datetime={e.fin}>{hasta}</time> : hasta}
-                  </span>
-                  <h3>
-                    {e.puesto} <span>@ {e.empresa}</span>
-                  </h3>
-                  <ul>
-                    {e.puntos.map((p) => (
-                      <li>{p}</li>
-                    ))}
-                  </ul>
-                </li>
-              );
-            })
-          }
-          {
-            formacion.map((f) => (
-              <li class="formacion">
-                <span class="mono fecha">
-                  <time datetime={f.inicio}>{f.inicio}</time> – <time datetime={f.fin}>{f.fin}</time>
-                </span>
-                <h3>
-                  {f.titulo} <span>@ {f.centro}</span>
-                </h3>
+                </p>
               </li>
             ))
           }
-          <li class="formacion">
-            <span class="mono fecha"><time datetime={cursos.fecha}>{cursos.fecha}</time></span>
-            <h3>Cursos <span>@ {cursos.entidad}</span></h3>
-            <ul><li>{cursos.lista}</li></ul>
-          </li>
-        </ol>
-        <p class="mono md" aria-hidden="true">$ cat habilidades.json</p>
-        <h3 class="solo-lector">Habilidades</h3>
-        <pre class="mono json">{["{", ...habilidades.map((h, j) => `  "${h.grupo}": "${h.lista}"${j < habilidades.length - 1 ? "," : ""}`), "}"].map((l) => <span>{l}</span>)}</pre>
+        </ul>
       </section>
-
-      <Contacto />
     </main>
+
+    <Contacto />
 
     <!-- Paleta de comandos -->
     <dialog class="paleta" data-paleta aria-label="Paleta de comandos">
@@ -361,48 +281,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
 <script>
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const raiz = document.querySelector<HTMLElement>(".web")!;
-  const terminal = document.querySelector<HTMLElement>("[data-terminal]");
   const aviso = document.querySelector<HTMLElement>("[data-aviso]");
-  const botonSaltar = document.querySelector<HTMLButtonElement>("[data-saltar]");
-
-  // Terminal: teclea cada orden y muestra su salida. El espacio ya está reservado (ver CSS), así que no
-  // empuja nada. Sin JS o con movimiento reducido, todo se ve de golpe.
-  const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  let saltar = false;
-  async function reproducir() {
-    if (!terminal || quieto) {
-      botonSaltar?.setAttribute("hidden", "");
-      return;
-    }
-    terminal.classList.add("animando");
-    const bloques = [...terminal.querySelectorAll<HTMLElement>(".bloque")];
-    for (const b of bloques) {
-      if (saltar) break;
-      b.classList.add("activo");
-      const t = b.querySelector<HTMLElement>(".tecleo")!;
-      const texto = t.dataset.texto ?? "";
-      t.textContent = "";
-      for (const letra of texto) {
-        if (saltar) break;
-        t.textContent += letra;
-        await esperar(16 + Math.random() * 22);
-      }
-      t.textContent = texto;
-      await esperar(saltar ? 0 : 250);
-      b.classList.add("hecho");
-      await esperar(saltar ? 0 : 350);
-    }
-    terminal.querySelectorAll(".bloque").forEach((b) => b.classList.add("activo", "hecho"));
-    terminal.classList.remove("animando");
-    // Si el foco estaba en «Saltar animación», que no se pierda al ocultarlo: pasa al primer proyecto del `ls`.
-    if (document.activeElement === botonSaltar) terminal.querySelector<HTMLElement>(".ls a")?.focus();
-    botonSaltar?.setAttribute("hidden", "");
-  }
-  botonSaltar?.addEventListener("click", () => {
-    saltar = true;
-    window.medir?.("saltar_animacion");
-  });
-  reproducir();
 
   // Atajos de una tecla: se pueden desactivar (WCAG 2.1.4). La elección se recuerda en este navegador.
   const leerAtajos = () => {
@@ -519,10 +398,6 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     }
     if (paleta.open || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-    if (e.key === "Enter" && terminal?.classList.contains("animando")) {
-      saltar = true;
-      return;
-    }
     if (!atajos) return;
     const mapa: Record<string, string> = {
       "1": "#proyectos",
@@ -535,38 +410,18 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     const destino = mapa[e.key.toLowerCase()];
     if (destino) ejecutar(destino, `atajo ${e.key.toLowerCase()}`);
   });
-
-  // Pestaña activa según el archivo visible.
-  const pestanas = [...document.querySelectorAll<HTMLAnchorElement>(".pestanas a")];
-  document.querySelectorAll(".archivo").forEach((a) =>
-    new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        pestanas.forEach((p) => {
-          if (p.getAttribute("href") === `#${a.id}`) p.setAttribute("aria-current", "true");
-          else p.removeAttribute("aria-current");
-        });
-      },
-      { rootMargin: "-40% 0px -50% 0px" },
-    ).observe(a),
-  );
 </script>
 
 <style>
-  /* Base del editor (.web, .md, .comentario, kbd): en global.css. */
-
-  /* Las pestañas son fijas arriba: lo que reciba el foco o un salto se queda por debajo de ellas (WCAG 2.4.11). */
-  :global(html) {
-    scroll-padding-top: 3.5rem;
-  }
+  /* Base de las páginas (.web, kbd, viñetas, trama, rótulos y papel): en global.css. */
 
   /* Lo que recibe el foco solo para moverse (destinos de la paleta y los atajos) no lleva marco. */
   :global([tabindex="-1"]:focus) {
     outline: none;
   }
 
-  /* Botón de comandos de la barra de ventana */
-  .ventana__k {
+  /* Botón de comandos de la barra */
+  .comandos {
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -580,40 +435,18 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     cursor: pointer;
   }
 
-  .ventana__k:hover {
+  .comandos:hover {
     border-color: var(--acento);
   }
 
-  .ventana__k span {
+  .comandos span {
     margin-left: 0.375rem;
-  }
-
-  /* Terminal */
-  .terminal {
-    display: grid;
-    background: var(--fondo);
-  }
-
-  /* En móvil, el nombre va primero. */
-  .terminal__lado {
-    order: -1;
-  }
-
-  @media (min-width: 64rem) {
-    .terminal {
-      grid-template-columns: 7fr 5fr;
-      min-height: min(calc(100vh - 6rem), 52rem);
-    }
-
-    .terminal__lado {
-      order: 0;
-    }
   }
 
   /* Sin teclado físico, o con los atajos desactivados, no hay atajos que enseñar. */
   @media (hover: none) {
     .pista,
-    .ventana__k kbd {
+    .comandos kbd {
       display: none;
     }
   }
@@ -622,510 +455,345 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     display: none;
   }
 
-  .terminal__cuerpo {
-    min-width: 0;
-    padding: clamp(1.25rem, 4vw, 3rem) var(--margen);
-    font-size: clamp(0.8125rem, 1.1vw, 0.9375rem);
-    line-height: 1.7;
-  }
-
-  .bloque + .bloque {
-    margin-top: 1.25rem;
-  }
-
-  .orden {
+  .portada-web {
     display: flex;
-    gap: 1ch;
+    flex-direction: column;
+    gap: var(--hueco);
+    padding-bottom: var(--hueco);
   }
 
-  .orden__prompt {
-    flex: none;
-  }
-
-  /* La orden completa (invisible) y la que se teclea ocupan la misma celda: el alto no cambia. */
-  .orden__comando {
-    display: grid;
-    min-width: 0;
-  }
-
-  .orden__comando > span {
-    grid-area: 1 / 1;
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-  }
-
-  .fantasma {
-    visibility: hidden;
-  }
-
-  .prompt {
-    color: #4ade80;
-  }
-
-  .ruta {
-    color: #8f9fff;
-  }
-
-  .dolar {
-    color: var(--texto-2-oscuro);
-  }
-
-  .salida {
-    color: var(--texto-2-oscuro);
-  }
-
-  .salida .bien {
-    color: #4ade80;
-  }
-
-  .salida--tabla {
-    margin: 0.25rem 0 0;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    line-height: 1.45;
-    white-space: pre;
-    overflow-x: auto;
-  }
-
-  .ls {
+  /* Portada */
+  .portada__texto {
+    position: relative;
+    flex: 999 1 34rem;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: clamp(1.75rem, 4vw, 3.5rem);
+    overflow: hidden;
   }
 
-  .ls a {
-    color: #8f9fff;
-    text-decoration: none;
-  }
-
-  .ls a:hover {
-    text-decoration: underline;
-  }
-
-  .cursor {
-    display: inline-block;
-    width: 0.6em;
-    height: 1.15em;
-    vertical-align: text-bottom;
-    background: var(--acento);
-    /* Parpadea 4 s y se queda fijo (WCAG 2.2.2 pide que no pase de 5). */
-    animation: parpadeo 1s steps(1) 4;
-  }
-
-  @keyframes parpadeo {
-    50% {
-      opacity: 0;
-    }
-  }
-
-  /* Mientras teclea, lo que falta está oculto pero ocupa su sitio. */
-  .animando .bloque:not(.activo),
-  .animando .final,
-  .animando .bloque.activo:not(.hecho) .salida {
-    visibility: hidden;
-  }
-
-  .animando .bloque.activo:not(.hecho) .tecleo::after {
+  .trama-esquina::before {
     content: "";
-    display: inline-block;
-    width: 0.6em;
-    height: 1.15em;
-    margin-left: 1px;
-    vertical-align: text-bottom;
-    background: var(--acento);
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 42%;
+    height: 55%;
+    background-image: radial-gradient(var(--trama) 1.3px, transparent 1.5px);
+    background-size: 8px 8px;
+    pointer-events: none;
   }
 
-  .terminal__lado {
-    display: grid;
-    align-content: end;
-    gap: 1.25rem;
-    padding: clamp(1.25rem, 4vw, 3rem) var(--margen);
-    border-bottom: 1px solid var(--borde-oscuro);
+  .portada__texto > * {
+    position: relative;
   }
 
-  @media (min-width: 64rem) {
-    .terminal__lado {
-      border-bottom: 0;
-      border-left: 1px solid var(--borde-oscuro);
-    }
+  /* Alto fijo por línea y sin cortes: al llegar la gótica no se mueve nada (CLS 0). */
+  .portada__nombre {
+    font-family: var(--gotica);
+    font-size: clamp(3.25rem, 8.5vw, 8.5rem);
+    font-weight: 800;
+    line-height: 0.86;
+    color: #e4e6ea;
   }
 
-  .terminal__lado h1 {
-    font-size: clamp(2.5rem, 5vw, 4.25rem);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.04em;
-  }
-
-  .terminal__lado p {
-    color: var(--texto-2-oscuro);
-    max-width: 30rem;
-  }
-
-  .pista {
-    font-size: 0.8125rem;
-  }
-
-  .saltar {
-    justify-self: start;
-    min-height: 2.5rem;
-    padding: 0.5rem 0.75rem;
-    background: transparent;
-    color: var(--blanco);
-    border: 1px solid var(--borde-oscuro);
-    border-radius: 2px;
-    font-size: 0.8125rem;
-    cursor: pointer;
-  }
-
-  .saltar:hover {
-    border-color: var(--acento);
-  }
-
-  /* Barra de estado */
-  .estado {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    padding: 0.375rem var(--margen);
-    background: var(--acento);
-    color: var(--grafito);
-    font-size: 0.75rem;
-  }
-
-  /* Editor */
-  .editor {
-    padding-bottom: clamp(3rem, 6vw, 5rem);
-  }
-
-  .pestanas {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    display: flex;
-    overflow-x: auto;
-    background: var(--fondo);
-    border-bottom: 1px solid var(--borde-oscuro);
-    font-size: 0.8125rem;
-  }
-
-  .pestanas a {
-    padding: 0.75rem 1.25rem;
-    color: var(--texto-2-oscuro);
-    text-decoration: none;
-    border-right: 1px solid var(--borde-oscuro);
-    border-top: 2px solid transparent;
+  .portada__nombre span {
+    display: block;
     white-space: nowrap;
   }
 
-  /* La barra de pestañas recorta lo que sale de ella: el marco de foco va por dentro. */
-  .pestanas a:focus-visible {
-    outline-offset: -4px;
+  .portada__intro {
+    max-width: 34rem;
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    line-height: 1.55;
+    color: var(--texto-2-oscuro);
   }
 
-  .pestanas a[aria-current="true"] {
-    color: var(--blanco);
+  .portada__ahora,
+  .pista {
+    font-size: 0.8125rem;
+    color: var(--comentario);
+  }
+
+  .portada__kanji {
+    flex: 1 1 12rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 2.5rem 1.5rem;
+  }
+
+  .kanji {
+    font-family: var(--mincho);
+    font-size: clamp(3.5rem, 7vw, 7rem);
+    font-weight: 700;
+    line-height: 1;
+    writing-mode: vertical-rl;
+    color: var(--acento);
+  }
+
+  .lectura {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--comentario);
+    writing-mode: vertical-rl;
+  }
+
+  /* Piezas */
+  .piezas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hueco);
+  }
+
+  .pieza {
+    scroll-margin-top: 1rem;
+  }
+
+  .pieza .pieza__ficha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    background: var(--plata);
+  }
+
+  .pieza__texto {
+    flex: 999 1 30rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.5rem, 3.5vw, 3rem);
     background: var(--grafito);
-    border-top-color: var(--acento);
+    color: var(--texto-2-oscuro);
   }
 
-  .archivo {
-    padding: clamp(2.5rem, 6vw, 4.5rem) var(--margen) 0;
-    max-width: calc(var(--contenedor) + 2 * var(--margen));
-    margin-inline: auto;
-    scroll-margin-top: 0;
+  .pieza__texto p {
+    max-width: 46rem;
   }
 
-  .archivo__ruta {
+  .pieza__mas {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    padding-block: 0.625rem;
+    color: var(--blanco);
+  }
+
+  .pieza__etiqueta {
+    flex: 1 1 22rem;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    background-color: var(--grafito);
+  }
+
+  .pieza__etiqueta > :global(*) {
+    width: 100%;
+  }
+
+  /* Sobre mí */
+  .perfil__texto {
+    flex: 999 1 30rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+  }
+
+  .perfil__resumen {
+    max-width: 46rem;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: #c7cbd1;
+  }
+
+  .perfil__ficha {
+    flex: 1 1 20rem;
+    display: flex;
+    align-items: center;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .ficha {
+    width: 100%;
+    padding: 1.5rem;
+  }
+
+  .ficha__tipo {
+    margin-bottom: 0.875rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--papel-2);
+  }
+
+  .ficha dl div {
+    padding-block: 0.625rem;
+    border-top: 1px dashed var(--papel-linea);
+  }
+
+  .ficha dl div:last-child {
+    border-bottom: 1px dashed var(--papel-linea);
+  }
+
+  .ficha dt {
+    color: var(--papel-2);
+  }
+
+  .ficha dd {
+    margin-top: 0.125rem;
+    font-weight: 500;
+  }
+
+  /* Trayectoria */
+  .trayectoria__titulo {
+    flex: 1 1 100%;
+    padding: 1.25rem clamp(1.5rem, 3.5vw, 3rem);
+  }
+
+  .trayectoria__col {
+    flex: 1 1 20rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .trayectoria__sub {
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--comentario);
+  }
+
+  .trayectoria ol {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .trayectoria ol > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .fecha {
     font-size: 0.75rem;
     color: var(--comentario);
   }
 
-  .archivo__cuerpo {
-    display: grid;
-    gap: 2.5rem;
-    margin-top: 1.5rem;
-  }
-
-  @media (min-width: 64rem) {
-    .archivo__cuerpo {
-      grid-template-columns: 5fr 7fr;
-    }
-
-    /* En «Sobre mí» manda el texto: columna ancha para el párrafo y la ficha al lado. */
-    .archivo__cuerpo--perfil {
-      grid-template-columns: 7fr 4fr;
-    }
-  }
-
-  .archivo__texto {
-    display: grid;
-    gap: 0.875rem;
-    align-content: start;
-  }
-
-  .archivo h2 {
-    margin-top: -0.5rem;
-    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  .trayectoria h4 {
+    margin: 0;
+    font-size: 1.0625rem;
     font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.04em;
-  }
-
-  .resumen {
-    font-size: 1.125rem;
-  }
-
-  .detalle {
-    color: var(--texto-2-oscuro);
-    font-size: 1rem;
-  }
-
-  .enlaces {
-    margin-top: 0.5rem;
-  }
-
-  /* Ficha de «sobre mí» */
-  .ficha {
-    display: grid;
-    gap: 1rem;
-    align-self: start;
-    align-content: start;
-    padding: 1.5rem;
-    background: var(--fondo);
-    border: 1px solid var(--borde-oscuro);
-    border-radius: 2px;
-    font-size: 0.875rem;
-  }
-
-  .ficha div {
-    display: grid;
-    gap: 0.125rem;
-  }
-
-  .ficha dt {
-    color: #fbbf77;
-  }
-
-  .ficha dt::after {
-    content: ":";
-  }
-
-  .ficha dd {
+    line-height: 1.35;
     color: var(--blanco);
   }
 
-  /* Proyectos (cabecera, demostración y cifras en src/components/proyecto/) */
-  .proyecto {
-    padding-top: clamp(4rem, 9vw, 7rem);
-  }
-
-  .proyecto__cuerpo {
-    display: grid;
-    gap: 2rem;
-    margin-top: clamp(2rem, 4vw, 3rem);
-  }
-
-  .proyecto__texto {
-    display: grid;
-    gap: 0.875rem;
-    align-content: start;
-    max-width: 40rem;
-  }
-
-  .proyecto__texto .resumen {
-    font-size: clamp(1.125rem, 2vw, 1.3125rem);
-    line-height: 1.5;
-  }
-
-  .proyecto__mas {
-    justify-self: start;
-    margin-top: 0.75rem;
-    font-size: clamp(1.25rem, 2.5vw, 1.625rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .proyecto__ficha {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-  }
-
-  .chips {
+  .trayectoria ul {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    list-style: none;
-    font-size: 0.8125rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
   }
 
-  .chips li {
-    padding: 0.25rem 0.625rem;
-    border: 1px solid var(--borde-oscuro);
-    border-radius: 2px;
+  .trayectoria ul,
+  .lugar {
+    font-size: 0.9375rem;
+    line-height: 1.55;
     color: var(--texto-2-oscuro);
   }
 
-  @media (min-width: 64rem) {
-    .proyecto__cuerpo {
-      grid-template-columns: 7fr 4fr;
-      gap: 4rem;
-    }
+  .trayectoria ul li::before {
+    content: "– ";
+    color: var(--comentario);
   }
 
-  /* Otros proyectos: una fila por proyecto, sin demostración */
-  .otros__md {
-    margin-top: 1.5rem;
+  .habilidades {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
 
-  .archivo #otros-t {
-    margin-top: 0.375rem;
-    font-size: clamp(1.75rem, 3vw, 2.25rem);
-    line-height: 1.1;
+  .habilidades dt {
+    font-size: 0.75rem;
+    color: var(--comentario);
   }
 
-  .otros {
-    margin-top: 1.5rem;
-    border-top: 1px solid var(--borde-oscuro);
-    list-style: none;
+  .habilidades dd {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: #c7cbd1;
+  }
+
+  /* Otros proyectos: fuera de colección */
+  .otros-proyectos {
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+    border: 2px solid var(--plata);
   }
 
   .otros li {
     display: grid;
-    gap: 0.5rem 2rem;
+    gap: 0.5rem;
     padding-block: 1.5rem;
     border-bottom: 1px solid var(--borde-oscuro);
-    scroll-margin-top: 0.5rem;
+  }
+
+  .otros li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  @media (min-width: 56rem) {
+    .otros li {
+      grid-template-columns: 10rem minmax(0, 1fr) 18rem;
+      gap: 2rem;
+      align-items: baseline;
+    }
   }
 
   .otros h3 {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    color: var(--blanco);
   }
 
-  .otros p {
-    max-width: 40rem;
+  .otros__texto {
+    font-size: 0.9375rem;
+    line-height: 1.55;
     color: var(--texto-2-oscuro);
-    font-size: 1rem;
   }
 
-  .otros .otros__stack {
-    margin-top: 0.5rem;
-    font-size: 0.8125rem;
+  .otros__stack {
+    font-size: 0.75rem;
+    line-height: 1.7;
     color: var(--comentario);
   }
 
-  @media (min-width: 64rem) {
-    .otros li {
-      grid-template-columns: 2fr 7fr 3fr;
-      align-items: baseline;
-    }
-
-    .otros li > :last-child {
-      justify-self: end;
-    }
+  .otros__stack a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    color: #d9dce1;
   }
 
-  /* Git log */
-  .git {
-    max-width: calc(var(--contenedor) + 2 * var(--margen));
-    margin-inline: auto;
-    padding: clamp(3rem, 6vw, 5rem) var(--margen);
-    border-top: 1px solid var(--borde-oscuro);
-  }
-
-  .grafo {
-    margin-block: 1.5rem 3rem;
-    border-left: 2px solid var(--borde-oscuro);
-    margin-left: 0.4rem;
-  }
-
-  .grafo > li {
-    position: relative;
-    padding: 0 0 1.75rem 1.75rem;
-  }
-
-  .grafo > li::before {
-    content: "";
-    position: absolute;
-    left: -0.45rem;
-    top: 0.35rem;
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
-    background: var(--grafito);
-    border: 2px solid var(--acento);
-  }
-
-  .grafo > li.formacion::before {
-    border-color: #8f9fff;
-  }
-
-  .fecha {
-    font-size: 0.8125rem;
-    color: #fbbf77;
-  }
-
-  .grafo h3 {
-    margin-top: 0.125rem;
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
-  .grafo h3 span {
-    font-weight: 400;
-    color: var(--texto-2-oscuro);
-  }
-
-  .grafo ul {
-    display: grid;
-    gap: 0.25rem;
-    margin-top: 0.5rem;
-    color: var(--texto-2-oscuro);
-  }
-
-  .grafo ul li::before {
-    content: "+ ";
-    color: #4ade80;
-    font-family: var(--mono);
-  }
-
-  .json {
-    margin: 1rem 0 0;
-    padding: 1.5rem;
-    background: var(--fondo);
-    border: 1px solid var(--borde-oscuro);
-    border-radius: 2px;
-    font-size: 0.875rem;
-    line-height: 1.8;
-    white-space: pre-wrap;
-    color: #fbbf77;
-    overflow-x: auto;
-  }
-
-  /* Cada línea del JSON es un bloque con sangría francesa: lo que salta de línea en el móvil queda debajo del
-     valor y no en la columna 0. */
-  .json span {
-    display: block;
-    padding-left: 4ch;
-    text-indent: -4ch;
-  }
-
-  /* Paleta */
+  /* Paleta de comandos */
   .paleta {
     width: min(36rem, calc(100% - 2rem));
     margin-top: 12vh;
     padding: 0;
     background: var(--fondo);
     color: var(--blanco);
-    border: 1px solid var(--borde-oscuro);
-    border-radius: 2px;
+    border: 2px solid var(--plata);
+    border-radius: 0;
   }
 
   .paleta::backdrop {
-    background: rgba(11, 13, 17, 0.7);
+    background: rgba(15, 15, 16, 0.75);
   }
 
   .paleta input {
@@ -1139,7 +807,7 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     outline: none;
   }
 
-  /* El campo de la paleta marca el foco con su línea de abajo en naranja. */
+  /* El campo de la paleta marca el foco con su línea de abajo en rojo. */
   .paleta input:focus-visible {
     border-bottom-color: var(--acento);
     box-shadow: inset 0 -1px 0 var(--acento);
@@ -1156,7 +824,6 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     justify-content: space-between;
     align-items: center;
     padding: 0.625rem 0.75rem;
-    border-radius: 2px;
     cursor: pointer;
   }
 
@@ -1178,9 +845,8 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
     bottom: 1.5rem;
     z-index: 60;
     padding: 0.625rem 1rem;
-    background: var(--blanco);
-    color: var(--grafito);
-    border-radius: 2px;
+    background: var(--papel);
+    color: var(--papel-texto);
     font-size: 0.8125rem;
     opacity: 0;
     translate: -50% 0.5rem;
@@ -1196,10 +862,6 @@ const partirFechas = (fechas: string) => fechas.split(" – ");
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cursor {
-      animation: none;
-    }
-
     .aviso {
       transition: none;
     }
