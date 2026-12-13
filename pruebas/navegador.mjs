@@ -465,15 +465,20 @@ await quieta.setViewport({ width: 1440, height: 900 });
 await quieta.goto(URL_BASE, { waitUntil: "networkidle0" });
 await quieta.$eval("[data-pieza-video] video", (v) => v.scrollIntoView({ block: "center" }));
 await new Promise((r) => setTimeout(r, 1500));
+const cajaQuieta = await (await quieta.$("#deep-prep .pieza__escenario")).boundingBox();
+await quieta.mouse.move(cajaQuieta.x + cajaQuieta.width * 0.8, cajaQuieta.y + cajaQuieta.height * 0.25, { steps: 4 });
+await new Promise((r) => setTimeout(r, 800));
 const reducido = await quieta.evaluate(() => ({
   charla: !document.querySelector("[data-charla]").classList.contains("charla--animando"),
   video: document.querySelector("[data-pieza-video] video").paused,
+  // Sin zoom ni inclinación al pasar el ratón.
+  plano: getComputedStyle(document.querySelector("#deep-prep .pieza__plano")).transform,
 }));
 await quieta.goto(`${URL_BASE}proyectos/agenteval/`, { waitUntil: "networkidle0" });
 reducido.barras = await quieta.$$eval("[data-evaluacion] .barras__pista i", (is) => is.every((i) => i.getBoundingClientRect().width > 0));
 comprobar(
-  "con movimiento reducido la charla sale entera, el vídeo no arranca y las barras ya están llenas",
-  reducido.charla && reducido.video && reducido.barras,
+  "con movimiento reducido la charla sale entera, el vídeo no arranca, las barras ya están llenas y nada se inclina",
+  reducido.charla && reducido.video && reducido.barras && reducido.plano === "none",
   JSON.stringify(reducido),
 );
 await quieta.close();
@@ -562,6 +567,25 @@ await pagina.$eval("a[href='#sobre-mi']", (a) => a.click());
 await new Promise((r) => setTimeout(r, 2000));
 const pulsadoSobre = await arribaDe("#sobre-mi");
 comprobar("pulsar un enlace a una sección cae en ella", Math.abs(pulsadoSobre) <= 2, `sobre-mi=${pulsadoSobre}`);
+
+// 20. Al pasar el ratón por una pieza, la pieza central se acerca y se inclina hacia el cursor; al salir, vuelve.
+await pagina.goto(`${URL_BASE}?raton=1#deep-prep`, { waitUntil: "networkidle0" });
+const escenarioDeep = await pagina.$("#deep-prep .pieza__escenario");
+const cajaDeep = await escenarioDeep.boundingBox();
+await pagina.mouse.move(cajaDeep.x + cajaDeep.width * 0.8, cajaDeep.y + cajaDeep.height * 0.25, { steps: 6 });
+await new Promise((r) => setTimeout(r, 1200));
+const encima = await pagina.$eval("#deep-prep .pieza__plano", (e) => ({
+  transform: getComputedStyle(e).transform,
+  y: parseFloat(e.style.getPropertyValue("--inclina-y")),
+}));
+await pagina.mouse.move(2, 2);
+await new Promise((r) => setTimeout(r, 1000));
+const fuera = await pagina.$eval("#deep-prep .pieza__plano", (e) => getComputedStyle(e).transform);
+comprobar(
+  "al pasar el ratón, la pieza se acerca y se inclina hacia el cursor; al salir, vuelve",
+  encima.transform.startsWith("matrix3d") && encima.y > 0 && fuera === "none",
+  JSON.stringify({ encima, fuera }),
+);
 
 comprobar("sin errores en la consola", errores.length === 0, errores.join(" | "));
 // Fuera quedan el script de Vercel (solo existe en Vercel) y la 404, que se pide a propósito.

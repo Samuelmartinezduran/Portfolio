@@ -233,51 +233,53 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
                 <div class="pieza__giro">
                   <Anillo id={p.id} texto={textoAnillo(p)} sentido={i % 2 === 1 ? "antihorario" : "horario"} />
                 </div>
-                {p.demo === "video" && p.video && (
-                  <figure class="pieza__centro pieza__centro--video" data-pieza-video>
-                    <video
-                      src={p.video.src}
-                      poster={p.video.posterPagina ?? p.video.poster}
-                      width={p.video.ancho}
-                      height={p.video.alto}
-                      muted
-                      loop
-                      playsinline
-                      controls
-                      preload="none"
-                      aria-label={p.video.alt}
-                    />
-                    <figcaption class="mono">
-                      <button type="button" class="pieza__pausa" data-video-boton hidden>
-                        ❚❚ pausar
-                      </button>
-                    </figcaption>
-                  </figure>
-                )}
-                {p.demo === "llamada" && (
-                  <ol class="pieza__centro charla" data-charla aria-label="Una llamada del guion de la demo">
-                    {llamada.map(({ quien, texto }) =>
-                      quien === "herramienta" ? (
-                        <li class="charla__h">
-                          <span class="solo-lector">Herramienta: </span>
-                          {texto}
-                        </li>
-                      ) : (
-                        <li class={`charla__b charla__b--${quien.toLowerCase()}`}>
-                          <span class="solo-lector">{quien}: </span>
-                          {texto}
-                        </li>
-                      ),
-                    )}
-                  </ol>
-                )}
-                {p.demo === "evaluacion" && p.evaluacion && (
-                  <p class="pieza__centro nota">
-                    <span class="nota__cifra">{p.evaluacion.total}</span>
-                    <span class="mono">/ 100</span>
-                    <span class="solo-lector">: nota de la suite weather-agent con el juez LLM</span>
-                  </p>
-                )}
+                <div class="pieza__plano">
+                  {p.demo === "video" && p.video && (
+                    <figure class="pieza__centro pieza__centro--video" data-pieza-video>
+                      <video
+                        src={p.video.src}
+                        poster={p.video.posterPagina ?? p.video.poster}
+                        width={p.video.ancho}
+                        height={p.video.alto}
+                        muted
+                        loop
+                        playsinline
+                        controls
+                        preload="none"
+                        aria-label={p.video.alt}
+                      />
+                      <figcaption class="mono">
+                        <button type="button" class="pieza__pausa" data-video-boton hidden>
+                          ❚❚ pausar
+                        </button>
+                      </figcaption>
+                    </figure>
+                  )}
+                  {p.demo === "llamada" && (
+                    <ol class="pieza__centro charla" data-charla aria-label="Una llamada del guion de la demo">
+                      {llamada.map(({ quien, texto }) =>
+                        quien === "herramienta" ? (
+                          <li class="charla__h">
+                            <span class="solo-lector">Herramienta: </span>
+                            {texto}
+                          </li>
+                        ) : (
+                          <li class={`charla__b charla__b--${quien.toLowerCase()}`}>
+                            <span class="solo-lector">{quien}: </span>
+                            {texto}
+                          </li>
+                        ),
+                      )}
+                    </ol>
+                  )}
+                  {p.demo === "evaluacion" && p.evaluacion && (
+                    <p class="pieza__centro nota">
+                      <span class="nota__cifra">{p.evaluacion.total}</span>
+                      <span class="mono">/ 100</span>
+                      <span class="solo-lector">: nota de la suite weather-agent con el juez LLM</span>
+                    </p>
+                  )}
+                </div>
               </div>
               <footer class="pieza__pie revela">
                 <div class="pieza__texto">
@@ -614,6 +616,37 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
       },
       { rootMargin: "400px" },
     ).observe(sonando);
+  }
+
+  // Piezas: al mover el ratón por el escenario, la pieza central se inclina hacia el cursor (la CSS hace el zoom y
+  // suaviza el giro). Solo con ratón y sin movimiento reducido.
+  if (!quieto && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.querySelectorAll<HTMLElement>(".pieza__escenario").forEach((escenario) => {
+      const plano = escenario.querySelector<HTMLElement>(".pieza__plano");
+      if (!plano) return;
+      let fotograma = 0;
+      let x = 0;
+      let y = 0;
+      escenario.addEventListener("pointermove", (e) => {
+        x = e.clientX;
+        y = e.clientY;
+        if (fotograma) return;
+        fotograma = requestAnimationFrame(() => {
+          fotograma = 0;
+          const caja = escenario.getBoundingClientRect();
+          const dx = (x - caja.left) / caja.width - 0.5;
+          const dy = (y - caja.top) / caja.height - 0.5;
+          plano.style.setProperty("--inclina-x", `${(-dy * 14).toFixed(2)}deg`);
+          plano.style.setProperty("--inclina-y", `${(dx * 14).toFixed(2)}deg`);
+        });
+      });
+      escenario.addEventListener("pointerleave", () => {
+        cancelAnimationFrame(fotograma);
+        fotograma = 0;
+        plano.style.removeProperty("--inclina-x");
+        plano.style.removeProperty("--inclina-y");
+      });
+    });
   }
 
   // Charla del asistente: al llegar a ella, las líneas salen una a una. Ocupan su sitio desde el principio.
@@ -1080,7 +1113,38 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 50%, rgb(255 68 51 / 0.1), rgb(17 17 18 / 0) 62%);
+    background: radial-gradient(circle at 50% 50%, rgb(255 68 51 / 0.18), rgb(17 17 18 / 0) 62%);
+    opacity: 0.55;
+    transition: opacity 600ms ease;
+  }
+
+  /* Capa del tamaño del escenario con la pieza central (vídeo, charla o nota). Al pasar el ratón por la pieza, se
+     acerca un 5 % y se inclina hacia el cursor (hasta 7°), y el brillo rojo de detrás sube. Se inclina la capa y no
+     la pieza porque la pieza se centra con translate(-50%, -50%): así gira sobre su centro. Solo con ratón y sin
+     movimiento reducido; en el móvil no cambia nada. */
+  .pieza__plano {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pieza__plano > * {
+    pointer-events: auto;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .pieza__escenario {
+      perspective: 1100px;
+    }
+
+    .pieza:hover .pieza__plano {
+      transform: rotateX(var(--inclina-x, 0deg)) rotateY(var(--inclina-y, 0deg)) scale(1.05);
+    }
+
+    .pieza:hover .pieza__escenario::before {
+      opacity: 1;
+    }
   }
 
   .pieza__centro {
