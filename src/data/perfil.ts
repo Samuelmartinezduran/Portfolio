@@ -312,5 +312,9 @@ export const fueraDelCodigo: { etiqueta: string; valor: string | null; texto: st
   // En directo desde Spotify (api/sonando.js): se rellena al cargar la página en Vercel; en local, «En silencio».
   { etiqueta: "Suena ahora", valor: "En silencio", texto: "Lo que suene en mi Spotify, en directo.", vivo: "spotify" },
   { etiqueta: "Viendo", valor: "Black Clover", texto: "La serie que tengo empezada ahora mismo." },
-  { etiqueta: "Equipo", valor: "Wooting 60HE+", texto: "Teclado analógico y una Radeon RX 7800 XT." },
+  {
+    etiqueta: "Escribo con",
+    valor: "Wooting 60HE+",
+    texto: "Un teclado analógico: cada tecla sabe cuánto la pulsas. Con él programo y juego.",
+  },
 ];

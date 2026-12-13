@@ -371,3 +371,8 @@
 - **Decision:** La pieza del asistente deja de ser solo el guion de una llamada: detrás, inclinada, va la captura real de la agenda de su panel (la del rediseño del 10/11, con datos de demostración: «Restaurante Demo», correo `example.test` y nombres inventados), y la llamada delante, abajo a la derecha. Así se ve la llamada y dónde acaba la reserva. Con el ratón, la agenda se aleja y la llamada se acerca. En el móvil, la agenda sube para que asome su cabecera con las cifras del día. Imagen con `astro:assets` (WebP de 8 a 29 KB según la pantalla, carga diferida). Se descartan el vídeo `rediseno.mp4` (explica el rediseño del panel, no enseña el uso, y tiene su propia estética morada) y la captura de llamadas (llamadas de prueba sueltas). Medido: portada 100 / 100 / 100 / 100 en dos pasadas; 88/88 pruebas.
 - **Reason:** Ofreció pasar el asistente y entrar al Mac para poner capturas o vídeo reales; elegí la agenda, le enseñé una prueba y dijo «sí, ponla».
 - **Source:** User instruction (13/12/2026); Agent assumption (qué captura y dónde).
+
+## «Escribo con»: el teclado, solo (13/12/2026)
+- **Decision:** La tercera tarjeta de «Fuera del código» deja de mezclar el teclado con la gráfica («Equipo · Wooting 60HE+ · Teclado analógico y una Radeon RX 7800 XT») y se centra en una sola cosa, con verbo como las otras dos: «Escribo con · Wooting 60HE+ · Un teclado analógico: cada tecla sabe cuánto la pulsas. Con él programo y juego.» Se descartan «El PC entero» (Ryzen 7 7800X3D, RX 7800 XT y 32 GB) y «Lo que juego».
+- **Reason:** «No tiene sentido poner Wooting y luego mis componentes». Eligió «Solo el teclado» entre tres enfoques.
+- **Source:** User instruction (13/12/2026).

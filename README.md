@@ -42,7 +42,7 @@ npm run prueba:navegador   # 71 pruebas en Edge o Chrome (ver «Pruebas»)
 | Imagen para redes | `public/og.png` (1200 × 630), hecha con `docs/og.html` |
 | Anillo de texto que gira (portada y piezas) | `src/components/Anillo.astro` |
 | Texturas de tinta (generadas con Nano Banana 3) | `src/assets/tinta/` |
-| «Fuera del código» (serie, música y equipo) | `fueraDelCodigo` en `src/data/perfil.ts` |
+| «Fuera del código» (música, serie y teclado) | `fueraDelCodigo` en `src/data/perfil.ts` |
 | Lo que suena en Spotify (la tarjeta «Suena ahora») | `api/sonando.js` (función de Vercel) y `herramientas/spotify-token.mjs` |
 | Logo de Spotify (oficial, sin tocar: `Full_Logo_Black_RGB.svg` del paquete de sus pautas de diseño) | `src/assets/marcas/spotify-logo-negro.svg` |
 | Agenda real del asistente (captura de su panel, datos de demostración; sale de `video/public/shots/after-agenda.png` de su proyecto en el Mac) | `src/assets/asistente/agenda.png` |

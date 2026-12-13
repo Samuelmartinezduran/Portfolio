@@ -12,8 +12,8 @@ algo de streetwear y de manga, y distinta de la de cualquier portfolio de progra
   código).
 - Decir el estado real de cada proyecto: publicada, beta, demo. Lo que no está probado se dice.
 - Sin adjetivos de relleno («apasionado», «innovador», «premium»).
-- El cambio personal no se cuenta: se nota en el estilo, no en el texto. Nada del LoL ni de anime en «Fuera del
-  código»: serie, música y equipo.
+- El cambio personal no se cuenta: se nota en el estilo, no en el texto. Nada del LoL en «Fuera del
+  código»: música (Spotify en directo), la serie que él eligió y el teclado con el que escribe.
 
 ## Dirección: «Antimagia»
 
@@ -32,7 +32,7 @@ De arriba abajo, la portada es:
 4. Cada proyecto como pieza en el centro, con sus cifras girando alrededor: el vídeo de Deep Prep, la charla del
    asistente en bocadillos y la nota 87 de agenteval. Número enorme en rojo y nombre en Anton.
 5. Una cinta roja: «Sin magia ● Todo comprobado».
-6. «Fuera del código», en una banda de papel: lo que suena en Spotify, la serie que está viendo y su equipo.
+6. «Fuera del código», en una banda de papel: lo que suena en Spotify, la serie que está viendo y el teclado con el que escribe.
 7. «Quién»: el párrafo de presentación (el de los buscadores y asistentes de IA), la ficha, la trayectoria y las
    herramientas. Después, «Otros proyectos».
 8. «ESCRÍBEME→» enorme sobre tinta, los datos de contacto y el pie.
