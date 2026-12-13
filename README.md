@@ -46,6 +46,7 @@ npm run prueba:navegador   # 71 pruebas en Edge o Chrome (ver «Pruebas»)
 | Lo que suena en Spotify (la tarjeta «Suena ahora») | `api/sonando.js` (función de Vercel) y `herramientas/spotify-token.mjs` |
 | Logo de Spotify (oficial, sin tocar: `Full_Logo_Black_RGB.svg` del paquete de sus pautas de diseño) | `src/assets/marcas/spotify-logo-negro.svg` |
 | Agenda real del asistente (captura de su panel, datos de demostración; sale de `video/public/shots/after-agenda.png` de su proyecto en el Mac) | `src/assets/asistente/agenda.png` |
+| Página del asistente (contenido de su README, TASKS.md y ADR.md; la agenda en `public/proyectos/asistente-agenda*.webp`, 1440 y 800 px) | `"asistente-reservas"` en `src/data/paginas.ts` |
 | Anton y el kanji recortados, con su licencia OFL | `src/assets/fuentes/` |
 | Redirecciones de las páginas antiguas y caché | `vercel.json` |
 

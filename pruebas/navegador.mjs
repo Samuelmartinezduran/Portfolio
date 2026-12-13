@@ -298,12 +298,13 @@ comprobar(
 // siguiente proyecto funciona.
 const enlacesProyecto = await pagina.$$eval(".pieza__enlaces a[href^='/proyectos/']", (as) => as.map((a) => a.getAttribute("href")));
 comprobar(
-  "la portada enlaza la página de Deep Prep y la de agenteval",
-  enlacesProyecto.join(",") === "/proyectos/deep-prep/,/proyectos/agenteval/",
+  "la portada enlaza las páginas de Deep Prep, el asistente y agenteval",
+  enlacesProyecto.join(",") === "/proyectos/deep-prep/,/proyectos/asistente-reservas/,/proyectos/agenteval/",
   enlacesProyecto.join(","),
 );
 for (const [id, nombre] of [
   ["deep-prep", "Deep Prep"],
+  ["asistente-reservas", "Asistente telefónico de reservas"],
   ["agenteval", "agenteval"],
 ]) {
   await pagina.goto(`${URL_BASE}proyectos/${id}/`, { waitUntil: "networkidle0" });
@@ -321,11 +322,27 @@ for (const [id, nombre] of [
 }
 await pagina.goto(`${URL_BASE}proyectos/deep-prep/`, { waitUntil: "networkidle0" });
 await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pagina.click(".siguiente__proyecto")]);
-comprobar("«siguiente proyecto» lleva de Deep Prep a agenteval", pagina.url().endsWith("/proyectos/agenteval/"), pagina.url());
+comprobar("«siguiente proyecto» lleva de Deep Prep al asistente", pagina.url().endsWith("/proyectos/asistente-reservas/"), pagina.url());
+await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pagina.click(".siguiente__proyecto")]);
+comprobar("y del asistente a agenteval", pagina.url().endsWith("/proyectos/agenteval/"), pagina.url());
+// El asistente no tiene repositorio público: su página no apunta a un nodo de código que no existe y enseña
+// «Cómo se verifica» en vez de «Pruébalo».
+await pagina.goto(`${URL_BASE}proyectos/asistente-reservas/`, { waitUntil: "networkidle0" });
+const asistentePagina = await pagina.evaluate(() => ({
+  about: [...document.querySelectorAll("script[type='application/ld+json']")].some((s) => s.textContent.includes('"about"')),
+  verifica: document.querySelector("#pruebalo-t")?.textContent.trim(),
+  herramientas: document.querySelectorAll(".tabla__codigo").length,
+  captura: (() => { const i = document.querySelector(".captura img"); return Boolean(i && i.getAttribute("src").includes("asistente-agenda")); })(),
+}));
+comprobar(
+  "la página del asistente: sin repositorio en los datos, «Cómo se verifica», sus herramientas y la agenda real",
+  !asistentePagina.about && asistentePagina.verifica === "Cómo se verifica" && asistentePagina.herramientas === 8 && asistentePagina.captura,
+  JSON.stringify(asistentePagina),
+);
 const sitemap = await (await fetch(`${URL_BASE}sitemap.xml`)).text();
 comprobar(
   "el sitemap incluye las páginas de proyecto",
-  sitemap.includes("/proyectos/deep-prep/") && sitemap.includes("/proyectos/agenteval/"),
+  sitemap.includes("/proyectos/deep-prep/") && sitemap.includes("/proyectos/asistente-reservas/") && sitemap.includes("/proyectos/agenteval/"),
 );
 
 // 10. Todas las páginas, una a una: código HTTP, idioma, un solo h1, título y descripción, canónica o noindex,
@@ -334,6 +351,7 @@ comprobar(
 const paginas = [
   { ruta: "", estado: 200, indexable: true, h1: "Samuel Martínez Durán" },
   { ruta: "proyectos/deep-prep/", estado: 200, indexable: true, h1: "Deep Prep" },
+  { ruta: "proyectos/asistente-reservas/", estado: 200, indexable: true, h1: "Asistente telefónico de reservas" },
   { ruta: "proyectos/agenteval/", estado: 200, indexable: true, h1: "agenteval" },
   { ruta: "privacidad/", estado: 200, indexable: false, h1: "Privacidad y cookies" },
   { ruta: "esta-ruta-no-existe/", estado: 404, indexable: false, h1: "Aquí no hay nada." },

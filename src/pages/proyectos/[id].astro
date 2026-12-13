@@ -46,7 +46,8 @@ const grafo: Record<string, unknown>[] = [
     inLanguage: "es-ES",
     dateModified: `${pagina.modificada}T00:00:00+01:00`,
     isPartOf: { "@id": abs("/#web") },
-    about: { "@id": abs(`/#${id}`) },
+    // Sin repositorio público no hay nodo SoftwareSourceCode al que apuntar.
+    ...(p.repo ? { about: { "@id": abs(`/#${id}`) } } : {}),
     breadcrumb: { "@id": `${url}#migas` },
   },
   {
@@ -67,7 +68,7 @@ const secciones = [
   { id: "decisiones", titulo: "Decisiones" },
   { id: "calidad", titulo: "Calidad" },
   { id: "limites", titulo: "Límites conocidos" },
-  { id: "pruebalo", titulo: "Pruébalo" },
+  { id: "pruebalo", titulo: pagina.pruebalo.titulo ?? "Pruébalo" },
 ];
 const titulo = (sid: string) => secciones.find((s) => s.id === sid)!.titulo;
 const dosCifras = (n: number) => String(n).padStart(2, "0");
@@ -193,7 +194,9 @@ const consola = pagina.pruebalo.comandos
                       <tr>
                         {fila.map((celda, j) =>
                           j === 0 ? (
-                            <th scope="row">{celda}</th>
+                            <th scope="row" class={pagina.tabla!.codigo ? "mono tabla__codigo" : undefined}>
+                              {celda}
+                            </th>
                           ) : (
                             <td data-columna={pagina.tabla!.columnas[j]}>{celda}</td>
                           ),
@@ -333,18 +336,20 @@ const consola = pagina.pruebalo.comandos
         <div class="seccion__cuerpo">
           <pre class="mono consola" set:html={consola} />
           <p class="detalle">{pagina.pruebalo.nota}</p>
-          <ul class="enlaces">
-            {
-              pagina.enlaces.map((e) => (
-                <li>
-                  <a class="enlace-flecha" href={e.url}>
-                    {e.texto}
-                    <span class="solo-lector"> de {p.nombre}</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
+          {
+            pagina.enlaces.length > 0 && (
+              <ul class="enlaces">
+                {pagina.enlaces.map((e) => (
+                  <li>
+                    <a class="enlace-flecha" href={e.url}>
+                      {e.texto}
+                      <span class="solo-lector"> de {p.nombre}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
         </div>
       </section>
 
@@ -692,6 +697,12 @@ const consola = pagina.pruebalo.comandos
   td.mono {
     font-size: 0.8125rem;
     color: var(--papel-texto);
+    overflow-wrap: anywhere;
+  }
+
+  .tabla :global(.tabla__codigo) {
+    font-size: 0.8125rem;
+    font-weight: 400;
     overflow-wrap: anywhere;
   }
 
