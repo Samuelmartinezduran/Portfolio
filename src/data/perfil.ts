@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-12-05";
+export const actualizada = "2026-12-13";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",

@@ -1,12 +1,21 @@
 ---
-// Privacidad y cookies. Explica lo mismo que el ADR «Analítica: Vercel Web Analytics y GA4 con
-// consentimiento». Si cambia la analítica, cambiar esta página y su fecha.
+// Privacidad y cookies, con el lenguaje del resto de la web: cabecera sobre tinta con el título en Anton, una cinta
+// de papel con lo esencial y los apartados numerados en rojo (como en las páginas de proyecto). Explica lo mismo que
+// el ADR «Analítica: Vercel Web Analytics y GA4 con consentimiento». Si cambia lo que se recoge, cambiar esta página
+// y su fecha.
+import { Image } from "astro:assets";
 import Pagina from "../layouts/Pagina.astro";
+import Ventana from "../components/Ventana.astro";
+import Contacto from "../components/Contacto.astro";
+import tintaLateral from "../assets/tinta/tinta-lateral.webp";
 import { persona } from "../data/perfil";
 import { GA_ID } from "../lib/analitica";
 
-const revisada = "2026-11-08";
+const revisada = "2026-12-13";
 const conGA = GA_ID !== "";
+const cinta = conGA
+  ? ["Sin cookies sin tu permiso", "Nada se vende", "Nada se cede", "Lo borras cuando quieras"]
+  : ["Sin cookies", "Nada se vende", "Nada se cede", "Lo borras cuando quieras"];
 ---
 
 <Pagina
@@ -14,161 +23,288 @@ const conGA = GA_ID !== "";
   descripcion="Qué datos se recogen al visitar samuelmartinez.dev, para qué y cómo ejercer tus derechos."
   indexable={false}
 >
-  <div class="legal">
-    <p class="mono orden">
-      <a href="/" class="volver">← samuelmartinez.dev</a>
-    </p>
+  <div class="web">
+    <Ventana ruta="/privacidad" />
+
     <main id="contenido">
-      <h1>Privacidad y cookies<span class="rojo">.</span></h1>
-      <p class="mono fecha">Revisada el <time datetime={revisada}>8 de noviembre de 2026</time></p>
+      <section class="cabeza-legal" aria-labelledby="privacidad-t">
+        <Image class="tinta cabeza-legal__tinta" src={tintaLateral} alt="" widths={[800, 1376]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />
+        <div class="envoltorio cabeza-legal__dentro">
+          <nav class="mono migas" aria-label="Migas de pan">
+            <a href="/">inicio</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">privacidad</span>
+          </nav>
+          <h1 id="privacidad-t" class="titular cabeza-legal__titulo">
+            Privacidad <span class="rojo">y cookies</span>
+          </h1>
+          <p class="cabeza-legal__resumen">
+            Qué se recoge al visitar esta web, para qué, quién lo trata y cómo pedir que lo borre.
+          </p>
+          <p class="rotulo">Revisada el <time datetime={revisada}>13 de diciembre de 2026</time></p>
+        </div>
+      </section>
 
-      <h2>Quién es el responsable</h2>
-      <p>
-        Soy {persona.nombre}, autor de esta web. Para cualquier cuestión sobre tus datos:{" "}
-        <a href={`mailto:${persona.correo}`}>{persona.correo}</a>.
-      </p>
+      <div class="cinta cinta--papel" aria-hidden="true">
+        <div class="cinta__pista">
+          {[0, 1, 2].map(() => <span>{cinta.map((t) => <>{t} <i>●</i> </>)}</span>)}
+        </div>
+      </div>
 
-      <h2>Qué se mide sin cookies</h2>
-      <p>
-        La web usa <strong>Vercel Web Analytics</strong> para contar visitas de forma agregada: qué página se ve, desde
-        qué página llegas, país y región aproximados, navegador, sistema y tipo de dispositivo. No usa cookies ni
-        guarda nada en tu dispositivo; identifica la visita con un valor calculado a partir de la petición que se
-        descarta a las 24 horas, y no permite saber quién eres ni seguirte por otras webs. Lo trata Vercel Inc. como
-        encargado. La base es el interés legítimo en saber si la web cumple su función (art. 6.1.f del RGPD).
-      </p>
-
-      {
-        conGA && (
-          <>
-            <h2>Qué se mide solo si aceptas: Google Analytics</h2>
+      <div class="envoltorio legal">
+        <section class="seccion revela" aria-labelledby="responsable-t">
+          <div class="seccion__rotulo">
+            <p class="seccion__n" aria-hidden="true"></p>
+            <h2 id="responsable-t">Quién es el responsable</h2>
+          </div>
+          <div class="seccion__cuerpo">
             <p>
-              Si aceptas en el aviso de cookies, se carga <strong>Google Analytics 4</strong> para saber qué se lee y
-              qué se usa: páginas vistas, clics en el correo, descargas del CV, uso de la paleta de comandos y
-              enlaces externos. Google Analytics guarda en tu navegador las cookies <code>_ga</code> y{" "}
-              <code>_ga_*</code>, que duran hasta 2 años, con un identificador aleatorio. Google no guarda tu
-              dirección IP; la usa para estimar la ubicación aproximada. Las señales de Google y la personalización
-              de anuncios están desactivadas, y los datos se borran a los 2 meses.
+              Soy {persona.nombre}, autor de esta web. Para cualquier cuestión sobre tus datos:{" "}
+              <a href={`mailto:${persona.correo}`}>{persona.correo}</a>.
             </p>
+          </div>
+        </section>
+
+        <section class="seccion revela" aria-labelledby="sin-cookies-t">
+          <div class="seccion__rotulo">
+            <p class="seccion__n" aria-hidden="true"></p>
+            <h2 id="sin-cookies-t">Qué se mide sin cookies</h2>
+          </div>
+          <div class="seccion__cuerpo">
             <p>
-              Lo trata Google Ireland Limited como encargado. Puede haber transferencias a Google LLC, en Estados
-              Unidos, amparadas por el Marco de Privacidad de Datos UE-EE. UU. La base es tu consentimiento (art. 6.1.a
-              del RGPD y art. 22.2 de la LSSI), que puedes retirar cuando quieras: si lo retiras, se borran esas
-              cookies.
+              La web usa <strong>Vercel Web Analytics</strong> para contar visitas de forma agregada: qué página se ve,
+              desde qué página llegas, país y región aproximados, navegador, sistema y tipo de dispositivo. No usa
+              cookies ni guarda nada en tu dispositivo; identifica la visita con un valor calculado a partir de la
+              petición que se descarta a las 24 horas, y no permite saber quién eres ni seguirte por otras webs. Lo
+              trata Vercel Inc. como encargado. La base es el interés legítimo en saber si la web cumple su función (art.
+              6.1.f del RGPD).
             </p>
+          </div>
+        </section>
+
+        {
+          conGA && (
+            <section class="seccion revela" aria-labelledby="google-t">
+              <div class="seccion__rotulo">
+                <p class="seccion__n" aria-hidden="true" />
+                <h2 id="google-t">Qué se mide solo si aceptas: Google Analytics</h2>
+              </div>
+              <div class="seccion__cuerpo">
+                <p>
+                  Si aceptas en el aviso de cookies, se carga <strong>Google Analytics 4</strong> para saber qué se lee y
+                  qué se usa: páginas vistas, clics en el correo, descargas del CV, uso de la paleta de comandos y
+                  enlaces externos. Google Analytics guarda en tu navegador las cookies <code>_ga</code> y{" "}
+                  <code>_ga_*</code>, que duran hasta 2 años, con un identificador aleatorio. Google no guarda tu
+                  dirección IP; la usa para estimar la ubicación aproximada. Las señales de Google y la personalización
+                  de anuncios están desactivadas, y los datos se borran a los 2 meses.
+                </p>
+                <p>
+                  Lo trata Google Ireland Limited como encargado. Puede haber transferencias a Google LLC, en Estados
+                  Unidos, amparadas por el Marco de Privacidad de Datos UE-EE. UU. La base es tu consentimiento (art.
+                  6.1.a del RGPD y art. 22.2 de la LSSI), que puedes retirar cuando quieras: si lo retiras, se borran
+                  esas cookies.
+                </p>
+                <p>
+                  <button type="button" class="boton-cookies" data-cookies>
+                    Cambiar mis preferencias de cookies
+                  </button>
+                </p>
+              </div>
+            </section>
+          )
+        }
+
+        <section class="seccion revela" aria-labelledby="spotify-t">
+          <div class="seccion__rotulo">
+            <p class="seccion__n" aria-hidden="true"></p>
+            <h2 id="spotify-t">La tarjeta «Suena ahora»</h2>
+          </div>
+          <div class="seccion__cuerpo">
             <p>
-              <button type="button" class="boton-cookies mono" data-cookies>
-                Cambiar mis preferencias de cookies
-              </button>
+              Enseña lo que suena en mi Spotify. Tu navegador se lo pide a esta misma web, que se lo pregunta a Spotify
+              con mi cuenta: a Spotify no le llega nada tuyo. Solo te conectas a Spotify si pulsas la canción o
+              «Escuchar en Spotify».
             </p>
-          </>
-        )
-      }
+          </div>
+        </section>
 
-      <h2>La tarjeta «Suena ahora»</h2>
-      <p>
-        Enseña lo que suena en mi Spotify. Tu navegador se lo pide a esta misma web, que se lo pregunta a Spotify
-        con mi cuenta: a Spotify no le llega nada tuyo. Solo te conectas a Spotify si pulsas la canción o «Escuchar en Spotify».
-      </p>
+        <section class="seccion revela" aria-labelledby="navegador-t">
+          <div class="seccion__rotulo">
+            <p class="seccion__n" aria-hidden="true"></p>
+            <h2 id="navegador-t">Qué se guarda en tu navegador</h2>
+          </div>
+          <div class="seccion__cuerpo">
+            <p>
+              Además de lo anterior, la web solo recuerda en el almacenamiento local de tu navegador las elecciones que
+              haces en ella: {conGA && "tu decisión sobre las cookies de analítica y "}si has desactivado los atajos de
+              una tecla. No sale de tu dispositivo y puedes borrarlo desde el navegador.
+            </p>
+          </div>
+        </section>
 
-      <h2>Qué se guarda en tu navegador</h2>
-      <p>
-        Además de lo anterior, la web solo recuerda en el almacenamiento local de tu navegador las elecciones que
-        haces en ella: {conGA && "tu decisión sobre las cookies de analítica y "}si has desactivado los atajos de una
-        tecla. No sale de tu dispositivo y puedes borrarlo desde el navegador.
-      </p>
+        <section class="seccion revela" aria-labelledby="escribes-t">
+          <div class="seccion__rotulo">
+            <p class="seccion__n" aria-hidden="true"></p>
+            <h2 id="escribes-t">Si me escribes</h2>
+          </div>
+          <div class="seccion__cuerpo">
+            <p>
+              Uso tu correo y lo que me cuentes solo para responderte. No lo cedo a nadie y lo borro cuando deja de hacer
+              falta para esa conversación.
+            </p>
+          </div>
+        </section>
 
-      <h2>Si me escribes</h2>
-      <p>
-        Uso tu correo y lo que me cuentes solo para responderte. No lo cedo a nadie y lo borro cuando deja de hacer
-        falta para esa conversación.
-      </p>
+        <section class="seccion revela" aria-labelledby="derechos-t">
+          <div class="seccion__rotulo">
+            <p class="seccion__n" aria-hidden="true"></p>
+            <h2 id="derechos-t">Tus derechos</h2>
+          </div>
+          <div class="seccion__cuerpo">
+            <p>
+              Puedes pedir acceder a tus datos, rectificarlos, suprimirlos, oponerte a su tratamiento, limitarlo o
+              llevártelos escribiendo a <a href={`mailto:${persona.correo}`}>{persona.correo}</a>. Si crees que no se
+              han tratado bien, puedes reclamar ante la Agencia Española de Protección de Datos en{" "}
+              <a href="https://www.aepd.es">aepd.es</a>.
+            </p>
+          </div>
+        </section>
 
-      <h2>Tus derechos</h2>
-      <p>
-        Puedes pedir acceder a tus datos, rectificarlos, suprimirlos, oponerte a su tratamiento, limitarlo o
-        llevártelos escribiendo a <a href={`mailto:${persona.correo}`}>{persona.correo}</a>. Si crees que no se han
-        tratado bien, puedes reclamar ante la Agencia Española de Protección de Datos en{" "}
-        <a href="https://www.aepd.es">aepd.es</a>.
-      </p>
-
-      <p class="mono volver-inicio"><a href="/">← Volver a la colección</a></p>
+        <p class="mono final"><a class="volver" href="/">← Volver a la portada</a></p>
+      </div>
     </main>
+
+    <Contacto />
   </div>
 </Pagina>
 
 <script>
-  document.querySelector("[data-cookies]")?.addEventListener("click", () => window.abrirConsentimiento?.());
+  document.querySelector("main [data-cookies]")?.addEventListener("click", () => window.abrirConsentimiento?.());
 </script>
 
 <style>
-  .legal {
-    min-height: 100vh;
-    padding: clamp(1.5rem, 5vw, 4rem) var(--margen) 6rem;
-    background: var(--grafito);
+  /* Cabecera: como la de las páginas de proyecto, sobre tinta y con el título en Anton. */
+  .cabeza-legal {
+    position: relative;
+    overflow: hidden;
   }
 
-  .legal main {
-    max-width: 44rem;
+  .cabeza-legal :global(.cabeza-legal__tinta) {
+    opacity: 0.4;
   }
 
-  .orden {
-    font-size: 0.875rem;
-    color: var(--texto-2-oscuro);
+  .cabeza-legal::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 35%;
+    background: linear-gradient(to bottom, rgb(17 17 18 / 0), var(--grafito));
+    pointer-events: none;
   }
 
-  /* El prompt lleva a la portada: subrayado, como el resto de enlaces, para que no dependa solo del color. */
-  .volver {
-    color: var(--blanco);
-    text-decoration-color: currentColor;
+  .cabeza-legal__dentro {
+    position: relative;
+    z-index: 1;
+    padding-block: 0.5rem clamp(3rem, 6vw, 5rem);
   }
 
-  .ruta {
+  .migas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.8125rem;
     color: var(--comentario);
   }
 
-  h1 {
-    margin-top: 2rem;
-    font-size: clamp(2.5rem, 6vw, 4rem);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.04em;
+  .migas a {
+    color: var(--texto-2-oscuro);
+  }
+
+  .migas [aria-current] {
+    color: var(--blanco);
+  }
+
+  .cabeza-legal__titulo {
+    font-size: clamp(3.5rem, 11vw, 9.5rem);
+    line-height: 0.85;
+    text-wrap: balance;
   }
 
   .rojo {
     color: var(--acento);
   }
 
-  .fecha {
-    margin-top: 1rem;
-    font-size: 0.8125rem;
+  .cabeza-legal__resumen {
+    max-width: 36rem;
+    margin-top: 1.5rem;
+    font-size: clamp(1.125rem, 2vw, 1.3125rem);
+    line-height: 1.55;
+    color: var(--blanco);
+  }
+
+  .cabeza-legal .rotulo {
+    margin-top: 1.25rem;
+  }
+
+  .cinta--papel {
+    margin-block: 0 clamp(1rem, 3vw, 2rem);
+  }
+
+  /* Apartados numerados solos (01, 02…): si GA4 no está, la cuenta sigue sin huecos. */
+  .legal {
+    counter-reset: apartado;
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .seccion {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: clamp(2rem, 4vw, 3rem);
+    counter-increment: apartado;
+  }
+
+  .seccion__n {
+    font-family: var(--display);
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    line-height: 0.9;
     color: var(--acento);
   }
 
-  h2 {
-    margin-top: 2.5rem;
-    font-size: 1.25rem;
-    font-weight: 600;
+  .seccion__n::before {
+    content: counter(apartado, decimal-leading-zero);
   }
 
-  h2::before {
-    content: "## " / "";
-    font-family: var(--mono);
+  .seccion__rotulo h2 {
+    margin-top: 0.25rem;
+    font-family: var(--display);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
     font-weight: 400;
-    color: var(--acento);
+    line-height: 1;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--blanco);
   }
 
-  p {
-    margin-top: 0.75rem;
+  .seccion__cuerpo {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .seccion__cuerpo > p {
+    max-width: 44rem;
     color: var(--texto-2-oscuro);
   }
 
   strong,
-  a {
+  .seccion a {
     color: var(--blanco);
   }
 
   /* El correo es largo: a 320 px tiene que poder partirse (WCAG 1.4.10). */
-  a {
+  .seccion a {
     overflow-wrap: anywhere;
   }
 
@@ -178,14 +314,16 @@ const conGA = GA_ID !== "";
     color: var(--acento);
   }
 
+  /* Como los botones del aviso de cookies, pero sobre negro. */
   .boton-cookies {
-    min-height: 2.5rem;
-    padding: 0.5rem 1rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.125rem;
     background: transparent;
     color: var(--blanco);
     border: 1px solid var(--blanco);
-    border-radius: 2px;
+    font-family: var(--mono);
     font-size: 0.8125rem;
+    letter-spacing: 0.04em;
     cursor: pointer;
   }
 
@@ -194,7 +332,31 @@ const conGA = GA_ID !== "";
     color: var(--acento);
   }
 
-  .volver-inicio {
-    margin-top: 3rem;
+  .final {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    font-size: 0.875rem;
+  }
+
+  .volver {
+    display: inline-block;
+    padding-block: 0.625rem;
+    color: var(--texto-2-oscuro);
+  }
+
+  .volver:hover {
+    color: var(--blanco);
+  }
+
+  @media (min-width: 64rem) {
+    .seccion {
+      grid-template-columns: 4fr 8fr;
+      gap: 4rem;
+    }
+
+    .seccion__rotulo {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+    }
   }
 </style>

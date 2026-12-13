@@ -20,7 +20,11 @@ const fechaLarga = new Intl.DateTimeFormat("es-ES", {
     <h2 id="contacto-t" class="rotulo">Contacto</h2>
     <a class="contacto__grande" href={`mailto:${persona.correo}`}>Escríbeme<span aria-hidden="true">→</span></a>
     <ul class="mono contacto__lista">
-      <li><span>correo</span><a href={`mailto:${persona.correo}`}>{persona.correo}</a></li>
+      <li>
+        <span>correo</span>
+        {/* Si no cabe, se parte por la @ y no por cualquier letra. */}
+        <a href={`mailto:${persona.correo}`}>{persona.correo.split("@")[0]}<wbr />@{persona.correo.split("@")[1]}</a>
+      </li>
       <li><span>linkedin</span><a href={persona.linkedin}>{persona.nombre}</a></li>
       <li><span>github</span><a href={persona.github}>Samuelmartinezduran</a></li>
       <li><span>cv</span><a href={persona.cv}>CV_Samuel_Martinez_Duran.pdf</a></li>

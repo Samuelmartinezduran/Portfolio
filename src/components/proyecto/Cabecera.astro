@@ -41,11 +41,12 @@ const Titulo = nivel === 1 ? "h1" : "h2";
     color: var(--acento);
   }
 
+  /* Interlineado 1 para que la tilde de una mayúscula en la segunda línea no se funda con la de arriba. */
   .cabecera__titulo {
     font-family: var(--display);
     font-size: clamp(3rem, 7vw, 6rem);
     font-weight: 400;
-    line-height: 0.9;
+    line-height: 1;
     text-transform: uppercase;
     text-wrap: balance;
     color: var(--blanco);
@@ -54,7 +55,7 @@ const Titulo = nivel === 1 ? "h1" : "h2";
   .cabecera--grande .cabecera__titulo {
     flex-basis: 100%;
     font-size: clamp(4rem, 12vw, 11rem);
-    line-height: 0.85;
+    line-height: 1;
   }
 
   .cabecera--grande .cabecera__n {

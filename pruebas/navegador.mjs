@@ -335,7 +335,7 @@ const paginas = [
   { ruta: "", estado: 200, indexable: true, h1: "Samuel Martínez Durán" },
   { ruta: "proyectos/deep-prep/", estado: 200, indexable: true, h1: "Deep Prep" },
   { ruta: "proyectos/agenteval/", estado: 200, indexable: true, h1: "agenteval" },
-  { ruta: "privacidad/", estado: 200, indexable: false, h1: "Privacidad y cookies." },
+  { ruta: "privacidad/", estado: 200, indexable: false, h1: "Privacidad y cookies" },
   { ruta: "esta-ruta-no-existe/", estado: 404, indexable: false, h1: "Aquí no hay nada." },
 ];
 const enlacesInternos = new Set();

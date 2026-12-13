@@ -182,11 +182,12 @@ a:hover {
   padding-inline: var(--margen);
 }
 
-/* Titular grande en Anton, en mayúsculas. */
+/* Titular grande en Anton, en mayúsculas. Interlineado 1: con menos, la tilde de una mayúscula de la segunda línea
+   (la Ó de «TELEFÓNICO», «CÓDIGO») se funde con las letras de la línea de arriba. */
 .titular {
   font-family: var(--display);
   font-weight: 400;
-  line-height: 0.9;
+  line-height: 1;
   text-transform: uppercase;
   color: var(--blanco);
 }

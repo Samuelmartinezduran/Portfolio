@@ -1067,6 +1067,15 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     }
   }
 
+  /* En el móvil, el escenario sale de la pantalla por los lados (lo recorta .web): así la charla, más alta que el
+     hueco de un anillo del ancho de la pantalla, cabe dentro, el vídeo se ve más grande y el anillo sangra por los
+     bordes. */
+  @media (max-width: 40rem) {
+    .pieza__escenario {
+      width: 125vw;
+    }
+  }
+
   .pieza__escenario::before {
     content: "";
     position: absolute;
