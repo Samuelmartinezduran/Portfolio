@@ -39,8 +39,21 @@ const tipos = {
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml",
 };
+// Lo que contestaría api/sonando.js en Vercel si sonara algo (la función se prueba aparte, en el apartado 18).
+const SONANDO_PRUEBA = {
+  estado: "sonando",
+  titulo: "Canción de prueba",
+  artista: "Grupo de prueba",
+  url: "https://open.spotify.com/track/prueba",
+};
+
 const servidor = createServer((peticion, respuesta) => {
   const ruta = normalize(decodeURIComponent(new URL(peticion.url ?? "/", "http://x").pathname));
+  if (ruta.replace(/\\/g, "/") === "/api/sonando") {
+    respuesta.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+    respuesta.end(JSON.stringify(SONANDO_PRUEBA));
+    return;
+  }
   let archivo = join(SALIDA, ruta);
   if (existsSync(archivo) && statSync(archivo).isDirectory()) archivo = join(archivo, "index.html");
   if (!archivo.startsWith(SALIDA) || !existsSync(archivo)) {
@@ -501,6 +514,45 @@ comprobar(
 );
 await contextoInterno.close();
 
+// 18. «Suena ahora»: al acercarse, la tarjeta pide lo que suena y enseña título, artista y enlace a Spotify.
+await pagina.goto(URL_BASE, { waitUntil: "networkidle0" });
+await pagina.$eval("[data-sonando]", (e) => e.scrollIntoView({ block: "center" }));
+await pagina
+  .waitForFunction(() => document.querySelector("[data-sonando-titulo]")?.textContent === "Canción de prueba", { timeout: 5000 })
+  .catch(() => {});
+const tarjeta = await pagina.$eval("[data-sonando]", (e) => ({
+  titulo: e.querySelector("[data-sonando-titulo]").textContent,
+  enlace: e.querySelector("[data-sonando-titulo]").getAttribute("href"),
+  artista: e.querySelector("[data-sonando-texto]").textContent.trim(),
+  etiqueta: e.querySelector("[data-sonando-etiqueta]").textContent,
+  sonando: e.classList.contains("fuera__vivo--sonando"),
+}));
+comprobar(
+  "«Suena ahora» enseña lo que suena en Spotify",
+  tarjeta.titulo === SONANDO_PRUEBA.titulo &&
+    tarjeta.enlace === SONANDO_PRUEBA.url &&
+    tarjeta.artista === SONANDO_PRUEBA.artista &&
+    tarjeta.etiqueta === "Suena ahora" &&
+    tarjeta.sonando,
+  JSON.stringify(tarjeta),
+);
+
+// 19. Anclas: las secciones de abajo no se dibujan hasta acercarse (content-visibility) y su altura es una
+// estimación; aun así, llegar con #ancla desde otra página o pulsar un enlace a una sección cae en su sitio.
+const arribaDe = (id) => pagina.$eval(id, (e) => Math.round(e.getBoundingClientRect().top));
+await pagina.goto(`${URL_BASE}?ancla=1#fuera`, { waitUntil: "networkidle0" });
+await new Promise((r) => setTimeout(r, 800));
+const llegadaFuera = await arribaDe("#fuera");
+await pagina.goto(`${URL_BASE}?ancla=2#sobre-mi`, { waitUntil: "networkidle0" });
+await new Promise((r) => setTimeout(r, 800));
+const llegadaSobre = await arribaDe("#sobre-mi");
+comprobar("llegar con #ancla cae en la sección", Math.abs(llegadaFuera) <= 2 && Math.abs(llegadaSobre) <= 2, `fuera=${llegadaFuera} sobre-mi=${llegadaSobre}`);
+await pagina.goto(`${URL_BASE}?ancla=3`, { waitUntil: "networkidle0" });
+await pagina.$eval("a[href='#sobre-mi']", (a) => a.click());
+await new Promise((r) => setTimeout(r, 2000));
+const pulsadoSobre = await arribaDe("#sobre-mi");
+comprobar("pulsar un enlace a una sección cae en ella", Math.abs(pulsadoSobre) <= 2, `sobre-mi=${pulsadoSobre}`);
+
 comprobar("sin errores en la consola", errores.length === 0, errores.join(" | "));
 // Fuera quedan el script de Vercel (solo existe en Vercel) y la 404, que se pide a propósito.
 const ajenas = fallidas.filter((f) => !f.includes("/_vercel/insights/") && !/no-existe|inventada/.test(f));
@@ -510,6 +562,41 @@ console.log("404 de Vercel Analytics (esperados fuera de Vercel):", fallidas.fil
 await navegador.close();
 servidor.close();
 rmSync(SALIDA, { recursive: true, force: true });
+
+// 18 (b). La función api/sonando.js con Spotify simulado: canción sonando, en pausa (la última que sonó),
+// un pódcast, nada, token rechazado, Spotify caído y sin configurar. Nunca devuelve otra cosa que lo que se enseña.
+{
+  const { GET } = await import("../api/sonando.js");
+  const fetchReal = globalThis.fetch;
+  const entorno = { ...process.env };
+  const pista = (n) => ({ name: `Canción ${n}`, artists: [{ name: "Grupo" }], external_urls: { spotify: `https://open.spotify.com/track/${n}` } });
+  const casos = [
+    ["sonando", { ahora: [200, { is_playing: true, currently_playing_type: "track", item: pista("a") }] }, { estado: "sonando", titulo: "Canción a" }],
+    ["en pausa", { ahora: [200, { is_playing: false, currently_playing_type: "track", item: pista("a") }], ultima: [200, { items: [{ track: pista("b") }] }] }, { estado: "ultima", titulo: "Canción b" }],
+    ["pódcast", { ahora: [200, { is_playing: true, currently_playing_type: "episode", item: null }], ultima: [200, { items: [] }] }, { estado: "silencio" }],
+    ["nada", { ahora: [204, null], ultima: [200, { items: [] }] }, { estado: "silencio" }],
+    ["token rechazado", { token: 400 }, { estado: "silencio" }],
+    ["Spotify caído", { caido: true }, { estado: "silencio" }],
+  ];
+  Object.assign(process.env, { SPOTIFY_CLIENT_ID: "id", SPOTIFY_CLIENT_SECRET: "secreto", SPOTIFY_REFRESH_TOKEN: "refresco" });
+  for (const [nombre, c, esperado] of casos) {
+    globalThis.fetch = async (url) => {
+      if (c.caido) throw new Error("sin red");
+      const u = String(url);
+      if (u.includes("/api/token")) return new Response(JSON.stringify({ access_token: "t" }), { status: c.token ?? 200 });
+      const [estado, cuerpo] = u.includes("currently-playing") ? c.ahora : c.ultima;
+      return new Response(cuerpo === null ? null : JSON.stringify(cuerpo), { status: estado });
+    };
+    const d = await (await GET()).json();
+    const claves = Object.keys(d).every((k) => ["estado", "titulo", "artista", "url"].includes(k));
+    comprobar(`api/sonando: ${nombre}`, d.estado === esperado.estado && d.titulo === esperado.titulo && claves, JSON.stringify(d));
+  }
+  delete process.env.SPOTIFY_REFRESH_TOKEN;
+  const sinConfigurar = await (await GET()).json();
+  comprobar("api/sonando: sin configurar", sinConfigurar.estado === "sin-configurar", JSON.stringify(sinConfigurar));
+  globalThis.fetch = fetchReal;
+  process.env = entorno;
+}
 
 let fallos = 0;
 for (const r of resultados) {

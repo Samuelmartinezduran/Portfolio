@@ -308,8 +308,9 @@ export const temas = ["Python", "TypeScript", "Desarrollo web", "Agentes de IA",
  * en la rama de prueba y hay que rellenarlo antes de publicar. Nada del LoL (decisión suya, 13/12/2026); la serie la
  * eligió él: Black Clover.
  */
-export const fueraDelCodigo: { etiqueta: string; valor: string | null; texto: string }[] = [
-  { etiqueta: "Suena ahora", valor: null, texto: "Lo que suene en Spotify, en directo (falta conectarlo)." },
+export const fueraDelCodigo: { etiqueta: string; valor: string | null; texto: string; vivo?: "spotify" }[] = [
+  // En directo desde Spotify (api/sonando.js): se rellena al cargar la página en Vercel; en local, «En silencio».
+  { etiqueta: "Suena ahora", valor: "En silencio", texto: "Lo que suene en mi Spotify, en directo.", vivo: "spotify" },
   { etiqueta: "Viendo", valor: "Black Clover", texto: "La serie que tengo empezada ahora mismo." },
   { etiqueta: "Equipo", valor: "Wooting 60HE+", texto: "Teclado analógico y una Radeon RX 7800 XT." },
 ];

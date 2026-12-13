@@ -43,6 +43,7 @@ npm run prueba:navegador   # 71 pruebas en Edge o Chrome (ver «Pruebas»)
 | Anillo de texto que gira (portada y piezas) | `src/components/Anillo.astro` |
 | Texturas de tinta (generadas con Nano Banana 3) | `src/assets/tinta/` |
 | «Fuera del código» (serie, música y equipo) | `fueraDelCodigo` en `src/data/perfil.ts` |
+| Lo que suena en Spotify (la tarjeta «Suena ahora») | `api/sonando.js` (función de Vercel) y `herramientas/spotify-token.mjs` |
 | Anton y el kanji recortados, con su licencia OFL | `src/assets/fuentes/` |
 | Redirecciones de las páginas antiguas y caché | `vercel.json` |
 
@@ -66,6 +67,27 @@ falta las variables `RESEND_API_KEY`, `CONTACT_EMAIL` ni `VITE_GA_MEASUREMENT_ID
   `GA_ID_PRODUCCION` de `src/lib/analitica.ts`. En la propiedad, la conservación de eventos y de usuario está
   en 2 meses y las señales de Google desactivadas, que es lo que dice `/privacidad/`: si se cambia algo de
   eso, o lo que se mide, actualiza `/privacidad/` y sube `VERSION_CONSENTIMIENTO`.
+
+## Spotify en directo
+
+La tarjeta «Suena ahora» de «Fuera del código» enseña lo que suena en el Spotify de Samuel o, si no suena nada,
+lo último que sonó. Al acercarse a ella, la portada pide `/api/sonando`, una función de Vercel
+(`api/sonando.js`) que pregunta a Spotify con tres variables de entorno del proyecto de Vercel:
+`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` y `SPOTIFY_REFRESH_TOKEN`. Vercel guarda la respuesta 30 s, así
+que Spotify recibe como mucho una consulta cada 30 s. Sin las variables, o en local, la tarjeta dice «En silencio».
+
+Para conectarlo (una sola vez):
+
+1. En el panel de desarrolladores de Spotify, crea una app con la API web y esta URI de redirección exacta:
+   `http://127.0.0.1:8888/callback`.
+2. En la carpeta del portfolio, en PowerShell, con el ID y el secreto de la app:
+   `$env:SPOTIFY_CLIENT_ID = "…"; $env:SPOTIFY_CLIENT_SECRET = "…"; npm run spotify:token`.
+   Se abre Spotify para autorizarla (solo lectura de lo que suena y de lo último que sonó) y la consola
+   escribe el token de refresco. No se guarda en ningún archivo.
+3. En Vercel → Settings → Environment Variables, añade las tres variables para Production y Preview, y vuelve
+   a desplegar.
+
+Si Spotify dice que el usuario no está registrado, añade tu cuenta en la pestaña «User Management» de la app.
 
 ## Pruebas
 
