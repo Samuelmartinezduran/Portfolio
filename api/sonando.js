@@ -3,19 +3,26 @@
 // Lee tres variables de entorno de Vercel (nunca van al navegador ni al repositorio):
 //   SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET y SPOTIFY_REFRESH_TOKEN
 // El token de refresco se saca una vez con `npm run spotify:token` (ver README, «Spotify en directo»).
+// App de nivel Personal: solo usa dos endpoints de su especificación (currently-playing y recently-played).
 //
-// Devuelve JSON: { estado: "sonando" | "ultima" | "silencio" | "sin-configurar", titulo, artista, url }.
-// Vercel la guarda 30 s en su CDN, así que Spotify recibe como mucho una consulta cada 30 s, venga quien venga.
+// Devuelve JSON: { estado, titulo?, artista?, url? }, con estado
+//   "sonando" | "ultima"   una canción (título, artistas y enlace a Spotify; nada más);
+//   "silencio"             no suena nada y no hay nada reciente;
+//   "no-disponible"        Spotify no responde o rechaza la petición (la tarjeta lo dice, no falla en silencio);
+//   "sin-configurar"       faltan las variables.
+// Vercel guarda la respuesta en su CDN (30 s si suena algo). Si Spotify pide esperar (429), la respuesta se guarda
+// lo que diga Retry-After, así que nadie vuelve a llamar a Spotify antes de tiempo; si es cuota agotada
+// (QUOTA_EXCEEDED), no se reintenta hasta entonces. Los errores se explican en los registros de Vercel, sin tokens.
 
 const TOKEN = "https://accounts.spotify.com/api/token";
 const AHORA = "https://api.spotify.com/v1/me/player/currently-playing";
 const ULTIMA = "https://api.spotify.com/v1/me/player/recently-played?limit=1";
 
-const responder = (datos, segundos = 30) =>
+const responder = (datos, segundos = 30, revalidar = true) =>
   new Response(JSON.stringify(datos), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": `public, s-maxage=${segundos}, stale-while-revalidate=${segundos * 4}`,
+      "Cache-Control": `public, s-maxage=${segundos}${revalidar ? `, stale-while-revalidate=${segundos * 4}` : ""}`,
     },
   });
 
@@ -25,6 +32,28 @@ const pista = (track) => ({
   artista: (track.artists ?? []).map((a) => a.name).join(", "),
   url: track.external_urls?.spotify ?? null,
 });
+
+// Un error de Spotify: se explica en los registros con su causa probable y la tarjeta dice que no está disponible.
+const fallo = async (respuesta, donde) => {
+  const cuerpo = await respuesta.json().catch(() => ({}));
+  const motivo = cuerpo.error?.reason ?? (typeof cuerpo.error === "string" ? cuerpo.error : undefined);
+  const espera = Number(respuesta.headers.get("retry-after")) || 0;
+  const causas = {
+    400: "token de refresco no válido o revocado: vuelve a ejecutar `npm run spotify:token` y actualiza Vercel",
+    401: "token rechazado: vuelve a ejecutar `npm run spotify:token` y actualiza Vercel",
+    403: "la cuenta dueña de la app no tiene Premium, la cuenta no está en «User Management» o falta un permiso",
+    429:
+      motivo === "QUOTA_EXCEEDED"
+        ? "cuota de la cuenta de desarrollador agotada: no se reintenta hasta Retry-After"
+        : "demasiadas peticiones seguidas",
+  };
+  console.error(
+    `Spotify ${respuesta.status} en ${donde}${motivo ? ` (${motivo})` : ""}: ${causas[respuesta.status] ?? "error de Spotify"}${espera ? `; Retry-After ${espera} s` : ""}.`,
+  );
+  // Con 429, nadie vuelve a pedir nada a Spotify hasta que pase Retry-After (como mínimo 1 min, como mucho 1 día).
+  const segundos = respuesta.status === 429 ? Math.min(Math.max(espera, 60), 86_400) : 300;
+  return responder({ estado: "no-disponible" }, segundos, false);
+};
 
 export async function GET() {
   const { SPOTIFY_CLIENT_ID: id, SPOTIFY_CLIENT_SECRET: secreto, SPOTIFY_REFRESH_TOKEN: refresco } = process.env;
@@ -37,12 +66,13 @@ export async function GET() {
       headers: { Authorization: `Basic ${credenciales}`, "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refresco }),
     });
-    if (!token.ok) return responder({ estado: "silencio" }, 60);
+    if (!token.ok) return fallo(token, "el token");
     const { access_token: acceso } = await token.json();
     const cabeceras = { Authorization: `Bearer ${acceso}` };
 
     // Lo que suena ahora (204 si no hay nada). Un anuncio o un pódcast no cuentan como canción.
     const ahora = await fetch(AHORA, { headers: cabeceras });
+    if (ahora.status !== 200 && ahora.status !== 204) return fallo(ahora, "currently-playing");
     if (ahora.status === 200) {
       const datos = await ahora.json();
       if (datos.is_playing && datos.currently_playing_type === "track" && datos.item) {
@@ -52,13 +82,11 @@ export async function GET() {
 
     // Si no suena nada, la última canción que sonó.
     const ultima = await fetch(ULTIMA, { headers: cabeceras });
-    if (ultima.ok) {
-      const datos = await ultima.json();
-      const track = datos.items?.[0]?.track;
-      if (track) return responder({ estado: "ultima", ...pista(track) }, 60);
-    }
-    return responder({ estado: "silencio" }, 60);
-  } catch {
-    return responder({ estado: "silencio" }, 60);
+    if (!ultima.ok) return fallo(ultima, "recently-played");
+    const track = (await ultima.json()).items?.[0]?.track;
+    return track ? responder({ estado: "ultima", ...pista(track) }, 60) : responder({ estado: "silencio" }, 60);
+  } catch (e) {
+    console.error(`Spotify no responde: ${e.message}.`);
+    return responder({ estado: "no-disponible" }, 120, false);
   }
 }

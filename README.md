@@ -71,23 +71,39 @@ falta las variables `RESEND_API_KEY`, `CONTACT_EMAIL` ni `VITE_GA_MEASUREMENT_ID
 ## Spotify en directo
 
 La tarjeta «Suena ahora» de «Fuera del código» enseña lo que suena en el Spotify de Samuel o, si no suena nada,
-lo último que sonó. Al acercarse a ella, la portada pide `/api/sonando`, una función de Vercel
-(`api/sonando.js`) que pregunta a Spotify con tres variables de entorno del proyecto de Vercel:
-`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` y `SPOTIFY_REFRESH_TOKEN`. Vercel guarda la respuesta 30 s, así
-que Spotify recibe como mucho una consulta cada 30 s. Sin las variables, o en local, la tarjeta dice «En silencio».
+lo último que sonó, con «Escuchar en Spotify». Al acercarse a ella, la portada pide `/api/sonando`, una función de
+Vercel (`api/sonando.js`) que pregunta a Spotify con tres variables de entorno del proyecto de Vercel:
+`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` y `SPOTIFY_REFRESH_TOKEN`. Sin ellas, o en local, la tarjeta dice
+«En silencio»; si Spotify falla, «No disponible».
 
 Para conectarlo (una sola vez):
 
 1. En el panel de desarrolladores de Spotify, crea una app con la API web y esta URI de redirección exacta:
    `http://127.0.0.1:8888/callback`.
-2. En la carpeta del portfolio, en PowerShell, con el ID y el secreto de la app:
-   `$env:SPOTIFY_CLIENT_ID = "…"; $env:SPOTIFY_CLIENT_SECRET = "…"; npm run spotify:token`.
-   Se abre Spotify para autorizarla (solo lectura de lo que suena y de lo último que sonó) y la consola
-   escribe el token de refresco. No se guarda en ningún archivo.
-3. En Vercel → Settings → Environment Variables, añade las tres variables para Production y Preview, y vuelve
-   a desplegar.
+2. Copia `.env.example` como `.env` (está en `.gitignore`) y rellena `SPOTIFY_CLIENT_ID` y
+   `SPOTIFY_CLIENT_SECRET`. En el archivo, nunca en la consola: PowerShell guarda en su historial lo que escribes.
+3. `npm run spotify:token`: se abre Spotify para autorizar la app (solo lectura de lo que suena y de lo último que
+   sonó), el token de refresco se guarda en `.env` sin salir en pantalla y se comprueba que la API responde. Si
+   falla, dice la causa probable.
+4. En Vercel → Settings → Environment Variables → Import .env, sube `.env` para Production y Preview, y vuelve a
+   desplegar.
 
-Si Spotify dice que el usuario no está registrado, añade tu cuenta en la pestaña «User Management» de la app.
+### Reglas de Spotify que sigue
+
+Resumen propio de sus pautas para apps de nivel Personal
+([Build with Agents](https://developer.spotify.com/personal/documentation/web-api/tutorials/building-with-ai)):
+
+- Solo endpoints de la [especificación Personal](https://developer.spotify.com/reference/web-api/open-api-schema-personal.yaml):
+  `/me/player/currently-playing` y `/me/player/recently-played`, con los permisos justos
+  (`user-read-currently-playing`, `user-read-recently-played`).
+- La app es para uso personal: la usan su dueño y como mucho 5 cuentas de «User Management». El dueño necesita
+  Premium o todo da 403.
+- Flujo Authorization Code con el secreto en el servidor (Vercel); el secreto nunca llega al navegador ni al chat.
+- Caché mínima: 30-60 s en la CDN de Vercel. Un 429 se guarda lo que diga `Retry-After` y, si es
+  `QUOTA_EXCEEDED`, no se reintenta hasta entonces. Ante 401, 403 o 429 deja de llamar a Spotify, la tarjeta
+  dice «No disponible» y los registros de Vercel explican la causa probable.
+- Lo que viene de Spotify va con su logo (en negro sobre el papel, como mínimo 70 px) y enlazado a Spotify; el
+  título se puede cortar, pero se lee entero al pasar el ratón. Nada de Spotify se usa para entrenar modelos.
 
 ## Pruebas
 

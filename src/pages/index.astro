@@ -322,13 +322,20 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
                         <i />
                         <i />
                       </span>
-                      <span data-sonando-etiqueta>{f.etiqueta}</span> · Spotify
+                      <span data-sonando-etiqueta>{f.etiqueta}</span>
                     </p>
                     <p class="fuera__valor">
                       <a data-sonando-titulo>{f.valor}</a>
                     </p>
                     <p class="fuera__texto" data-sonando-texto>
                       {f.texto}
+                    </p>
+                    {/* Pautas de Spotify: su logo junto a lo que viene de Spotify y un enlace para escucharlo allí. */}
+                    <p class="fuera__spotify">
+                      <span class="mono fuera__marca">Spotify</span>
+                      <a class="mono fuera__escuchar" data-sonando-escuchar hidden>
+                        Escuchar en Spotify<span aria-hidden="true"> ↗</span>
+                      </a>
                     </p>
                   </li>
                 ) : (
@@ -569,11 +576,25 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
         try {
           const r = await fetch(sonando.dataset.sonando!);
           const d = (await r.json()) as { estado: string; titulo?: string; artista?: string; url?: string | null };
-          if (!d.titulo) return;
           const titulo = sonando.querySelector<HTMLAnchorElement>("[data-sonando-titulo]")!;
+          const texto = sonando.querySelector("[data-sonando-texto]")!;
+          if (d.estado === "no-disponible") {
+            // Pautas de Spotify: si no responde, se dice claro en vez de fallar en silencio.
+            titulo.textContent = "No disponible";
+            texto.textContent = "Spotify no responde ahora mismo; vuelve en un rato.";
+            return;
+          }
+          if (!d.titulo) return;
           titulo.textContent = d.titulo;
-          if (d.url) titulo.href = d.url;
-          sonando.querySelector("[data-sonando-texto]")!.textContent = d.artista ?? "";
+          texto.textContent = d.artista ?? "";
+          // El título se corta a dos líneas: entero al pasar el ratón (y siempre para lectores de pantalla).
+          titulo.title = d.artista ? `${d.titulo} · ${d.artista}` : d.titulo;
+          if (d.url) {
+            titulo.href = d.url;
+            const escuchar = sonando.querySelector<HTMLAnchorElement>("[data-sonando-escuchar]")!;
+            escuchar.href = d.url;
+            escuchar.hidden = false;
+          }
           sonando.querySelector("[data-sonando-etiqueta]")!.textContent = d.estado === "sonando" ? "Suena ahora" : "Lo último que sonó";
           sonando.classList.toggle("fuera__vivo--sonando", d.estado === "sonando");
         } catch {
@@ -1263,6 +1284,34 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     text-decoration: underline;
     text-decoration-color: var(--sello);
     text-decoration-thickness: 2px;
+  }
+
+  /* Fila de Spotify: su marca y «Escuchar en Spotify». Ocupa su alto desde el principio (sin saltos). */
+  .fuera__spotify {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 1.3125rem;
+    margin: 0.875rem 0 0;
+  }
+
+  .fuera__marca {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .fuera__escuchar {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sello);
+    text-decoration: none;
+  }
+
+  .fuera__escuchar:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .ecualizador {

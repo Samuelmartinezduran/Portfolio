@@ -526,14 +526,18 @@ const tarjeta = await pagina.$eval("[data-sonando]", (e) => ({
   artista: e.querySelector("[data-sonando-texto]").textContent.trim(),
   etiqueta: e.querySelector("[data-sonando-etiqueta]").textContent,
   sonando: e.classList.contains("fuera__vivo--sonando"),
+  completo: e.querySelector("[data-sonando-titulo]").title,
+  escuchar: !e.querySelector("[data-sonando-escuchar]").hidden && e.querySelector("[data-sonando-escuchar]").getAttribute("href"),
 }));
 comprobar(
-  "«Suena ahora» enseña lo que suena en Spotify",
+  "«Suena ahora» enseña lo que suena, con el título entero al pasar el ratón y «Escuchar en Spotify»",
   tarjeta.titulo === SONANDO_PRUEBA.titulo &&
     tarjeta.enlace === SONANDO_PRUEBA.url &&
     tarjeta.artista === SONANDO_PRUEBA.artista &&
     tarjeta.etiqueta === "Suena ahora" &&
-    tarjeta.sonando,
+    tarjeta.sonando &&
+    tarjeta.completo === `${SONANDO_PRUEBA.titulo} · ${SONANDO_PRUEBA.artista}` &&
+    tarjeta.escuchar === SONANDO_PRUEBA.url,
   JSON.stringify(tarjeta),
 );
 
@@ -563,33 +567,55 @@ await navegador.close();
 servidor.close();
 rmSync(SALIDA, { recursive: true, force: true });
 
-// 18 (b). La función api/sonando.js con Spotify simulado: canción sonando, en pausa (la última que sonó),
-// un pódcast, nada, token rechazado, Spotify caído y sin configurar. Nunca devuelve otra cosa que lo que se enseña.
+// 18 (b). La función api/sonando.js con Spotify simulado. Nunca devuelve otra cosa que lo que se enseña; ante un
+// error (401, 403, 429) deja de llamar a Spotify y la tarjeta dice que no está disponible; con 429 guarda la
+// respuesta lo que pida Retry-After (sin reintentar antes), como piden las pautas de Spotify para apps Personal.
 {
   const { GET } = await import("../api/sonando.js");
   const fetchReal = globalThis.fetch;
   const entorno = { ...process.env };
   const pista = (n) => ({ name: `Canción ${n}`, artists: [{ name: "Grupo" }], external_urls: { spotify: `https://open.spotify.com/track/${n}` } });
+  const error = (estado, extra = {}, cabeceras = {}) => [estado, { error: { status: estado, message: "x", ...extra } }, cabeceras];
+  // [nombre, respuestas simuladas, estado esperado, título, caché esperada, llamadas a la API web]
   const casos = [
-    ["sonando", { ahora: [200, { is_playing: true, currently_playing_type: "track", item: pista("a") }] }, { estado: "sonando", titulo: "Canción a" }],
-    ["en pausa", { ahora: [200, { is_playing: false, currently_playing_type: "track", item: pista("a") }], ultima: [200, { items: [{ track: pista("b") }] }] }, { estado: "ultima", titulo: "Canción b" }],
-    ["pódcast", { ahora: [200, { is_playing: true, currently_playing_type: "episode", item: null }], ultima: [200, { items: [] }] }, { estado: "silencio" }],
-    ["nada", { ahora: [204, null], ultima: [200, { items: [] }] }, { estado: "silencio" }],
-    ["token rechazado", { token: 400 }, { estado: "silencio" }],
-    ["Spotify caído", { caido: true }, { estado: "silencio" }],
+    ["sonando", { ahora: [200, { is_playing: true, currently_playing_type: "track", item: pista("a") }] }, "sonando", "Canción a", "s-maxage=30, stale", 1],
+    ["en pausa", { ahora: [200, { is_playing: false, currently_playing_type: "track", item: pista("a") }], ultima: [200, { items: [{ track: pista("b") }] }] }, "ultima", "Canción b", "s-maxage=60, stale", 2],
+    ["pódcast", { ahora: [200, { is_playing: true, currently_playing_type: "episode", item: null }], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=60, stale", 2],
+    ["nada", { ahora: [204, null], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=60, stale", 2],
+    ["token de refresco revocado", { token: [400, { error: "invalid_grant" }] }, "no-disponible", undefined, "s-maxage=300", 0],
+    ["401", { ahora: error(401) }, "no-disponible", undefined, "s-maxage=300", 1],
+    ["403 (sin Premium o fuera de la lista)", { ahora: error(403) }, "no-disponible", undefined, "s-maxage=300", 1],
+    ["403 en recently-played", { ahora: [204, null], ultima: error(403) }, "no-disponible", undefined, "s-maxage=300", 2],
+    ["429 por ritmo", { ahora: error(429, {}, { "Retry-After": "5" }) }, "no-disponible", undefined, "s-maxage=60", 1],
+    ["429 por cuota (QUOTA_EXCEEDED)", { ahora: error(429, { reason: "QUOTA_EXCEEDED" }, { "Retry-After": "7200" }) }, "no-disponible", undefined, "s-maxage=7200", 1],
+    ["Spotify caído", { caido: true }, "no-disponible", undefined, "s-maxage=120", 0],
   ];
   Object.assign(process.env, { SPOTIFY_CLIENT_ID: "id", SPOTIFY_CLIENT_SECRET: "secreto", SPOTIFY_REFRESH_TOKEN: "refresco" });
-  for (const [nombre, c, esperado] of casos) {
+  const errorReal = console.error;
+  for (const [nombre, c, estado, titulo, cache, llamadasEsperadas] of casos) {
+    let llamadas = 0;
     globalThis.fetch = async (url) => {
       if (c.caido) throw new Error("sin red");
       const u = String(url);
-      if (u.includes("/api/token")) return new Response(JSON.stringify({ access_token: "t" }), { status: c.token ?? 200 });
-      const [estado, cuerpo] = u.includes("currently-playing") ? c.ahora : c.ultima;
-      return new Response(cuerpo === null ? null : JSON.stringify(cuerpo), { status: estado });
+      if (u.includes("/api/token")) {
+        const [st, cuerpo] = c.token ?? [200, { access_token: "t" }];
+        return new Response(JSON.stringify(cuerpo), { status: st });
+      }
+      llamadas++;
+      const [st, cuerpo, cabeceras = {}] = u.includes("currently-playing") ? c.ahora : c.ultima;
+      return new Response(cuerpo === null ? null : JSON.stringify(cuerpo), { status: st, headers: cabeceras });
     };
-    const d = await (await GET()).json();
+    console.error = () => {}; // Los avisos para los registros de Vercel no ensucian la salida de las pruebas.
+    const r = await GET();
+    console.error = errorReal;
+    const d = await r.json();
+    const control = r.headers.get("cache-control");
     const claves = Object.keys(d).every((k) => ["estado", "titulo", "artista", "url"].includes(k));
-    comprobar(`api/sonando: ${nombre}`, d.estado === esperado.estado && d.titulo === esperado.titulo && claves, JSON.stringify(d));
+    comprobar(
+      `api/sonando: ${nombre}`,
+      d.estado === estado && d.titulo === titulo && claves && control.includes(cache) && (cache.includes("stale") || !control.includes("stale")) && llamadas === llamadasEsperadas,
+      `${JSON.stringify(d)} · ${control} · ${llamadas} llamadas`,
+    );
   }
   delete process.env.SPOTIFY_REFRESH_TOKEN;
   const sinConfigurar = await (await GET()).json();
