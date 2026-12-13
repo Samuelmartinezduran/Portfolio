@@ -88,6 +88,11 @@ Para conectarlo (una sola vez):
 4. En Vercel → Settings → Environment Variables → Import .env, sube `.env` para Production y Preview, y vuelve a
    desplegar.
 
+La app es «samuelmartinez.dev» (nivel Personal), creada el 13/12/2026 en el panel de desarrolladores de Spotify.
+**El token de refresco caduca a los 180 días** (lo dice la ficha de la app): el primero, hacia el 11/06/2027. Cuando
+caduque, la tarjeta dirá «No disponible» y los registros de Vercel, que el token no es válido; se renueva repitiendo
+los pasos 3 y 4.
+
 ### Reglas de Spotify que sigue
 
 Resumen propio de sus pautas para apps de nivel Personal
