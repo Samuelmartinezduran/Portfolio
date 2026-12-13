@@ -592,44 +592,96 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     ).observe(contador);
   }
 
-  // Suena ahora: al acercarse a la tarjeta, pide a api/sonando.js lo que suena en Spotify (o lo último que sonó).
-  // Solo en Vercel; si falla, la tarjeta se queda con su texto fijo.
+  // Suena ahora: mientras la tarjeta está a la vista y la pestaña abierta, pregunta a api/sonando.js lo que suena en
+  // Spotify (o lo último que sonó) cada 20 s, o justo cuando acaba la canción que suena si eso llega antes. Fuera de
+  // la vista o con la pestaña en segundo plano no pregunta. Solo en Vercel; si falla, se queda el texto fijo.
   const sonando = document.querySelector<HTMLElement>("[data-sonando]");
   if (sonando) {
-    new IntersectionObserver(
-      async ([e], o) => {
-        if (!e.isIntersecting) return;
-        o.disconnect();
-        try {
-          const r = await fetch(sonando.dataset.sonando!);
-          const d = (await r.json()) as { estado: string; titulo?: string; artista?: string; url?: string | null };
-          const titulo = sonando.querySelector<HTMLAnchorElement>("[data-sonando-titulo]")!;
-          const texto = sonando.querySelector("[data-sonando-texto]")!;
-          if (d.estado === "no-disponible") {
-            // Pautas de Spotify: si no responde, se dice claro en vez de fallar en silencio.
-            titulo.textContent = "No disponible";
-            texto.textContent = "Spotify no responde ahora mismo; vuelve en un rato.";
-            return;
-          }
-          if (!d.titulo) return;
-          titulo.textContent = d.titulo;
-          texto.textContent = d.artista ?? "";
-          // El título se corta a dos líneas: entero al pasar el ratón (y siempre para lectores de pantalla).
-          titulo.title = d.artista ? `${d.titulo} · ${d.artista}` : d.titulo;
-          if (d.url) {
-            titulo.href = d.url;
-            const escuchar = sonando.querySelector<HTMLAnchorElement>("[data-sonando-escuchar]")!;
-            escuchar.href = d.url;
-            escuchar.hidden = false;
-          }
-          sonando.querySelector("[data-sonando-etiqueta]")!.textContent = d.estado === "sonando" ? "Suena ahora" : "Lo último que sonó";
-          sonando.classList.toggle("fuera__vivo--sonando", d.estado === "sonando");
-        } catch {
-          // Sin conexión o sin configurar: se queda el texto fijo.
+    type Sonando = { estado: string; titulo?: string; artista?: string; url?: string | null; cambia?: number };
+    const titulo = sonando.querySelector<HTMLAnchorElement>("[data-sonando-titulo]")!;
+    const texto = sonando.querySelector("[data-sonando-texto]")!;
+    const etiqueta = sonando.querySelector("[data-sonando-etiqueta]")!;
+    const escuchar = sonando.querySelector<HTMLAnchorElement>("[data-sonando-escuchar]")!;
+    const fijos = { titulo: titulo.textContent, texto: texto.textContent, etiqueta: etiqueta.textContent };
+    let visible = false;
+    let temporizador = 0;
+    let ultimaPeticion = 0;
+    let pintado = "";
+
+    const pintar = (d: Sonando) => {
+      if (d.estado === "sin-configurar") return;
+      const clave = `${d.estado}|${d.titulo ?? ""}|${d.artista ?? ""}`;
+      if (clave === pintado) return;
+      const habia = pintado !== "";
+      pintado = clave;
+      if (d.estado === "no-disponible") {
+        // Pautas de Spotify: si no responde, se dice claro en vez de fallar en silencio.
+        titulo.textContent = "No disponible";
+        texto.textContent = "Spotify no responde ahora mismo; vuelve en un rato.";
+        titulo.removeAttribute("href");
+        escuchar.hidden = true;
+      } else if (!d.titulo) {
+        titulo.textContent = fijos.titulo;
+        texto.textContent = fijos.texto;
+        titulo.removeAttribute("href");
+        titulo.removeAttribute("title");
+        escuchar.hidden = true;
+      } else {
+        titulo.textContent = d.titulo;
+        texto.textContent = d.artista ?? "";
+        // El título se corta a dos líneas: entero al pasar el ratón (y siempre para lectores de pantalla).
+        titulo.title = d.artista ? `${d.titulo} · ${d.artista}` : d.titulo;
+        if (d.url) {
+          titulo.href = d.url;
+          escuchar.href = d.url;
+          escuchar.hidden = false;
+        } else {
+          titulo.removeAttribute("href");
+          escuchar.hidden = true;
         }
+      }
+      etiqueta.textContent = d.estado === "sonando" ? "Suena ahora" : d.estado === "ultima" ? "Lo último que sonó" : fijos.etiqueta;
+      sonando.classList.toggle("fuera__vivo--sonando", d.estado === "sonando");
+      // Cambio de canción con la página abierta: el título entra de nuevo, como una cinta que corre.
+      if (habia && !quieto) {
+        sonando.classList.remove("fuera__vivo--cambia");
+        void sonando.offsetWidth;
+        sonando.classList.add("fuera__vivo--cambia");
+      }
+    };
+
+    const seguir = () => visible && document.visibilityState === "visible";
+    const pedir = async () => {
+      window.clearTimeout(temporizador);
+      ultimaPeticion = Date.now();
+      let espera = 20_000;
+      try {
+        const r = await fetch(sonando.dataset.sonando!, { cache: "no-store" });
+        const d = (await r.json()) as Sonando;
+        pintar(d);
+        if (d.estado === "no-disponible") espera = 60_000;
+        else if (d.cambia) espera = Math.min(espera, Math.max(3_000, d.cambia - Date.now() + 1_500));
+      } catch {
+        espera = 60_000; // Sin conexión: se queda lo que había y se vuelve a probar en un minuto.
+      }
+      if (seguir()) temporizador = window.setTimeout(pedir, espera);
+    };
+    // Al volver a la vista o a la pestaña: pregunta ya, salvo que acabe de hacerlo.
+    const retomar = () => {
+      window.clearTimeout(temporizador);
+      if (!seguir()) return;
+      const desde = Date.now() - ultimaPeticion;
+      if (desde > 5_000) pedir();
+      else temporizador = window.setTimeout(pedir, 5_000 - desde);
+    };
+    new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        retomar();
       },
       { rootMargin: "400px" },
     ).observe(sonando);
+    document.addEventListener("visibilitychange", retomar);
   }
 
   // Piezas: al mover el ratón por el escenario, la pieza central se inclina hacia el cursor (la CSS hace el zoom y
@@ -1421,6 +1473,25 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
   .fuera__vivo .fuera__valor a {
     color: inherit;
     text-decoration: none;
+  }
+
+  /* Cuando cambia la canción con la página abierta, el título y el artista vuelven a entrar. */
+  .fuera__vivo--cambia .fuera__valor,
+  .fuera__vivo--cambia .fuera__texto {
+    animation: cambio-cancion 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes cambio-cancion {
+    from {
+      opacity: 0;
+      transform: translateY(0.6em);
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0);
+    }
   }
 
   .fuera__vivo .fuera__valor a[href]:hover {

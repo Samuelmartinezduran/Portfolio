@@ -74,7 +74,9 @@ falta las variables `RESEND_API_KEY`, `CONTACT_EMAIL` ni `VITE_GA_MEASUREMENT_ID
 ## Spotify en directo
 
 La tarjeta «Suena ahora» de «Fuera del código» enseña lo que suena en el Spotify de Samuel o, si no suena nada,
-lo último que sonó, con «Escuchar en Spotify». Al acercarse a ella, la portada pide `/api/sonando`, una función de
+lo último que sonó, con «Escuchar en Spotify», y cambia sola de canción: mientras está a la vista y la pestaña
+abierta, la portada pide `/api/sonando` cada 20 s, o justo cuando acaba la canción que suena si eso llega antes (no
+pregunta con la tarjeta fuera de la vista ni con la pestaña en segundo plano). `/api/sonando` es una función de
 Vercel (`api/sonando.js`) que pregunta a Spotify con tres variables de entorno del proyecto de Vercel:
 `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` y `SPOTIFY_REFRESH_TOKEN`. Sin ellas, o en local, la tarjeta dice
 «En silencio»; si Spotify falla, «No disponible».
@@ -107,7 +109,8 @@ Resumen propio de sus pautas para apps de nivel Personal
 - La app es para uso personal: la usan su dueño y como mucho 5 cuentas de «User Management». El dueño necesita
   Premium o todo da 403.
 - Flujo Authorization Code con el secreto en el servidor (Vercel); el secreto nunca llega al navegador ni al chat.
-- Caché mínima: 30-60 s en la CDN de Vercel. Un 429 se guarda lo que diga `Retry-After` y, si es
+- Caché mínima en la CDN de Vercel: 15 s si suena algo, sin servir respuestas viejas, y 30 s si no; así Spotify
+  recibe como mucho una consulta cada 15 s, la vea quien la vea. Un 429 se guarda lo que diga `Retry-After` y, si es
   `QUOTA_EXCEEDED`, no se reintenta hasta entonces. Ante 401, 403 o 429 deja de llamar a Spotify, la tarjeta
   dice «No disponible» y los registros de Vercel explican la causa probable.
 - Lo que viene de Spotify va con su logo completo oficial (en negro sobre el papel, a 88 × 24 px: más de los 70 px

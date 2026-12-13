@@ -46,12 +46,23 @@ const SONANDO_PRUEBA = {
   artista: "Grupo de prueba",
   url: "https://open.spotify.com/track/prueba",
 };
+// Para la prueba de «en directo» (apartado 18): la primera respuesta es una canción que acaba en 2,5 s; las
+// siguientes, otra. Fuera de esa prueba, siempre SONANDO_PRUEBA.
+let sonandoEnDirecto = false;
+let peticionesSonando = 0;
+const CAMBIADA = { estado: "sonando", titulo: "Otra canción", artista: "Otro grupo", url: "https://open.spotify.com/track/otra" };
 
 const servidor = createServer((peticion, respuesta) => {
   const ruta = normalize(decodeURIComponent(new URL(peticion.url ?? "/", "http://x").pathname));
   if (ruta.replace(/\\/g, "/") === "/api/sonando") {
     respuesta.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    respuesta.end(JSON.stringify(SONANDO_PRUEBA));
+    peticionesSonando++;
+    const cuerpo = !sonandoEnDirecto
+      ? SONANDO_PRUEBA
+      : peticionesSonando === 1
+        ? { ...SONANDO_PRUEBA, cambia: Date.now() + 2500 }
+        : CAMBIADA;
+    respuesta.end(JSON.stringify(cuerpo));
     return;
   }
   let archivo = join(SALIDA, ruta);
@@ -568,6 +579,30 @@ comprobar(
     tarjeta.logo,
   JSON.stringify(tarjeta),
 );
+// En directo: cuando acaba la canción, la tarjeta vuelve a preguntar sola y enseña la siguiente, sin recargar.
+sonandoEnDirecto = true;
+peticionesSonando = 0;
+await pagina.goto(`${URL_BASE}?directo=1`, { waitUntil: "networkidle0" });
+await pagina.$eval("[data-sonando]", (e) => e.scrollIntoView({ block: "center" }));
+await pagina
+  .waitForFunction(() => document.querySelector("[data-sonando-titulo]")?.textContent === "Canción de prueba", { timeout: 5000 })
+  .catch(() => {});
+const antes = await pagina.$eval("[data-sonando-titulo]", (e) => e.textContent);
+await pagina
+  .waitForFunction(() => document.querySelector("[data-sonando-titulo]")?.textContent === "Otra canción", { timeout: 9000 })
+  .catch(() => {});
+const despues = await pagina.$eval("[data-sonando]", (e) => ({
+  titulo: e.querySelector("[data-sonando-titulo]").textContent,
+  artista: e.querySelector("[data-sonando-texto]").textContent.trim(),
+  enlace: e.querySelector("[data-sonando-escuchar]").getAttribute("href"),
+  animada: e.classList.contains("fuera__vivo--cambia"),
+}));
+sonandoEnDirecto = false;
+comprobar(
+  "«Suena ahora» cambia sola de canción, sin recargar, cuando acaba la que suena",
+  antes === "Canción de prueba" && despues.titulo === "Otra canción" && despues.artista === "Otro grupo" && despues.enlace === CAMBIADA.url && despues.animada,
+  JSON.stringify({ antes, despues, peticionesSonando }),
+);
 
 // 19. Anclas: las secciones de abajo no se dibujan hasta acercarse (content-visibility) y su altura es una
 // estimación; aun así, llegar con #ancla desde otra página o pulsar un enlace a una sección cae en su sitio.
@@ -637,10 +672,10 @@ rmSync(SALIDA, { recursive: true, force: true });
   const error = (estado, extra = {}, cabeceras = {}) => [estado, { error: { status: estado, message: "x", ...extra } }, cabeceras];
   // [nombre, respuestas simuladas, estado esperado, título, caché esperada, llamadas a la API web]
   const casos = [
-    ["sonando", { ahora: [200, { is_playing: true, currently_playing_type: "track", item: pista("a") }] }, "sonando", "Canción a", "s-maxage=30, stale", 1],
-    ["en pausa", { ahora: [200, { is_playing: false, currently_playing_type: "track", item: pista("a") }], ultima: [200, { items: [{ track: pista("b") }] }] }, "ultima", "Canción b", "s-maxage=60, stale", 2],
-    ["pódcast", { ahora: [200, { is_playing: true, currently_playing_type: "episode", item: null }], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=60, stale", 2],
-    ["nada", { ahora: [204, null], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=60, stale", 2],
+    ["sonando", { ahora: [200, { is_playing: true, currently_playing_type: "track", progress_ms: 60_000, item: { ...pista("a"), duration_ms: 180_000 } }] }, "sonando", "Canción a", "s-maxage=15", 1],
+    ["en pausa", { ahora: [200, { is_playing: false, currently_playing_type: "track", item: pista("a") }], ultima: [200, { items: [{ track: pista("b") }] }] }, "ultima", "Canción b", "s-maxage=30, stale", 2],
+    ["pódcast", { ahora: [200, { is_playing: true, currently_playing_type: "episode", item: null }], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=30, stale", 2],
+    ["nada", { ahora: [204, null], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=30, stale", 2],
     ["token de refresco revocado", { token: [400, { error: "invalid_grant" }] }, "no-disponible", undefined, "s-maxage=300", 0],
     ["401", { ahora: error(401) }, "no-disponible", undefined, "s-maxage=300", 1],
     ["403 (sin Premium o fuera de la lista)", { ahora: error(403) }, "no-disponible", undefined, "s-maxage=300", 1],
@@ -669,7 +704,9 @@ rmSync(SALIDA, { recursive: true, force: true });
     console.error = errorReal;
     const d = await r.json();
     const control = r.headers.get("cache-control");
-    const claves = Object.keys(d).every((k) => ["estado", "titulo", "artista", "url"].includes(k));
+    const claves = Object.keys(d).every((k) => ["estado", "titulo", "artista", "url", "cambia"].includes(k));
+    // Si suena, dice cuándo acaba la canción: ahora más lo que le queda (en el caso «sonando», 120 s).
+    if (nombre === "sonando" && !(Math.abs(d.cambia - (Date.now() + 120_000)) < 2_000)) d.estado = `cambia mal: ${d.cambia}`;
     comprobar(
       `api/sonando: ${nombre}`,
       d.estado === estado && d.titulo === titulo && claves && control.includes(cache) && (cache.includes("stale") || !control.includes("stale")) && llamadas === llamadasEsperadas,
