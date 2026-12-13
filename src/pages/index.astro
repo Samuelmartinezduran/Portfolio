@@ -12,6 +12,8 @@ import tintaLateral from "../assets/tinta/tinta-lateral.webp";
 import tintaEstallido from "../assets/tinta/tinta-estallido.webp";
 // Captura de Deep Prep ya en gris, con más contraste y desenfocada: así el navegador no aplica filtros al cargar.
 import fondoPortada from "../assets/fondo-portada.webp";
+// Captura real del panel del asistente de reservas (datos de demostración), del proyecto en el Mac.
+import agendaAsistente from "../assets/asistente/agenda.png";
 import { paginas } from "../data/paginas";
 import {
   actualizada,
@@ -253,6 +255,18 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
                           ❚❚ pausar
                         </button>
                       </figcaption>
+                    </figure>
+                  )}
+                  {p.demo === "llamada" && (
+                    <figure class="pieza__pantalla">
+                      <Image
+                        src={agendaAsistente}
+                        alt="El panel del restaurante: la agenda del día, con las reservas que creó el asistente marcadas (datos de demostración)"
+                        widths={[480, 800, 1100]}
+                        sizes="(min-width: 48rem) 31rem, 80vw"
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </figure>
                   )}
                   {p.demo === "llamada" && (
@@ -1140,6 +1154,16 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
 
     .pieza:hover .pieza__plano {
       transform: rotateX(var(--inclina-x, 0deg)) rotateY(var(--inclina-y, 0deg)) scale(1.05);
+      transform-style: preserve-3d;
+    }
+
+    /* En el asistente, al inclinarse, la agenda se aleja y la llamada se acerca: se nota que son dos capas. */
+    .pieza:hover .pieza__pantalla {
+      translate: 0 0 -60px;
+    }
+
+    .pieza:hover .charla {
+      translate: 0 0 40px;
     }
 
     .pieza:hover .pieza__escenario::before {
@@ -1183,14 +1207,49 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     border-color: var(--acento);
   }
 
+  /* Asistente: la agenda real del panel, inclinada detrás, y la llamada delante, abajo a la derecha: la llamada y
+     dónde acaba la reserva. */
+  .pieza__pantalla {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 64%;
+    margin: 0;
+    transform: translate(-64%, -72%) rotate(-4deg);
+    box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.55);
+    outline: 1px solid var(--borde-oscuro);
+    transition: translate 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pieza__pantalla :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
   .charla {
-    width: 58%;
+    width: 52%;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     font-size: clamp(0.75rem, 1.15vw, 0.9375rem);
     line-height: 1.45;
-    transform: translate(-50%, -50%) rotate(1.5deg);
+    transform: translate(-38%, -38%) rotate(1.5deg);
+    transition: translate 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Asistente en el móvil: la agenda, más arriba, asoma por encima de la llamada con su cabecera y sus cifras. */
+  @media (max-width: 40rem) {
+    .pieza__pantalla {
+      width: 60%;
+      transform: translate(-58%, -108%) rotate(-4deg);
+    }
+
+    .charla {
+      width: 56%;
+      gap: 0.5rem;
+      transform: translate(-44%, -30%) rotate(1.5deg);
+    }
   }
 
   .charla li {

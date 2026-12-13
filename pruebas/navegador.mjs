@@ -587,6 +587,18 @@ comprobar(
   JSON.stringify({ encima, fuera }),
 );
 
+// 21. El asistente enseña la agenda real de su panel detrás de la llamada.
+await pagina.$eval("#asistente-reservas .pieza__escenario", (e) => e.scrollIntoView({ block: "center" }));
+await pagina
+  .waitForFunction(() => { const i = document.querySelector("#asistente-reservas .pieza__pantalla img"); return i?.complete && i.naturalWidth > 0; }, { timeout: 5000 })
+  .catch(() => {});
+const agenda = await pagina.$eval("#asistente-reservas .pieza__pantalla img", (i) => ({
+  cargada: i.complete && i.naturalWidth > 0,
+  alt: i.alt,
+  ancho: Math.round(i.getBoundingClientRect().width),
+}));
+comprobar("el asistente enseña la agenda real de su panel, con su texto alternativo", agenda.cargada && agenda.alt.includes("agenda") && agenda.ancho > 200, JSON.stringify(agenda));
+
 comprobar("sin errores en la consola", errores.length === 0, errores.join(" | "));
 // Fuera quedan el script de Vercel (solo existe en Vercel) y la 404, que se pide a propósito.
 const ajenas = fallidas.filter((f) => !f.includes("/_vercel/insights/") && !/no-existe|inventada/.test(f));
