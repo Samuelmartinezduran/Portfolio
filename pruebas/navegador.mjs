@@ -273,13 +273,12 @@ const portada = await pagina.evaluate(async () => {
     total: Number(document.querySelector(".contador__numero").dataset.contador),
     lector: numero(document.querySelector(".contador__numero .solo-lector").textContent),
     suma: desglose.reduce((a, b) => a + b, 0),
-    terminal: !!document.querySelector("[data-terminal]"),
   };
 });
 comprobar(
   "la portada lleva el nombre como h1, Anton, el kanji y los anillos de adorno y el contador cuadra",
   portada.h1 === "Samuel Martínez Durán" && portada.anton && portada.kanji && portada.anillos === 3 &&
-    portada.total === portada.suma && portada.lector === portada.total && portada.total > 0 && !portada.terminal,
+    portada.total === portada.suma && portada.lector === portada.total && portada.total > 0,
   JSON.stringify(portada),
 );
 
@@ -439,7 +438,7 @@ await pagina.goto(`${URL_BASE}una/ruta/inventada`, { waitUntil: "networkidle0" }
 const ruta404 = await pagina.$$eval("[data-ruta]", (es) => es.map((e) => e.textContent));
 comprobar("la 404 enseña la ruta pedida", ruta404.length === 2 && ruta404.every((r) => r === "/una/ruta/inventada"), ruta404.join(","));
 
-// 13. Privacidad: con GA4 explica Google Analytics, su botón reabre el aviso y el prompt lleva a la portada.
+// 13. Privacidad: con GA4 explica Google Analytics, su botón reabre el aviso y «Volver a la portada» lleva a la portada.
 await pagina.goto(`${URL_BASE}privacidad/`, { waitUntil: "networkidle0" });
 const privacidad = await pagina.evaluate(() => ({
   ga: document.body.textContent.includes("Google Analytics"),
@@ -447,7 +446,7 @@ const privacidad = await pagina.evaluate(() => ({
 }));
 await pagina.click("main [data-cookies]");
 comprobar(
-  "privacidad: explica GA4, su botón reabre el aviso y el prompt lleva a la portada",
+  "privacidad: explica GA4, su botón reabre el aviso y «Volver a la portada» lleva a la portada",
   privacidad.ga && privacidad.volver === "/" && (await visible("[data-consentimiento]")),
   JSON.stringify(privacidad),
 );

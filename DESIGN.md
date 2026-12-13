@@ -29,8 +29,9 @@ De arriba abajo, la portada es:
    que giran en sentidos contrarios. El h1 es el nombre completo, en Inter, debajo.
 2. Una cinta de papel inclinada con las tecnologías, desplazándose.
 3. El contador: todas las pruebas automatizadas de los cinco proyectos (se suman de los datos), con su desglose.
-4. Cada proyecto como pieza en el centro, con sus cifras girando alrededor: el vídeo de Deep Prep, la charla del
-   asistente en bocadillos y la nota 87 de agenteval. Número enorme en rojo y nombre en Anton.
+4. Cada proyecto como pieza en el centro, con sus cifras girando alrededor: el vídeo de Deep Prep, la llamada del
+   asistente con la agenda real de su panel detrás y la nota 87 de agenteval. Número enorme en rojo y nombre en
+   Anton. Al pasar el ratón, la pieza se acerca y se inclina hacia el cursor. Cada una lleva a su página.
 5. Una cinta roja: «Sin magia ● Todo comprobado».
 6. «Fuera del código», en una banda de papel: lo que suena en Spotify, la serie que está viendo y el teclado con el que escribe.
 7. «Quién»: el párrafo de presentación (el de los buscadores y asistentes de IA), la ficha, la trayectoria y las
@@ -45,8 +46,8 @@ Reglas:
   para 反魔法.
 - **Sin mascota.** Se probó un diablillo (Null) y se descartó. La 404 lleva solo dos ojos rojos que parpadean en la
   oscuridad, y el favicon son esos ojos.
-- Todo lo que se enseña es real: la grabación de Deep Prep, el guion de la llamada del asistente y la nota de
-  agenteval. La única consola que queda es la de «Pruébalo», en las páginas de proyecto.
+- Todo lo que se enseña es real: la grabación de Deep Prep, el guion de la llamada del asistente y la agenda de su
+  panel, y la nota de agenteval. La única consola que queda es la de «Pruébalo», en las páginas de proyecto.
 - La lectura no depende del adorno: los anillos, la tinta, las letras caídas y el kanji son `aria-hidden`, y lo que
   dicen está en el texto. Sin JavaScript o con movimiento reducido se ve todo quieto y entero.
 - La paleta de comandos (Ctrl/Cmd+K) y los atajos (1, 2, 3, C, G, L) siguen; los de una tecla se desactivan desde
@@ -64,7 +65,7 @@ Reglas:
 | Tinta | Dos texturas grises sobre negro (`src/assets/tinta`, generadas con Nano Banana 3), fundidas con `mix-blend-mode: screen`; sobre papel, invertidas y con `multiply`. Siempre detrás y decorativas. |
 | Anillos | `Anillo.astro`: el texto se reparte justo sobre la vuelta (`textLength`) y gira el SVG entero, nunca un grupo de dentro, para que lo mueva la tarjeta gráfica sin repintar (girar por dentro subía el TBT a 110 ms y bajaba Lighthouse a 99). |
 | Cintas | Inclinadas ±1,5°, a todo el ancho, con el texto desplazándose con `transform` (sin repintar). |
-| Sin | Cajas con borde, sombras, cristal, texto con degradado, emojis. |
+| Sin | Cajas con borde, sombras, cristal, texto con degradado, emojis. Excepción: las capturas reales llevan un filo de 1 px para separarse de la tinta, y la agenda del asistente, además, una sombra, porque flota detrás de la llamada. |
 | Movimiento | Letras que caen al entrar (1 s), kanji que se dibuja (unos 3 s), anillos y cintas que giran y corren despacio, vídeo de la pieza que solo corre cuando se ve (con botón de pausa), charla que sale línea a línea al llegar, contador que cuenta hasta su cifra al verlo y ecualizador rojo en «Suena ahora» mientras suena algo en Spotify. Al bajar, las secciones entran desde abajo (`.revela`, `.revela-escala`: animaciones ligadas al scroll, solo CSS). Al pasar el ratón por una pieza, su anillo da un acelerón y se pone rojo (gira su envoltorio, no el texto), la pieza central (vídeo, charla o nota) se acerca un 5 % y se inclina hacia el cursor hasta 7° (se inclina una capa del tamaño del escenario, `.pieza__plano`, para girar sobre su centro) y el brillo rojo de detrás sube. Solo con ratón (`hover: hover` y `pointer: fine`). Entre la portada y un proyecto, el número y el nombre «viajan» con View Transitions entre documentos (`view-transition-name` `numero-<id>` y `nombre-<id>`), sin JavaScript. Con `prefers-reduced-motion` no se mueve nada, el vídeo no arranca solo y no hay transición. |
 | Estabilidad | Nada empuja el contenido al animarse ni al llegar las fuentes: las letras caídas van en una caja de tamaño fijo en em y solo se mueven con `transform`, y el contador cuenta sobre un «fantasma» con la cifra final que reserva su ancho (CLS 0). |
 | Rendimiento | Las secciones de abajo de la portada (`.lejos`) llevan `content-visibility: auto`: no se colocan ni se pintan hasta que se acercan. Sin eso, el primer cálculo de la página tardaba 81 ms y Lighthouse daba 99. Como su altura es una estimación hasta entonces, antes de cualquier salto (llegar con #ancla, volver atrás o recargar, enlaces a secciones, atajos y paleta) se dibujan todas para caer en el sitio exacto. El fondo de la portada viene ya en gris, contrastado y desenfocado (`src/assets/fondo-portada.webp`, 3,5 KB), sin filtros CSS. |

@@ -402,22 +402,6 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     background: var(--grafito);
   }
 
-  /* Trama en la esquina, por detrás de los bocadillos. */
-  .llamada__panel::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 38%;
-    height: 45%;
-    display: none;
-    pointer-events: none;
-  }
-
-  .llamada__panel > * {
-    position: relative;
-  }
-
   .llamada__cabeza {
     display: flex;
     flex-wrap: wrap;

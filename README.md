@@ -121,14 +121,20 @@ Resumen propio de sus pautas para apps de nivel Personal
 Vercel) y la recorre con el navegador del sistema (Edge en Windows, Chrome en macOS; otro con `NAVEGADOR=/ruta`).
 
 - **Portada:** el aviso de cookies, que GA4 no se carga sin aceptar, la paleta, los atajos, el vídeo y sus fases, la
-  charla del asistente, el contador (que cuadre con su desglose), los anillos y «Otros proyectos»; en las
-  páginas de proyecto, las fases del vídeo de Deep Prep y las barras de agenteval.
-- **Todas las páginas** (portada, proyectos, privacidad y 404), a 1440 y 390 px: código HTTP, idioma, un h1,
+  charla del asistente con la agenda real detrás, el contador (que cuadre con su desglose), los anillos, que cada
+  pieza se acerque e incline con el ratón y «Otros proyectos»; en las páginas de proyecto, las fases del vídeo de
+  Deep Prep y las barras de agenteval, y en la del asistente, que no prometa un repositorio público.
+- **Saltos:** llegar con `#ancla` desde otra página o pulsar un enlace a una sección cae en su sitio, aunque las
+  secciones de abajo aún no se hayan dibujado.
+- **Spotify:** la tarjeta «Suena ahora» con una canción simulada (título entero, «Escuchar en Spotify» y su logo) y
+  `api/sonando.js` contra Spotify simulado: sonando, en pausa, pódcast, nada, 401, 403, 429 por ritmo y por cuota,
+  caído y sin configurar.
+- **Todas las páginas** (portada, los tres proyectos, privacidad y 404), a 1440 y 390 px: código HTTP, idioma, un h1,
   título y descripción, canónica o `noindex`, JSON-LD legible, «Saltar al contenido», anclas y enlaces internos con
   destino y que nada desborde en el móvil; el sitemap y `robots.txt`; la 404 con la ruta pedida y el botón de
   cookies de `/privacidad/`.
 - **Teclado y movimiento reducido:** el primer Tab enseña «Saltar al contenido»; con `prefers-reduced-motion` la
-  charla sale entera, las barras ya están llenas y el vídeo no arranca solo.
+  charla sale entera, las barras ya están llenas, el vídeo no arranca solo y nada se inclina con el ratón.
 - **Cifras:** las pruebas de Deep Prep dicen lo mismo en el contador, `llms.txt` y su página.
 - Que no haya errores en la consola ni recursos rotos.
 
