@@ -1,6 +1,7 @@
 ---
 // Cabecera de la página de un proyecto: su número, el nombre enorme en Anton y la etiqueta. El nombre es un h2
-// por defecto y el h1 en la página del proyecto. Lo que se pase como hijo va debajo (el resumen).
+// por defecto y el h1 en la página del proyecto. Lo que se pase como hijo va debajo (el resumen). El número y el
+// nombre llevan el mismo view-transition-name que en la portada: al entrar en el proyecto, «viajan» de una a otra.
 interface Props {
   id: string;
   nombre: string;
@@ -16,11 +17,11 @@ const Titulo = nivel === 1 ? "h1" : "h2";
 ---
 
 <header class:list={["cabecera", { "cabecera--grande": nivel === 1 }]}>
-  <p class="mono cabecera__n">
+  <p class="mono cabecera__n" style={`view-transition-name: numero-${id}`}>
     <span class="solo-lector">Pieza {indice} de {total}</span>
     <span aria-hidden="true">{tresCifras(indice)}</span>
   </p>
-  <Titulo id={`${id}-t`} class="cabecera__titulo">{nombre}</Titulo>
+  <Titulo id={`${id}-t`} class="cabecera__titulo" style={`view-transition-name: nombre-${id}`}>{nombre}</Titulo>
   <p class="mono cabecera__etiqueta">{etiqueta}</p>
   <slot />
 </header>

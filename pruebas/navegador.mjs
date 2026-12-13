@@ -71,6 +71,17 @@ const servidor = createServer((peticion, respuesta) => {
 await new Promise((resolver) => servidor.listen(0, "127.0.0.1", resolver));
 const URL_BASE = `http://127.0.0.1:${servidor.address().port}/`;
 
+// Las secciones de abajo no se dibujan hasta que se acercan (content-visibility): antes de pulsar algo de ellas,
+// se baja hasta ahí, se espera un momento, como haría una persona, y se pulsa directamente sobre el elemento.
+const pulsarAbajo = async (p, selector) => {
+  await p.$eval(selector, (e) => e.scrollIntoView({ block: "center" }));
+  await new Promise((r) => setTimeout(r, 250));
+  await p.$eval(selector, (b) => b.click());
+};
+// Los botones del aviso de cookies (fijo abajo) se pulsan con un clic directo: mientras la página termina de
+// dibujar lo de abajo, el ratón simulado a veces no encuentra su sitio.
+const pulsarAviso = (p, selector) => p.$eval(selector, (b) => b.click());
+
 const rutasNavegador = {
   win32: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -111,7 +122,7 @@ comprobar("aviso visible en la primera visita", await visible("[data-consentimie
 comprobar("GA4 no se carga antes de decidir", peticionesGA.length === 0, peticionesGA.join(", "));
 
 // 2. Rechazar: el aviso se va, no se carga GA4 y la decisión se recuerda.
-await pagina.click("[data-consentir='no']");
+await pulsarAviso(pagina, "[data-consentir='no']");
 comprobar("rechazar oculta el aviso", !(await visible("[data-consentimiento]")));
 await pagina.reload({ waitUntil: "networkidle0" });
 comprobar("tras rechazar y recargar no hay aviso", !(await visible("[data-consentimiento]")));
@@ -120,9 +131,9 @@ const decisionNo = await pagina.evaluate(() => localStorage.getItem("consentimie
 comprobar("la decisión «no» queda guardada", decisionNo?.includes('"valor":"no"'), decisionNo ?? "");
 
 // 3. Cambiar de opinión desde el pie: se abre el aviso y aceptar carga GA4 con el ID.
-await pagina.click("[data-cookies]");
+await pulsarAbajo(pagina, "[data-cookies]");
 comprobar("el botón «cookies» del pie reabre el aviso", await visible("[data-consentimiento]"));
-await pagina.click("[data-consentir='si']");
+await pulsarAviso(pagina, "[data-consentir='si']");
 await new Promise((r) => setTimeout(r, 1500));
 comprobar(
   "aceptar carga gtag.js con el ID",
@@ -145,8 +156,8 @@ comprobar("window.medir envía eventos con consentimiento", evento);
 
 // 4. Retirar el consentimiento: recarga, sin GA4 y sin cookies _ga.
 peticionesGA.length = 0;
-await pagina.click("[data-cookies]");
-await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pagina.click("[data-consentir='no']")]);
+await pulsarAbajo(pagina, "[data-cookies]");
+await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pulsarAviso(pagina, "[data-consentir='no']")]);
 const cookiesGA = (await navegador.cookies()).filter((c) => c.name.startsWith("_ga"));
 comprobar("retirar recarga sin GA4", peticionesGA.length === 0, peticionesGA.join(", "));
 comprobar("retirar borra las cookies _ga", cookiesGA.length === 0, cookiesGA.map((c) => c.name).join(", "));
@@ -246,7 +257,8 @@ const portada = await pagina.evaluate(async () => {
     anton: document.fonts.check('1em "Anton"'),
     kanji: document.querySelector(".portada__kanji")?.getAttribute("aria-hidden") === "true",
     anillos: [...document.querySelectorAll(".pieza")].filter((p) => p.querySelector(".anillo[aria-hidden='true']")).length,
-    total: numero(document.querySelector(".contador__numero").textContent),
+    total: Number(document.querySelector(".contador__numero").dataset.contador),
+    lector: numero(document.querySelector(".contador__numero .solo-lector").textContent),
     suma: desglose.reduce((a, b) => a + b, 0),
     terminal: !!document.querySelector("[data-terminal]"),
   };
@@ -254,7 +266,7 @@ const portada = await pagina.evaluate(async () => {
 comprobar(
   "la portada lleva el nombre como h1, Anton, el kanji y los anillos de adorno y el contador cuadra",
   portada.h1 === "Samuel Martínez Durán" && portada.anton && portada.kanji && portada.anillos === 3 &&
-    portada.total === portada.suma && portada.total > 0 && !portada.terminal,
+    portada.total === portada.suma && portada.lector === portada.total && portada.total > 0 && !portada.terminal,
   JSON.stringify(portada),
 );
 
@@ -469,7 +481,7 @@ comprobar(
   marcado.url === "#contacto" && marcado.marca === "1" && marcado.vercel === null,
   JSON.stringify(marcado),
 );
-await interna.click("[data-consentir='si']");
+await pulsarAviso(interna, "[data-consentir='si']");
 await new Promise((r) => setTimeout(r, 500));
 const configInterna = await interna.evaluate(() =>
   JSON.stringify((window.dataLayer ?? []).map((a) => Array.from(a)).find((a) => a[0] === "config")),

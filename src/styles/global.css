@@ -305,3 +305,60 @@ a:hover {
     animation: none;
   }
 }
+
+/* Al bajar, las secciones entran desde abajo. Solo CSS (animaciones ligadas al scroll): donde no se admite, o
+   con movimiento reducido, todo está quieto y a la vista desde el principio. */
+@keyframes revelar {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes revelar-escala {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .revela,
+    .revela-escala {
+      animation: revelar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .revela-escala {
+      animation-name: revelar-escala;
+    }
+  }
+
+  /* Entre la portada y un proyecto, el nombre y el número viajan de una página a la otra (los que no lo admiten
+     cambian de página como siempre). */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 450ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Las secciones de más abajo no se colocan ni se pintan hasta que se acercan a la pantalla: el primer cálculo
+   de la página se queda en la portada. «auto» recuerda su alto real una vez visto, así que no salta nada. */
+.lejos {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56rem;
+}

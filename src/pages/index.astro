@@ -10,7 +10,8 @@ import Contacto from "../components/Contacto.astro";
 import Ventana from "../components/Ventana.astro";
 import tintaLateral from "../assets/tinta/tinta-lateral.webp";
 import tintaEstallido from "../assets/tinta/tinta-estallido.webp";
-import posterDeepPrep from "../../public/proyectos/deep-prep-demo-2-1-poster-800.webp";
+// Captura de Deep Prep ya en gris, con más contraste y desenfocada: así el navegador no aplica filtros al cargar.
+import fondoPortada from "../assets/fondo-portada.webp";
 import { paginas } from "../data/paginas";
 import {
   actualizada,
@@ -108,7 +109,8 @@ const desglose = [
 ]
   .filter((d) => d.n > 0)
   .sort((a, b) => b.n - a.n);
-const total = new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(desglose.reduce((s, d) => s + d.n, 0));
+const suma = desglose.reduce((s, d) => s + d.n, 0);
+const total = new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(suma);
 
 // Texto del anillo de cada pieza: el nombre, sus cifras y lo principal de su stack.
 const textoAnillo = (p: (typeof proyectos)[number]) =>
@@ -129,7 +131,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     <main id="contenido">
       <!-- Portada: una captura de Deep Prep oscurecida de fondo, tinta, el nombre caído y el kanji dibujándose en su espiral. -->
       <section class="portada" aria-labelledby="nombre">
-        <Image class="portada__fondo" src={posterDeepPrep} alt="" widths={[400, 800]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />
+        <Image class="portada__fondo" src={fondoPortada} alt="" widths={[400, 800]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />
         <Image class="tinta portada__tinta" src={tintaLateral} alt="" widths={[800, 1376]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />
         <div class="envoltorio portada__dentro">
           <div class="portada__texto">
@@ -188,10 +190,14 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
 
       <section class="contador" aria-labelledby="contador-t">
         <Image class="tinta contador__tinta" src={tintaEstallido} alt="" widths={[800, 1376]} sizes="100vw" loading="lazy" decoding="async" />
-        <div class="envoltorio contador__dentro">
+        <div class="envoltorio contador__dentro revela">
         <div class="contador__cifra">
           <h2 id="contador-t" class="rotulo">Comprobado</h2>
-          <p class="contador__numero">{total}</p>
+          <p class="contador__numero" data-contador={suma}>
+            <span class="solo-lector">{total}</span>
+            <span class="contador__fantasma" aria-hidden="true">{total}</span>
+            <span class="contador__vivo" aria-hidden="true">{total}</span>
+          </p>
           <p class="contador__texto">pruebas automatizadas en mis {desglose.length === 5 ? "cinco" : desglose.length} proyectos.</p>
         </div>
         <dl class="mono contador__desglose">
@@ -210,14 +216,16 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
       <section id="proyectos" class="piezas" aria-label="Proyectos">
         {
           proyectos.map((p, i) => (
-            <article id={p.id} class:list={["pieza envoltorio", { "pieza--derecha": i % 2 === 1 }]} aria-labelledby={`${p.id}-t`}>
-              <header class="pieza__cabeza">
-                <span class="pieza__n" aria-hidden="true">{tres(i + 1)}</span>
-                <h2 id={`${p.id}-t`} class="titular pieza__nombre">{p.nombre}</h2>
+            <article id={p.id} class:list={["pieza envoltorio lejos", { "pieza--derecha": i % 2 === 1 }]} aria-labelledby={`${p.id}-t`}>
+              <header class="pieza__cabeza revela">
+                <span class="pieza__n" aria-hidden="true" style={`view-transition-name: numero-${p.id}`}>{tres(i + 1)}</span>
+                <h2 id={`${p.id}-t`} class="titular pieza__nombre" style={`view-transition-name: nombre-${p.id}`}>{p.nombre}</h2>
                 <p class="mono pieza__etiqueta">{p.etiqueta}</p>
               </header>
-              <div class="pieza__escenario">
-                <Anillo id={p.id} texto={textoAnillo(p)} sentido={i % 2 === 1 ? "antihorario" : "horario"} />
+              <div class="pieza__escenario revela-escala">
+                <div class="pieza__giro">
+                  <Anillo id={p.id} texto={textoAnillo(p)} sentido={i % 2 === 1 ? "antihorario" : "horario"} />
+                </div>
                 {p.demo === "video" && p.video && (
                   <figure class="pieza__centro pieza__centro--video" data-pieza-video>
                     <video
@@ -264,7 +272,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
                   </p>
                 )}
               </div>
-              <footer class="pieza__pie">
+              <footer class="pieza__pie revela">
                 <div class="pieza__texto">
                   <p>{p.resumen}</p>
                   {!paginas[p.id] && p.detalle.map((d) => <p class="pieza__detalle">{d}</p>)}
@@ -295,11 +303,11 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
         </div>
       </div>
 
-      <section id="fuera" class="fuera papel" aria-labelledby="fuera-t">
+      <section id="fuera" class="fuera papel lejos" aria-labelledby="fuera-t">
         <Image class="fuera__tinta" src={tintaEstallido} alt="" widths={[800, 1376]} sizes="100vw" loading="lazy" decoding="async" />
         <div class="envoltorio">
-          <h2 id="fuera-t" class="titular fuera__titulo">Fuera del código</h2>
-          <ul class="fuera__lista">
+          <h2 id="fuera-t" class="titular fuera__titulo revela">Fuera del código</h2>
+          <ul class="fuera__lista revela">
             {
               fueraDelCodigo.map((f) => (
                 <li>
@@ -313,8 +321,8 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
         </div>
       </section>
 
-      <section id="sobre-mi" class="quien envoltorio" aria-labelledby="sobre-mi-t">
-        <div class="quien__texto">
+      <section id="sobre-mi" class="quien envoltorio lejos" aria-labelledby="sobre-mi-t">
+        <div class="quien__texto revela">
           <h2 id="sobre-mi-t" class="titular quien__titulo">Quién</h2>
           <p class="quien__resumen">{sobreMi}</p>
           <dl class="mono quien__datos">
@@ -328,7 +336,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
             }
           </dl>
         </div>
-        <div id="experiencia" class="trayectoria">
+        <div id="experiencia" class="trayectoria revela">
           <h3 class="rotulo">Trayectoria</h3>
           <ol class="trayectoria__lista">
             {
@@ -379,9 +387,9 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
         </div>
       </section>
 
-      <section id="otros" class="otros-proyectos envoltorio" aria-labelledby="otros-t">
+      <section id="otros" class="otros-proyectos envoltorio lejos" aria-labelledby="otros-t">
         <h2 id="otros-t" class="rotulo">Otros proyectos</h2>
-        <ul class="otros">
+        <ul class="otros revela">
           {
             otrosProyectos.map((o) => (
               <li id={o.id}>
@@ -469,6 +477,38 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
       { threshold: 0.25 },
     ).observe(video);
   });
+
+  // Contador: al verlo, cuenta desde 0 hasta su cifra. El fantasma reserva el ancho (no se mueve nada) y los
+  // lectores de pantalla leen la cifra de verdad, que no cambia.
+  const contador = document.querySelector<HTMLElement>("[data-contador]");
+  const vivo = contador?.querySelector<HTMLElement>(".contador__vivo");
+  if (contador && vivo && !quieto) {
+    const hasta = Number(contador.dataset.contador);
+    const formato = new Intl.NumberFormat("es-ES", { useGrouping: "always" });
+    // Sin medir nada al cargar: el primer aviso del observador dice si empieza fuera de la pantalla (entonces se
+    // pone a 0 y cuenta al llegar) o ya a la vista (entonces se queda como está).
+    let primero = true;
+    new IntersectionObserver(
+      ([e], o) => {
+        if (primero) {
+          primero = false;
+          if (e.isIntersecting) return o.disconnect();
+          vivo.textContent = "0";
+          return;
+        }
+        if (!e.isIntersecting) return;
+        o.disconnect();
+        const inicio = performance.now();
+        const paso = (ahora: number) => {
+          const t = Math.min(1, (ahora - inicio) / 1400);
+          vivo.textContent = formato.format(Math.round(hasta * (1 - Math.pow(1 - t, 3))));
+          if (t < 1) requestAnimationFrame(paso);
+        };
+        requestAnimationFrame(paso);
+      },
+      { threshold: 0.5 },
+    ).observe(contador);
+  }
 
   // Charla del asistente: al llegar a ella, las líneas salen una a una. Ocupan su sitio desde el principio.
   document.querySelectorAll<HTMLElement>("[data-charla]").forEach((charla) => {
@@ -672,7 +712,6 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     height: 100%;
     object-fit: cover;
     opacity: 0.12;
-    filter: grayscale(1) contrast(1.3) blur(6px);
     pointer-events: none;
   }
 
@@ -808,11 +847,21 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
   }
 
   .contador__numero {
+    display: grid;
     margin-top: 0.75rem;
     font-family: var(--display);
     font-size: clamp(7rem, 23vw, 20.5rem);
     line-height: 0.82;
     color: var(--blanco);
+  }
+
+  .contador__fantasma,
+  .contador__vivo {
+    grid-area: 1 / 1;
+  }
+
+  .contador__fantasma {
+    visibility: hidden;
   }
 
   .contador__texto {
@@ -884,6 +933,31 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     width: min(48rem, 96vw);
     aspect-ratio: 1;
     margin-top: 0.5rem;
+  }
+
+  /* Al pasar el ratón por la pieza, su anillo da un acelerón y se pone rojo. Gira el envoltorio, no el texto. */
+  .pieza__giro {
+    position: absolute;
+    inset: 0;
+    transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pieza__giro :global(text) {
+    transition: fill 400ms ease;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .pieza:hover .pieza__giro {
+      transform: rotate(140deg);
+    }
+
+    .pieza--derecha:hover .pieza__giro {
+      transform: rotate(-140deg);
+    }
+
+    .pieza:hover .pieza__giro :global(text) {
+      fill: var(--acento);
+    }
   }
 
   .pieza__escenario::before {

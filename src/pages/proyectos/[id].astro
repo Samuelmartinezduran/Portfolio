@@ -1,8 +1,14 @@
 ---
-// Página de cada proyecto: la misma cabecera, demostración y cifras que en la portada, y después todo el
-// detalle (qué hace, cómo funciona, cómo está hecho, decisiones, calidad, límites y cómo probarlo).
+// Página de cada proyecto: cabecera a todo el ancho sobre tinta, con su cifra principal dentro de un anillo que
+// gira; la demostración, las cifras y el índice; una cinta con su stack; todo el detalle (qué hace, cómo
+// funciona, cómo está hecho, decisiones, calidad, límites y cómo probarlo) y el siguiente proyecto a pantalla
+// completa.
 // El contenido está en src/data/paginas.ts y sale de los repositorios. Ver el ADR «Páginas de proyecto».
+import { Image } from "astro:assets";
 import Pagina from "../../layouts/Pagina.astro";
+import Anillo from "../../components/Anillo.astro";
+import tintaLateral from "../../assets/tinta/tinta-lateral.webp";
+import tintaEstallido from "../../assets/tinta/tinta-estallido.webp";
 import Contacto from "../../components/Contacto.astro";
 import Ventana from "../../components/Ventana.astro";
 import Cabecera from "../../components/proyecto/Cabecera.astro";
@@ -65,6 +71,10 @@ const secciones = [
 ];
 const titulo = (sid: string) => secciones.find((s) => s.id === sid)!.titulo;
 const dosCifras = (n: number) => String(n).padStart(2, "0");
+// La cifra principal, dentro del anillo de la cabecera, y el texto que gira a su alrededor.
+const destacada = pagina.cifras[0];
+const textoAnillo = [p.nombre, ...pagina.cifras.slice(1).map((c) => `${c.valor} ${c.texto}`)].join(" ● ").toUpperCase();
+const cinta = p.stack.map((t) => t.replace(/ \(.*\)$/, ""));
 
 // Consola de «Pruébalo»: cada orden con su $ y los comentarios en gris. Se monta como texto para que el <pre>
 // no recoja los saltos de línea del marcado.
@@ -83,34 +93,56 @@ const consola = pagina.pruebalo.comandos
   <div class="web">
     <Ventana ruta={`/proyectos/${id}`} />
 
-    <main id="contenido" class="detalle-proyecto">
-      <nav class="mono migas" aria-label="Migas de pan">
-        <a href="/">inicio</a>
-        <span aria-hidden="true">/</span>
-        <a href={`/#${id}`}>proyectos</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{id}</span>
-      </nav>
+    <main id="contenido">
+      <section class="cabeza-proyecto" aria-labelledby={`${id}-t`}>
+        <Image class="tinta cabeza-proyecto__tinta" src={tintaLateral} alt="" widths={[800, 1376]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />
+        <div class="envoltorio cabeza-proyecto__dentro">
+          <nav class="mono migas" aria-label="Migas de pan">
+            <a href="/">inicio</a>
+            <span aria-hidden="true">/</span>
+            <a href={`/#${id}`}>proyectos</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{id}</span>
+          </nav>
+          <div class="cabeza-proyecto__fila">
+            <Cabecera id={id} nombre={p.nombre} etiqueta={p.etiqueta} indice={indice + 1} total={proyectos.length} nivel={1}>
+              <p class="cabecera__resumen">{p.resumen}</p>
+            </Cabecera>
+            <div class="destacada" aria-hidden="true">
+              <Anillo id={`destacada-${id}`} texto={textoAnillo} />
+              <p class="destacada__cifra">
+                <span class="destacada__valor">{destacada.valor}</span>
+                <span class="mono destacada__texto">{destacada.texto}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <div class="arranque">
-        <Cabecera id={id} nombre={p.nombre} etiqueta={p.etiqueta} indice={indice + 1} total={proyectos.length} nivel={1}>
-          <p class="cabecera__resumen">{p.resumen}</p>
-        </Cabecera>
-        <Demo proyecto={p} />
-        <Cifras datos={pagina.cifras} />
-
-      <nav class="mono indice" aria-label="En esta página">
-        {
-          secciones.map((s, i) => (
-            <a href={`#${s.id}`}>
-              <span aria-hidden="true">{dosCifras(i + 1)}</span> {s.titulo}
-            </a>
-          ))
-        }
-      </nav>
+      <div class="detalle-proyecto">
+        <div class="arranque revela">
+          <Demo proyecto={p} />
+          <Cifras datos={pagina.cifras} />
+          <nav class="mono indice" aria-label="En esta página">
+            {
+              secciones.map((s, i) => (
+                <a href={`#${s.id}`}>
+                  <span aria-hidden="true">{dosCifras(i + 1)}</span> {s.titulo}
+                </a>
+              ))
+            }
+          </nav>
+        </div>
       </div>
 
-      <section id="que-hace" class="seccion" aria-labelledby="que-hace-t">
+      <div class="cinta cinta--papel" aria-hidden="true">
+        <div class="cinta__pista">
+          {[0, 1, 2].map(() => <span>{cinta.map((t) => <>{t} <i>●</i> </>)}</span>)}
+        </div>
+      </div>
+
+      <div class="detalle-proyecto">
+      <section id="que-hace" class="seccion revela" aria-labelledby="que-hace-t">
         <div class="seccion__rotulo">
           <p class="mono seccion__n" aria-hidden="true">01</p>
           <h2 id="que-hace-t">{titulo("que-hace")}</h2>
@@ -176,7 +208,7 @@ const consola = pagina.pruebalo.comandos
         </div>
       </section>
 
-      <section id="como-funciona" class="seccion" aria-labelledby="como-funciona-t">
+      <section id="como-funciona" class="seccion revela" aria-labelledby="como-funciona-t">
         <div class="seccion__rotulo">
           <p class="mono seccion__n" aria-hidden="true">02</p>
           <h2 id="como-funciona-t">{titulo("como-funciona")}</h2>
@@ -196,7 +228,7 @@ const consola = pagina.pruebalo.comandos
         </ol>
       </section>
 
-      <section id="como-esta-hecho" class="seccion" aria-labelledby="como-esta-hecho-t">
+      <section id="como-esta-hecho" class="seccion revela" aria-labelledby="como-esta-hecho-t">
         <div class="seccion__rotulo">
           <p class="mono seccion__n" aria-hidden="true">03</p>
           <h2 id="como-esta-hecho-t">{titulo("como-esta-hecho")}</h2>
@@ -217,7 +249,7 @@ const consola = pagina.pruebalo.comandos
         </div>
       </section>
 
-      <section id="decisiones" class="seccion" aria-labelledby="decisiones-t">
+      <section id="decisiones" class="seccion revela" aria-labelledby="decisiones-t">
         <div class="seccion__rotulo">
           <p class="mono seccion__n" aria-hidden="true">04</p>
           <h2 id="decisiones-t">{titulo("decisiones")}</h2>
@@ -246,7 +278,7 @@ const consola = pagina.pruebalo.comandos
         </ol>
       </section>
 
-      <section id="calidad" class="seccion" aria-labelledby="calidad-t">
+      <section id="calidad" class="seccion revela" aria-labelledby="calidad-t">
         <div class="seccion__rotulo">
           <p class="mono seccion__n" aria-hidden="true">05</p>
           <h2 id="calidad-t">{titulo("calidad")}</h2>
@@ -282,7 +314,7 @@ const consola = pagina.pruebalo.comandos
         </div>
       </section>
 
-      <section id="limites" class="seccion" aria-labelledby="limites-t">
+      <section id="limites" class="seccion revela" aria-labelledby="limites-t">
         <div class="seccion__rotulo">
           <p class="mono seccion__n" aria-hidden="true">06</p>
           <h2 id="limites-t">{titulo("limites")}</h2>
@@ -293,7 +325,7 @@ const consola = pagina.pruebalo.comandos
         </ul>
       </section>
 
-      <section id="pruebalo" class="seccion" aria-labelledby="pruebalo-t">
+      <section id="pruebalo" class="seccion revela" aria-labelledby="pruebalo-t">
         <div class="seccion__rotulo">
           <p class="mono seccion__n" aria-hidden="true">07</p>
           <h2 id="pruebalo-t">{titulo("pruebalo")}</h2>
@@ -316,22 +348,30 @@ const consola = pagina.pruebalo.comandos
         </div>
       </section>
 
+      </div>
+
+      <div class="cinta cinta--roja" aria-hidden="true">
+        <div class="cinta__pista">
+          {[0, 1].map(() => <span>Sin magia ● Todo comprobado ● Sin magia ● Todo comprobado ● Sin magia ● Todo comprobado ●</span>)}
+        </div>
+      </div>
+
       <nav class="siguiente" aria-label="Más proyectos">
-        <a class="mono siguiente__volver" href={`/#${id}`}>← Volver a la colección</a>
-        {
-          siguiente && siguiente.id !== id && (
-            <a class="siguiente__proyecto" href={`/proyectos/${siguiente.id}/`}>
-              <span class="mono">Siguiente pieza</span>
-              <strong>
-                {siguiente.nombre}
-                <span class="rojo" aria-hidden="true">
-                  {" "}
-                  →
-                </span>
-              </strong>
-            </a>
-          )
-        }
+        <Image class="tinta siguiente__tinta" src={tintaEstallido} alt="" widths={[800, 1376]} sizes="100vw" loading="lazy" decoding="async" />
+        <div class="envoltorio siguiente__dentro revela">
+          {
+            siguiente && siguiente.id !== id && (
+              <a class="siguiente__proyecto" href={`/proyectos/${siguiente.id}/`}>
+                <span class="rotulo">Siguiente proyecto</span>
+                <strong class="titular">
+                  {siguiente.nombre}
+                  <span class="rojo" aria-hidden="true">→</span>
+                </strong>
+              </a>
+            )
+          }
+          <a class="mono siguiente__volver" href={`/#${id}`}>← Volver a la portada</a>
+        </div>
       </nav>
     </main>
 
@@ -340,10 +380,83 @@ const consola = pagina.pruebalo.comandos
 </Pagina>
 
 <style>
+  /* Cabecera a todo el ancho, sobre tinta, con la cifra principal dentro de su anillo. */
+  .cabeza-proyecto {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cabeza-proyecto :global(.cabeza-proyecto__tinta) {
+    opacity: 0.4;
+  }
+
+  .cabeza-proyecto::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 35%;
+    background: linear-gradient(to bottom, rgb(17 17 18 / 0), var(--grafito));
+    pointer-events: none;
+  }
+
+  .cabeza-proyecto__dentro {
+    position: relative;
+    z-index: 1;
+    padding-block: 0.5rem clamp(3rem, 6vw, 5rem);
+  }
+
+  .cabeza-proyecto__fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem 3rem;
+  }
+
+  .cabeza-proyecto__fila > :global(.cabecera) {
+    flex: 999 1 34rem;
+    min-width: 0;
+  }
+
+  .destacada {
+    position: relative;
+    flex: 1 1 18rem;
+    max-width: 26rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  .destacada__cifra {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .destacada__valor {
+    font-family: var(--display);
+    font-size: clamp(4.5rem, 9vw, 7.5rem);
+    line-height: 0.85;
+    color: var(--acento);
+  }
+
+  .destacada__texto {
+    max-width: 11rem;
+    font-size: 0.8125rem;
+    color: var(--texto-2-oscuro);
+  }
+
   .detalle-proyecto {
     max-width: calc(var(--contenedor) + 2 * var(--margen));
     margin-inline: auto;
-    padding: 0.5rem var(--margen) 2rem;
+    padding: 0 var(--margen) 2rem;
+  }
+
+  .cinta--papel {
+    margin-block: clamp(2rem, 4vw, 3rem) 0;
   }
 
   .arranque {
@@ -406,17 +519,21 @@ const consola = pagina.pruebalo.comandos
   }
 
   .seccion__n {
-    font-size: 0.8125rem;
+    font-family: var(--display);
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    line-height: 0.9;
     color: var(--acento);
   }
 
   .seccion__rotulo h2 {
     margin-top: 0.25rem;
-    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+    font-weight: 400;
+    line-height: 0.92;
+    text-transform: uppercase;
     text-wrap: balance;
+    color: var(--blanco);
   }
 
   .seccion__nota {
@@ -652,12 +769,15 @@ const consola = pagina.pruebalo.comandos
 
   .flujo__n {
     font-size: 0.75rem;
-    color: var(--comentario);
+    color: var(--acento);
   }
 
   .flujo__nombre {
-    font-size: 1rem;
+    font-family: var(--display);
+    font-size: 1.75rem;
     font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
     color: var(--blanco);
   }
 
@@ -710,28 +830,32 @@ const consola = pagina.pruebalo.comandos
     gap: 0;
   }
 
+  /* Cada decisión, un bloque grande: su número en Anton y en rojo, y el titular en mayúsculas. */
   .decisiones li {
     display: grid;
-    gap: 0.75rem;
-    padding-block: 1.75rem;
-    border-top: 1px solid var(--borde-oscuro);
+    gap: 0.875rem;
+    padding-block: 2.5rem;
   }
 
   .decisiones li:first-child {
     padding-top: 0;
-    border-top: 0;
   }
 
   .decisiones__n {
-    font-size: 0.75rem;
+    font-family: var(--display);
+    font-size: clamp(3.5rem, 6vw, 5rem);
+    line-height: 0.85;
     color: var(--acento);
   }
 
   .decisiones h3 {
-    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    font-family: var(--display);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--blanco);
   }
 
   .decisiones li > p {
@@ -801,51 +925,60 @@ const consola = pagina.pruebalo.comandos
   }
 
   /* Siguiente proyecto, enorme en Anton. */
+  /* Siguiente proyecto, a pantalla completa sobre tinta. */
   .siguiente {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 2rem;
-    margin-top: clamp(3rem, 7vw, 5rem);
-    padding-block: clamp(2rem, 5vw, 4rem);
+    position: relative;
+    overflow: hidden;
   }
 
-  .siguiente__volver,
+  .siguiente :global(.siguiente__tinta) {
+    opacity: 0.3;
+  }
+
+  .siguiente__dentro {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2rem;
+    min-height: min(36rem, 75vh);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
   .siguiente__proyecto {
-    background: var(--grafito);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    text-decoration: none;
+  }
+
+  .siguiente__proyecto strong {
+    font-size: clamp(4rem, 13vw, 12rem);
+    line-height: 0.85;
+  }
+
+  .siguiente__proyecto strong span {
+    display: inline-block;
+    margin-left: 0.15em;
+    font-family: var(--sans);
+    font-size: 0.5em;
+    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .siguiente__proyecto:hover strong span {
+    transform: translateX(0.2em);
   }
 
   .siguiente__volver {
-    padding: 0.625rem 0.75rem;
+    padding-block: 0.625rem;
     font-size: 0.875rem;
     color: var(--texto-2-oscuro);
   }
 
-  .siguiente__proyecto {
-    display: grid;
-    gap: 0.375rem;
-    padding: 0.75rem 1rem;
-    text-align: right;
-    text-decoration: none;
-  }
-
-  .siguiente__proyecto span.mono {
-    font-size: 0.8125rem;
-    color: var(--acento);
-  }
-
-  .siguiente__proyecto strong {
-    font-family: var(--display);
-    font-size: clamp(3rem, 8vw, 6.5rem);
-    font-weight: 400;
-    line-height: 0.9;
-    text-transform: uppercase;
-  }
-
-  .siguiente__proyecto:hover strong {
-    text-decoration: underline;
-    text-decoration-color: var(--acento);
-    text-decoration-thickness: 2px;
+  @media (prefers-reduced-motion: reduce) {
+    .siguiente__proyecto strong span {
+      transition: none;
+    }
   }
 </style>
