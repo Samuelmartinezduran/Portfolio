@@ -305,10 +305,11 @@ export const temas = ["Python", "TypeScript", "Desarrollo web", "Agentes de IA",
 
 /**
  * «Fuera del código»: un poco de lo que hay detrás. `valor: null` es un hueco pendiente: se ve como «[pendiente]»
- * en la rama de prueba y hay que rellenarlo antes de publicar. Nada del LoL ni de anime (decisión suya, 13/12/2026).
+ * en la rama de prueba y hay que rellenarlo antes de publicar. Nada del LoL (decisión suya, 13/12/2026); la serie la
+ * eligió él: Black Clover.
  */
 export const fueraDelCodigo: { etiqueta: string; valor: string | null; texto: string }[] = [
   { etiqueta: "Suena ahora", valor: null, texto: "Lo que suene en Spotify, en directo (falta conectarlo)." },
-  { etiqueta: "Viendo", valor: null, texto: "La serie que tenga empezada." },
+  { etiqueta: "Viendo", valor: "Black Clover", texto: "La serie que tengo empezada ahora mismo." },
   { etiqueta: "Equipo", valor: "Wooting 60HE+", texto: "Teclado analógico y una Radeon RX 7800 XT." },
 ];
