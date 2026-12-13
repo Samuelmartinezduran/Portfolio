@@ -528,16 +528,22 @@ const tarjeta = await pagina.$eval("[data-sonando]", (e) => ({
   sonando: e.classList.contains("fuera__vivo--sonando"),
   completo: e.querySelector("[data-sonando-titulo]").title,
   escuchar: !e.querySelector("[data-sonando-escuchar]").hidden && e.querySelector("[data-sonando-escuchar]").getAttribute("href"),
+  // Pautas de Spotify: su logo completo junto a sus datos, como mínimo 70 px de ancho.
+  logo: (() => {
+    const l = e.querySelector(".fuera__logo");
+    return l && l.alt === "Spotify" && l.complete && l.naturalWidth > 0 && l.getBoundingClientRect().width >= 70;
+  })(),
 }));
 comprobar(
-  "«Suena ahora» enseña lo que suena, con el título entero al pasar el ratón y «Escuchar en Spotify»",
+  "«Suena ahora» enseña lo que suena, con el título entero al pasar el ratón, «Escuchar en Spotify» y su logo",
   tarjeta.titulo === SONANDO_PRUEBA.titulo &&
     tarjeta.enlace === SONANDO_PRUEBA.url &&
     tarjeta.artista === SONANDO_PRUEBA.artista &&
     tarjeta.etiqueta === "Suena ahora" &&
     tarjeta.sonando &&
     tarjeta.completo === `${SONANDO_PRUEBA.titulo} · ${SONANDO_PRUEBA.artista}` &&
-    tarjeta.escuchar === SONANDO_PRUEBA.url,
+    tarjeta.escuchar === SONANDO_PRUEBA.url &&
+    tarjeta.logo,
   JSON.stringify(tarjeta),
 );
 

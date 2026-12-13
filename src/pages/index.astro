@@ -28,6 +28,9 @@ import {
   sobreMi,
 } from "../data/perfil";
 import { VERCEL_ENV } from "astro:env/server";
+// Logo completo oficial de Spotify, en negro para fondo claro, sin tocar (pautas de diseño de Spotify; viene de
+// developer.spotify.com/documentation/design). Como imagen y no incrustado: su <style> no se mezcla con la página.
+import logoSpotify from "../assets/marcas/spotify-logo-negro.svg?url";
 import { gaActivo } from "../lib/analitica";
 import { nodosProyecto } from "../lib/esquema";
 
@@ -332,7 +335,15 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
                     </p>
                     {/* Pautas de Spotify: su logo junto a lo que viene de Spotify y un enlace para escucharlo allí. */}
                     <p class="fuera__spotify">
-                      <span class="mono fuera__marca">Spotify</span>
+                      <img
+                        class="fuera__logo"
+                        src={logoSpotify}
+                        alt="Spotify"
+                        width="88"
+                        height="24"
+                        loading="lazy"
+                        decoding="async"
+                      />
                       <a class="mono fuera__escuchar" data-sonando-escuchar hidden>
                         Escuchar en Spotify<span aria-hidden="true"> ↗</span>
                       </a>
@@ -1287,18 +1298,20 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
   }
 
   /* Fila de Spotify: su marca y «Escuchar en Spotify». Ocupa su alto desde el principio (sin saltos). */
+  /* El logo, a 88 × 24 px: por encima de los 70 px de ancho mínimo, con el icono por encima de los 21 px, y con
+     su zona libre (medio icono, 12 px) alrededor. */
   .fuera__spotify {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    min-height: 1.3125rem;
-    margin: 0.875rem 0 0;
+    gap: 1rem;
+    min-height: 1.5rem;
+    margin: 1rem 0 0;
   }
 
-  .fuera__marca {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .fuera__logo {
+    display: block;
+    width: 88px;
+    height: 24px;
   }
 
   .fuera__escuchar {

@@ -44,6 +44,7 @@ npm run prueba:navegador   # 71 pruebas en Edge o Chrome (ver «Pruebas»)
 | Texturas de tinta (generadas con Nano Banana 3) | `src/assets/tinta/` |
 | «Fuera del código» (serie, música y equipo) | `fueraDelCodigo` en `src/data/perfil.ts` |
 | Lo que suena en Spotify (la tarjeta «Suena ahora») | `api/sonando.js` (función de Vercel) y `herramientas/spotify-token.mjs` |
+| Logo de Spotify (oficial, sin tocar: `Full_Logo_Black_RGB.svg` del paquete de sus pautas de diseño) | `src/assets/marcas/spotify-logo-negro.svg` |
 | Anton y el kanji recortados, con su licencia OFL | `src/assets/fuentes/` |
 | Redirecciones de las páginas antiguas y caché | `vercel.json` |
 
@@ -107,8 +108,10 @@ Resumen propio de sus pautas para apps de nivel Personal
 - Caché mínima: 30-60 s en la CDN de Vercel. Un 429 se guarda lo que diga `Retry-After` y, si es
   `QUOTA_EXCEEDED`, no se reintenta hasta entonces. Ante 401, 403 o 429 deja de llamar a Spotify, la tarjeta
   dice «No disponible» y los registros de Vercel explican la causa probable.
-- Lo que viene de Spotify va con su logo (en negro sobre el papel, como mínimo 70 px) y enlazado a Spotify; el
-  título se puede cortar, pero se lee entero al pasar el ratón. Nada de Spotify se usa para entrenar modelos.
+- Lo que viene de Spotify va con su logo completo oficial (en negro sobre el papel, a 88 × 24 px: más de los 70 px
+  de mínimo, con el icono por encima de 21 px y medio icono libre alrededor; el archivo no se modifica) y enlazado
+  a Spotify; el título se puede cortar, pero se lee entero al pasar el ratón. Nada de Spotify se usa para entrenar
+  modelos.
 
 ## Pruebas
 
