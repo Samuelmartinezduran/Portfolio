@@ -162,16 +162,12 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
               Desarrollador web en {persona.ciudad}. Python y TypeScript. {cuantas} proyectos hechos de principio a fin y
               sin magia: cada cifra de esta web sale de sus pruebas.
             </p>
-            <p class="mono pista" data-pista>
-              Pulsa <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> para moverte o <kbd>Ctrl</kbd> <kbd>K</kbd> para todo lo
-              demás.
-            </p>
           </div>
           <div class="portada__kanji" aria-hidden="true">
             <Anillo id="kanji" texto="SIN MAGIA ● TODO COMPROBADO" lado={400} radio={180} aro={0} tamanoLetra={15} letra="mono" />
             <Anillo
               id="kanji-2"
-              texto="HANMAHŌ · ANTIMAGIA"
+              texto="HANMAHŌ · SIN MAGIA"
               lado={400}
               radio={140}
               aro={158}
@@ -922,16 +918,11 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     margin-left: 0.375rem;
   }
 
-  /* Sin teclado físico, o con los atajos desactivados, no hay atajos que enseñar. */
+  /* Sin teclado físico no hay atajos que enseñar. */
   @media (hover: none) {
-    .pista,
     .comandos kbd {
       display: none;
     }
-  }
-
-  .web[data-atajos="no"] .pista {
-    display: none;
   }
 
   /* Portada */
@@ -1014,11 +1005,6 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     max-width: 34rem;
     font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
     line-height: 1.55;
-  }
-
-  .pista {
-    font-size: 0.8125rem;
-    color: var(--comentario);
   }
 
   .portada__kanji {

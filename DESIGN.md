@@ -26,7 +26,8 @@ De arriba abajo, la portada es:
 
 1. El nombre, SAMUEL MARTÍNEZ, en letras que caen y se quedan amontonadas (la Í en rojo), sobre tinta y una captura
    de Deep Prep oscurecida y desenfocada. Al lado, 反魔法 dibujándose trazo a trazo dentro de dos anillos de texto
-   que giran en sentidos contrarios. El h1 es el nombre completo, en Inter, debajo.
+   que giran en sentidos contrarios: «SIN MAGIA ● TODO COMPROBADO» y, en rojo, «HANMAHŌ · SIN MAGIA» (en la web no
+   pone «antimagia»: no le gusta como texto). El h1 es el nombre completo, en Inter, debajo.
 2. Una cinta de papel inclinada con las tecnologías, desplazándose.
 3. El contador: todas las pruebas automatizadas de los cinco proyectos (se suman de los datos), con su desglose.
 4. Cada proyecto como pieza en el centro, con sus cifras girando alrededor: el vídeo de Deep Prep, la llamada del
@@ -51,7 +52,8 @@ Reglas:
 - La lectura no depende del adorno: los anillos, la tinta, las letras caídas y el kanji son `aria-hidden`, y lo que
   dicen está en el texto. Sin JavaScript o con movimiento reducido se ve todo quieto y entero.
 - La paleta de comandos (Ctrl/Cmd+K) y los atajos (1, 2, 3, C, G, L) siguen; los de una tecla se desactivan desde
-  la paleta.
+  la paleta. Se anuncian solo en el botón «Ctrl K comandos» de la barra, arriba a la derecha (la paleta enseña la
+  tecla de cada atajo); debajo del nombre no hay ninguna pista.
 
 ## Sistema visual
 
