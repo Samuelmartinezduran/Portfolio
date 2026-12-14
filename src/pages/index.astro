@@ -593,8 +593,11 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
   }
 
   // Suena ahora: mientras la tarjeta está a la vista y la pestaña abierta, pregunta a api/sonando.js lo que suena en
-  // Spotify (o lo último que sonó) cada 20 s, o justo cuando acaba la canción que suena si eso llega antes. Fuera de
-  // la vista o con la pestaña en segundo plano no pregunta. Solo en Vercel; si falla, se queda el texto fijo.
+  // Spotify (o lo último que sonó) justo cuando caduca la respuesta en la CDN de Vercel (cada 3 s, FRESCO en la
+  // función), así que un cambio de canción o una pausa se ven en unos 3 s. Al volver a la pestaña o a la ventana
+  // pregunta al momento. Si nadie toca la página en 10 min, pregunta cada 30 s (y cuando acaba la canción), hasta que
+  // se vuelve a mover. Fuera de la vista o con la pestaña en segundo plano no pregunta. Solo en Vercel; si falla, se
+  // queda el texto fijo.
   const sonando = document.querySelector<HTMLElement>("[data-sonando]");
   if (sonando) {
     type Sonando = { estado: string; titulo?: string; artista?: string; url?: string | null; cambia?: number };
@@ -603,17 +606,24 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     const etiqueta = sonando.querySelector("[data-sonando-etiqueta]")!;
     const escuchar = sonando.querySelector<HTMLAnchorElement>("[data-sonando-escuchar]")!;
     const fijos = { titulo: titulo.textContent, texto: texto.textContent, etiqueta: etiqueta.textContent };
+    const FRESCO = 3_000; // Lo que la CDN guarda la respuesta (FRESCO en api/sonando.js, en milisegundos).
+    const QUIETA = 10 * 60_000; // Sin tocar la página este tiempo, se pregunta cada DESPACIO.
+    const DESPACIO = 30_000;
     let visible = false;
     let temporizador = 0;
     let ultimaPeticion = 0;
+    let ultimoMovimiento = Date.now();
     let pintado = "";
+    let cancion = "";
 
     const pintar = (d: Sonando) => {
       if (d.estado === "sin-configurar") return;
       const clave = `${d.estado}|${d.titulo ?? ""}|${d.artista ?? ""}`;
       if (clave === pintado) return;
-      const habia = pintado !== "";
+      // Solo cambiar de canción hace entrar el título de nuevo; pausar o reanudar la misma, no.
+      const habia = cancion !== "" && cancion !== `${d.titulo ?? ""}|${d.artista ?? ""}`;
       pintado = clave;
+      cancion = `${d.titulo ?? ""}|${d.artista ?? ""}`;
       if (d.estado === "no-disponible") {
         // Pautas de Spotify: si no responde, se dice claro en vez de fallar en silencio.
         titulo.textContent = "No disponible";
@@ -651,28 +661,34 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     };
 
     const seguir = () => visible && document.visibilityState === "visible";
+    const quieta = () => Date.now() - ultimoMovimiento > QUIETA;
     const pedir = async () => {
       window.clearTimeout(temporizador);
       ultimaPeticion = Date.now();
-      let espera = 20_000;
+      let espera = quieta() ? DESPACIO : FRESCO;
       try {
         const r = await fetch(sonando.dataset.sonando!, { cache: "no-store" });
         const d = (await r.json()) as Sonando;
         pintar(d);
         if (d.estado === "no-disponible") espera = 60_000;
-        else if (d.cambia) espera = Math.min(espera, Math.max(3_000, d.cambia - Date.now() + 1_500));
+        else {
+          // La CDN dice cuántos segundos lleva guardada la respuesta (Age): se vuelve a preguntar justo al caducar.
+          const edad = (Number(r.headers.get("age")) || 0) * 1000;
+          if (espera === FRESCO) espera = Math.max(1_000, FRESCO - edad + 300);
+          if (d.cambia) espera = Math.min(espera, Math.max(1_000, d.cambia - Date.now() + 1_000));
+        }
       } catch {
         espera = 60_000; // Sin conexión: se queda lo que había y se vuelve a probar en un minuto.
       }
       if (seguir()) temporizador = window.setTimeout(pedir, espera);
     };
-    // Al volver a la vista o a la pestaña: pregunta ya, salvo que acabe de hacerlo.
+    // Al volver a la vista, a la pestaña o a la ventana: pregunta ya, salvo que acabe de hacerlo.
     const retomar = () => {
       window.clearTimeout(temporizador);
       if (!seguir()) return;
       const desde = Date.now() - ultimaPeticion;
-      if (desde > 5_000) pedir();
-      else temporizador = window.setTimeout(pedir, 5_000 - desde);
+      if (desde > 1_000) pedir();
+      else temporizador = window.setTimeout(pedir, 1_000 - desde);
     };
     new IntersectionObserver(
       ([e]) => {
@@ -682,6 +698,19 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
       { rootMargin: "400px" },
     ).observe(sonando);
     document.addEventListener("visibilitychange", retomar);
+    // Volver a la ventana (por ejemplo, desde la app de Spotify) cuenta como moverse y pregunta al momento.
+    window.addEventListener("focus", () => {
+      ultimoMovimiento = Date.now();
+      retomar();
+    });
+    // Cualquier gesto despierta la tarjeta si se había quedado preguntando despacio.
+    const moverse = () => {
+      const estaba = quieta();
+      ultimoMovimiento = Date.now();
+      if (estaba) retomar();
+    };
+    for (const tipo of ["pointermove", "pointerdown", "keydown", "wheel", "scroll", "touchstart"])
+      window.addEventListener(tipo, moverse, { passive: true });
   }
 
   // Piezas: al mover el ratón por el escenario, la pieza central se inclina hacia el cursor (la CSS hace el zoom y

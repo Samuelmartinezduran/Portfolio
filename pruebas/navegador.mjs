@@ -46,9 +46,9 @@ const SONANDO_PRUEBA = {
   artista: "Grupo de prueba",
   url: "https://open.spotify.com/track/prueba",
 };
-// Para la prueba de «en directo» (apartado 18): la primera respuesta es una canción que acaba en 2,5 s; las
-// siguientes, otra. Fuera de esa prueba, siempre SONANDO_PRUEBA.
-let sonandoEnDirecto = false;
+// Lo que contesta ahora el /api/sonando simulado: la prueba «en directo» (apartado 18) lo cambia con la página abierta
+// para simular que se salta una canción o se pausa.
+let respuestaSonando = SONANDO_PRUEBA;
 let peticionesSonando = 0;
 const CAMBIADA = { estado: "sonando", titulo: "Otra canción", artista: "Otro grupo", url: "https://open.spotify.com/track/otra" };
 
@@ -57,12 +57,7 @@ const servidor = createServer((peticion, respuesta) => {
   if (ruta.replace(/\\/g, "/") === "/api/sonando") {
     respuesta.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
     peticionesSonando++;
-    const cuerpo = !sonandoEnDirecto
-      ? SONANDO_PRUEBA
-      : peticionesSonando === 1
-        ? { ...SONANDO_PRUEBA, cambia: Date.now() + 2500 }
-        : CAMBIADA;
-    respuesta.end(JSON.stringify(cuerpo));
+    respuesta.end(JSON.stringify(respuestaSonando));
     return;
   }
   let archivo = join(SALIDA, ruta);
@@ -579,8 +574,8 @@ comprobar(
     tarjeta.logo,
   JSON.stringify(tarjeta),
 );
-// En directo: cuando acaba la canción, la tarjeta vuelve a preguntar sola y enseña la siguiente, sin recargar.
-sonandoEnDirecto = true;
+// En directo: se salta la canción (sin que acabe la que sonaba) y luego se pausa, con la página abierta; la tarjeta
+// lo enseña sola, sin recargar, en unos 3 s (aquí no hay CDN, así que pregunta cada 3,3 s).
 peticionesSonando = 0;
 await pagina.goto(`${URL_BASE}?directo=1`, { waitUntil: "networkidle0" });
 await pagina.$eval("[data-sonando]", (e) => e.scrollIntoView({ block: "center" }));
@@ -588,20 +583,44 @@ await pagina
   .waitForFunction(() => document.querySelector("[data-sonando-titulo]")?.textContent === "Canción de prueba", { timeout: 5000 })
   .catch(() => {});
 const antes = await pagina.$eval("[data-sonando-titulo]", (e) => e.textContent);
+respuestaSonando = CAMBIADA;
+let desde = Date.now();
 await pagina
-  .waitForFunction(() => document.querySelector("[data-sonando-titulo]")?.textContent === "Otra canción", { timeout: 9000 })
+  .waitForFunction(() => document.querySelector("[data-sonando-titulo]")?.textContent === "Otra canción", { timeout: 8000 })
   .catch(() => {});
+const tardaSalto = Date.now() - desde;
 const despues = await pagina.$eval("[data-sonando]", (e) => ({
   titulo: e.querySelector("[data-sonando-titulo]").textContent,
   artista: e.querySelector("[data-sonando-texto]").textContent.trim(),
   enlace: e.querySelector("[data-sonando-escuchar]").getAttribute("href"),
   animada: e.classList.contains("fuera__vivo--cambia"),
 }));
-sonandoEnDirecto = false;
 comprobar(
-  "«Suena ahora» cambia sola de canción, sin recargar, cuando acaba la que suena",
-  antes === "Canción de prueba" && despues.titulo === "Otra canción" && despues.artista === "Otro grupo" && despues.enlace === CAMBIADA.url && despues.animada,
-  JSON.stringify({ antes, despues, peticionesSonando }),
+  "«Suena ahora» cambia sola de canción en unos 3 s al saltarla, sin recargar",
+  antes === "Canción de prueba" &&
+    despues.titulo === "Otra canción" &&
+    despues.artista === "Otro grupo" &&
+    despues.enlace === CAMBIADA.url &&
+    despues.animada &&
+    tardaSalto < 4500,
+  JSON.stringify({ antes, despues, tardaSalto, peticionesSonando }),
+);
+respuestaSonando = { ...CAMBIADA, estado: "ultima" };
+desde = Date.now();
+await pagina
+  .waitForFunction(() => document.querySelector("[data-sonando-etiqueta]")?.textContent === "Lo último que sonó", { timeout: 8000 })
+  .catch(() => {});
+const tardaPausa = Date.now() - desde;
+const pausada = await pagina.$eval("[data-sonando]", (e) => ({
+  titulo: e.querySelector("[data-sonando-titulo]").textContent,
+  etiqueta: e.querySelector("[data-sonando-etiqueta]").textContent,
+  ecualizador: e.classList.contains("fuera__vivo--sonando"),
+}));
+respuestaSonando = SONANDO_PRUEBA;
+comprobar(
+  "«Suena ahora» pasa a «Lo último que sonó» en unos 3 s al pausar, con la misma canción y el ecualizador quieto",
+  pausada.titulo === "Otra canción" && pausada.etiqueta === "Lo último que sonó" && !pausada.ecualizador && tardaPausa < 4500,
+  JSON.stringify({ pausada, tardaPausa }),
 );
 
 // 19. Anclas: las secciones de abajo no se dibujan hasta acercarse (content-visibility) y su altura es una
@@ -665,17 +684,21 @@ rmSync(SALIDA, { recursive: true, force: true });
 // error (401, 403, 429) deja de llamar a Spotify y la tarjeta dice que no está disponible; con 429 guarda la
 // respuesta lo que pida Retry-After (sin reintentar antes), como piden las pautas de Spotify para apps Personal.
 {
-  const { GET } = await import("../api/sonando.js");
+  // Cada caso carga la función de cero (el token guardado de uno no vale para el siguiente).
+  let carga = 0;
+  const cargar = async () => (await import(`../api/sonando.js?caso=${++carga}`)).GET;
   const fetchReal = globalThis.fetch;
   const entorno = { ...process.env };
   const pista = (n) => ({ name: `Canción ${n}`, artists: [{ name: "Grupo" }], external_urls: { spotify: `https://open.spotify.com/track/${n}` } });
   const error = (estado, extra = {}, cabeceras = {}) => [estado, { error: { status: estado, message: "x", ...extra } }, cabeceras];
   // [nombre, respuestas simuladas, estado esperado, título, caché esperada, llamadas a la API web]
   const casos = [
-    ["sonando", { ahora: [200, { is_playing: true, currently_playing_type: "track", progress_ms: 60_000, item: { ...pista("a"), duration_ms: 180_000 } }] }, "sonando", "Canción a", "s-maxage=15", 1],
-    ["en pausa", { ahora: [200, { is_playing: false, currently_playing_type: "track", item: pista("a") }], ultima: [200, { items: [{ track: pista("b") }] }] }, "ultima", "Canción b", "s-maxage=30, stale", 2],
-    ["pódcast", { ahora: [200, { is_playing: true, currently_playing_type: "episode", item: null }], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=30, stale", 2],
-    ["nada", { ahora: [204, null], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=30, stale", 2],
+    ["sonando", { ahora: [200, { is_playing: true, currently_playing_type: "track", progress_ms: 60_000, item: { ...pista("a"), duration_ms: 180_000 } }] }, "sonando", "Canción a", "s-maxage=3", 1],
+    // En pausa, la canción pausada (no la de recently-played) y sin preguntar nada más a Spotify.
+    ["en pausa", { ahora: [200, { is_playing: false, currently_playing_type: "track", item: pista("a") }], ultima: [200, { items: [{ track: pista("b") }] }] }, "ultima", "Canción a", "s-maxage=3", 1],
+    ["pódcast", { ahora: [200, { is_playing: true, currently_playing_type: "episode", item: null }], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=3", 2],
+    ["nada en ningún dispositivo", { ahora: [204, null], ultima: [200, { items: [{ track: pista("b") }] }] }, "ultima", "Canción b", "s-maxage=3", 2],
+    ["nada", { ahora: [204, null], ultima: [200, { items: [] }] }, "silencio", undefined, "s-maxage=3", 2],
     ["token de refresco revocado", { token: [400, { error: "invalid_grant" }] }, "no-disponible", undefined, "s-maxage=300", 0],
     ["401", { ahora: error(401) }, "no-disponible", undefined, "s-maxage=300", 1],
     ["403 (sin Premium o fuera de la lista)", { ahora: error(403) }, "no-disponible", undefined, "s-maxage=300", 1],
@@ -700,7 +723,7 @@ rmSync(SALIDA, { recursive: true, force: true });
       return new Response(cuerpo === null ? null : JSON.stringify(cuerpo), { status: st, headers: cabeceras });
     };
     console.error = () => {}; // Los avisos para los registros de Vercel no ensucian la salida de las pruebas.
-    const r = await GET();
+    const r = await (await cargar())();
     console.error = errorReal;
     const d = await r.json();
     const control = r.headers.get("cache-control");
@@ -709,12 +732,33 @@ rmSync(SALIDA, { recursive: true, force: true });
     if (nombre === "sonando" && !(Math.abs(d.cambia - (Date.now() + 120_000)) < 2_000)) d.estado = `cambia mal: ${d.cambia}`;
     comprobar(
       `api/sonando: ${nombre}`,
-      d.estado === estado && d.titulo === titulo && claves && control.includes(cache) && (cache.includes("stale") || !control.includes("stale")) && llamadas === llamadasEsperadas,
+      d.estado === estado && d.titulo === titulo && claves && control.includes(cache) && !control.includes("stale") && llamadas === llamadasEsperadas,
       `${JSON.stringify(d)} · ${control} · ${llamadas} llamadas`,
     );
   }
+  // El token de acceso se reutiliza entre peticiones; si Spotify lo anula antes de tiempo (401), se pide otro y se
+  // repite una vez, sin que la tarjeta diga «No disponible».
+  {
+    const GET = await cargar();
+    let tokens = 0;
+    let anulado = false;
+    globalThis.fetch = async (url, opciones) => {
+      if (String(url).includes("/api/token")) return new Response(JSON.stringify({ access_token: `t${++tokens}`, expires_in: 3600 }));
+      if (anulado && opciones.headers.Authorization === "Bearer t1") return new Response(JSON.stringify({ error: { status: 401 } }), { status: 401 });
+      return new Response(JSON.stringify({ is_playing: true, currently_playing_type: "track", progress_ms: 0, item: { ...pista("a"), duration_ms: 1000 } }));
+    };
+    const estados = [(await (await GET()).json()).estado, (await (await GET()).json()).estado];
+    const reutilizado = tokens === 1;
+    anulado = true;
+    estados.push((await (await GET()).json()).estado);
+    comprobar(
+      "api/sonando: reutiliza el token de acceso y pide otro si Spotify lo anula",
+      estados.every((e) => e === "sonando") && reutilizado && tokens === 2,
+      JSON.stringify({ estados, tokens }),
+    );
+  }
   delete process.env.SPOTIFY_REFRESH_TOKEN;
-  const sinConfigurar = await (await GET()).json();
+  const sinConfigurar = await (await (await cargar())()).json();
   comprobar("api/sonando: sin configurar", sinConfigurar.estado === "sin-configurar", JSON.stringify(sinConfigurar));
   globalThis.fetch = fetchReal;
   process.env = entorno;

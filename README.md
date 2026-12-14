@@ -74,9 +74,11 @@ falta las variables `RESEND_API_KEY`, `CONTACT_EMAIL` ni `VITE_GA_MEASUREMENT_ID
 ## Spotify en directo
 
 La tarjeta «Suena ahora» de «Fuera del código» enseña lo que suena en el Spotify de Samuel o, si no suena nada,
-lo último que sonó, con «Escuchar en Spotify», y cambia sola de canción: mientras está a la vista y la pestaña
-abierta, la portada pide `/api/sonando` cada 20 s, o justo cuando acaba la canción que suena si eso llega antes (no
-pregunta con la tarjeta fuera de la vista ni con la pestaña en segundo plano). `/api/sonando` es una función de
+lo último que sonó (en pausa, la canción pausada), con «Escuchar en Spotify», y cambia sola en unos 3 s al saltar,
+pausar o reanudar una canción: mientras está a la vista y la pestaña abierta, la portada pide `/api/sonando` justo
+cuando caduca su respuesta en la CDN (cada 3 s; lo sabe por la cabecera `Age`) y al volver a la pestaña o a la
+ventana. Si nadie toca la página en 10 min, pregunta cada 30 s (y al acabar la canción) hasta el siguiente gesto. No
+pregunta con la tarjeta fuera de la vista ni con la pestaña en segundo plano. `/api/sonando` es una función de
 Vercel (`api/sonando.js`) que pregunta a Spotify con tres variables de entorno del proyecto de Vercel:
 `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` y `SPOTIFY_REFRESH_TOKEN`. Sin ellas, o en local, la tarjeta dice
 «En silencio»; si Spotify falla, «No disponible».
@@ -109,8 +111,11 @@ Resumen propio de sus pautas para apps de nivel Personal
 - La app es para uso personal: la usan su dueño y como mucho 5 cuentas de «User Management». El dueño necesita
   Premium o todo da 403.
 - Flujo Authorization Code con el secreto en el servidor (Vercel); el secreto nunca llega al navegador ni al chat.
-- Caché mínima en la CDN de Vercel: 15 s si suena algo, sin servir respuestas viejas, y 30 s si no; así Spotify
-  recibe como mucho una consulta cada 15 s, la vea quien la vea. Un 429 se guarda lo que diga `Retry-After` y, si es
+- Caché en la CDN de Vercel de 3 s (`FRESCO` en la función), sin servir respuestas viejas: Spotify recibe como mucho
+  una consulta cada 3 s por región de Vercel, y solo mientras alguien tiene la tarjeta a la vista (despacio, cada
+  30 s, si nadie toca la página en 10 min), la vea quien la vea. En pausa no hace falta una segunda consulta, y el
+  token de acceso se reutiliza durante su hora de vida. La cuota de las apps Personal no se publica: si alguna vez
+  llega un `QUOTA_EXCEEDED`, sube `FRESCO` en `api/sonando.js` y en `src/pages/index.astro`. Un 429 se guarda lo que diga `Retry-After` y, si es
   `QUOTA_EXCEEDED`, no se reintenta hasta entonces. Ante 401, 403 o 429 deja de llamar a Spotify, la tarjeta
   dice «No disponible» y los registros de Vercel explican la causa probable.
 - Lo que viene de Spotify va con su logo completo oficial (en negro sobre el papel, a 88 × 24 px: más de los 70 px
@@ -130,8 +135,9 @@ Vercel) y la recorre con el navegador del sistema (Edge en Windows, Chrome en ma
 - **Saltos:** llegar con `#ancla` desde otra página o pulsar un enlace a una sección cae en su sitio, aunque las
   secciones de abajo aún no se hayan dibujado.
 - **Spotify:** la tarjeta «Suena ahora» con una canción simulada (título entero, «Escuchar en Spotify» y su logo) y
-  `api/sonando.js` contra Spotify simulado: sonando, en pausa, pódcast, nada, 401, 403, 429 por ritmo y por cuota,
-  caído y sin configurar.
+  que cambie sola en unos 3 s al saltar la canción y al pausarla, y `api/sonando.js` contra Spotify simulado:
+  sonando, en pausa, pódcast, nada, 401, 403, 429 por ritmo y por cuota, caído, sin configurar y el token reutilizado
+  (y renovado si Spotify lo anula).
 - **Todas las páginas** (portada, los tres proyectos, privacidad y 404), a 1440 y 390 px: código HTTP, idioma, un h1,
   título y descripción, canónica o `noindex`, JSON-LD legible, «Saltar al contenido», anclas y enlaces internos con
   destino y que nada desborde en el móvil; el sitemap y `robots.txt`; la 404 con la ruta pedida y el botón de
