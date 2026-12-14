@@ -388,6 +388,11 @@
 - **Source:** User instruction (13/12/2026).
 
 ## Copia de la defensa del proyecto de fin de ciclo, sin enlazar (14/12/2026)
-- **Decision:** La presentación de la defensa (HTML autocontenido y PDF de respaldo, copiados de `Documents\Proyecto_Aguia`) se sirve en `/defensa-03026a24/`, una carpeta de `public/` con nombre aleatorio: ninguna página la enlaza, no entra en el sitemap ni en `llms.txt`, el HTML lleva `noindex, nofollow` y `vercel.json` añade la misma cabecera `X-Robots-Tag`. No se pone en `robots.txt`, porque eso publicaría la ruta. Es temporal: se quita cuando él lo diga.
+- **Decision:** La presentación de la defensa (HTML autocontenido y PDF de respaldo, copiados de `Documents\Proyecto_Aguia`) se sirve en `/defensa-03026a24/`, una carpeta de `public/` con nombre aleatorio: ninguna página la enlaza, no entra en el sitemap ni en `llms.txt`, el HTML lleva `noindex, nofollow` y `vercel.json` añade la misma cabecera `X-Robots-Tag`. No se pone en `robots.txt`, porque eso publicaría la ruta. Es temporal: se quita cuando él lo diga (retirada el mismo día, ver la entrada siguiente).
 - **Reason:** «Me gustaría por si acaso subirla al dominio de Samuel Martínez.dev», como respaldo por si falla el pendrive o el ordenador del instituto el día de la defensa.
 - **Source:** User instruction (14/12/2026) · Agent assumption (ruta aleatoria y noindex)
+
+## Retirada de la copia de la defensa (14/12/2026)
+- **Decision:** Fuera `public/defensa-03026a24/` y su bloque de cabeceras en `vercel.json`; la ruta vuelve a dar 404. La presentación sigue en `Documents\Proyecto_Aguia`.
+- **Reason:** La defensa ya pasó (nota final 9,5) y pidió «quítala de las dos webs».
+- **Source:** User instruction (14/12/2026).
