@@ -1,21 +1,16 @@
 ---
 // Privacidad y cookies, con el lenguaje del resto de la web: cabecera sobre tinta con el título en Anton, una cinta
 // de papel con lo esencial y los apartados numerados en rojo (como en las páginas de proyecto). Explica lo mismo que
-// el ADR «Analítica: Vercel Web Analytics y GA4 con consentimiento». Si cambia lo que se recoge, cambiar esta página
-// y su fecha.
+// el ADR «Sin GA4: solo Vercel Web Analytics». Si cambia lo que se recoge, cambiar esta página y su fecha.
 import { Image } from "astro:assets";
 import Pagina from "../layouts/Pagina.astro";
 import Ventana from "../components/Ventana.astro";
 import Contacto from "../components/Contacto.astro";
 import tintaLateral from "../assets/tinta/tinta-lateral.webp";
 import { persona } from "../data/perfil";
-import { GA_ID } from "../lib/analitica";
 
-const revisada = "2026-12-13";
-const conGA = GA_ID !== "";
-const cinta = conGA
-  ? ["Sin cookies sin tu permiso", "Nada se vende", "Nada se cede", "Lo borras cuando quieras"]
-  : ["Sin cookies", "Nada se vende", "Nada se cede", "Lo borras cuando quieras"];
+const revisada = "2026-12-17";
+const cinta = ["Sin cookies", "Nada se vende", "Nada se cede", "Lo borras cuando quieras"];
 ---
 
 <Pagina
@@ -41,7 +36,7 @@ const cinta = conGA
           <p class="cabeza-legal__resumen">
             Qué se recoge al visitar esta web, para qué, quién lo trata y cómo pedir que lo borre.
           </p>
-          <p class="rotulo">Revisada el <time datetime={revisada}>13 de diciembre de 2026</time></p>
+          <p class="rotulo">Revisada el <time datetime={revisada}>17 de diciembre de 2026</time></p>
         </div>
       </section>
 
@@ -82,38 +77,6 @@ const cinta = conGA
           </div>
         </section>
 
-        {
-          conGA && (
-            <section class="seccion revela" aria-labelledby="google-t">
-              <div class="seccion__rotulo">
-                <p class="seccion__n" aria-hidden="true" />
-                <h2 id="google-t">Qué se mide solo si aceptas: Google Analytics</h2>
-              </div>
-              <div class="seccion__cuerpo">
-                <p>
-                  Si aceptas en el aviso de cookies, se carga <strong>Google Analytics 4</strong> para saber qué se lee y
-                  qué se usa: páginas vistas, clics en el correo, descargas del CV, uso de la paleta de comandos y
-                  enlaces externos. Google Analytics guarda en tu navegador las cookies <code>_ga</code> y{" "}
-                  <code>_ga_*</code>, que duran hasta 2 años, con un identificador aleatorio. Google no guarda tu
-                  dirección IP; la usa para estimar la ubicación aproximada. Las señales de Google y la personalización
-                  de anuncios están desactivadas, y los datos se borran a los 2 meses.
-                </p>
-                <p>
-                  Lo trata Google Ireland Limited como encargado. Puede haber transferencias a Google LLC, en Estados
-                  Unidos, amparadas por el Marco de Privacidad de Datos UE-EE. UU. La base es tu consentimiento (art.
-                  6.1.a del RGPD y art. 22.2 de la LSSI), que puedes retirar cuando quieras: si lo retiras, se borran
-                  esas cookies.
-                </p>
-                <p>
-                  <button type="button" class="boton-cookies" data-cookies>
-                    Cambiar mis preferencias de cookies
-                  </button>
-                </p>
-              </div>
-            </section>
-          )
-        }
-
         <section class="seccion revela" aria-labelledby="spotify-t">
           <div class="seccion__rotulo">
             <p class="seccion__n" aria-hidden="true"></p>
@@ -136,8 +99,7 @@ const cinta = conGA
           <div class="seccion__cuerpo">
             <p>
               Además de lo anterior, la web solo recuerda en el almacenamiento local de tu navegador las elecciones que
-              haces en ella: {conGA && "tu decisión sobre las cookies de analítica y "}si has desactivado los atajos de
-              una tecla. No sale de tu dispositivo y puedes borrarlo desde el navegador.
+              haces en ella: si has desactivado los atajos de una tecla. No sale de tu dispositivo y puedes borrarlo desde el navegador.
             </p>
           </div>
         </section>
@@ -177,10 +139,6 @@ const cinta = conGA
     <Contacto />
   </div>
 </Pagina>
-
-<script>
-  document.querySelector("main [data-cookies]")?.addEventListener("click", () => window.abrirConsentimiento?.());
-</script>
 
 <style>
   /* Cabecera: como la de las páginas de proyecto, sobre tinta y con el título en Anton. */
@@ -251,7 +209,7 @@ const cinta = conGA
     margin-block: 0 clamp(1rem, 3vw, 2rem);
   }
 
-  /* Apartados numerados solos (01, 02…): si GA4 no está, la cuenta sigue sin huecos. */
+  /* Apartados numerados solos (01, 02…), con un contador de CSS. */
   .legal {
     counter-reset: apartado;
     padding-bottom: clamp(3rem, 6vw, 5rem);
@@ -306,30 +264,6 @@ const cinta = conGA
   /* El correo es largo: a 320 px tiene que poder partirse (WCAG 1.4.10). */
   .seccion a {
     overflow-wrap: anywhere;
-  }
-
-  code {
-    font-family: var(--mono);
-    font-size: 0.875em;
-    color: var(--acento);
-  }
-
-  /* Como los botones del aviso de cookies, pero sobre negro. */
-  .boton-cookies {
-    min-height: 2.75rem;
-    padding: 0.625rem 1.125rem;
-    background: transparent;
-    color: var(--blanco);
-    border: 1px solid var(--blanco);
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-  }
-
-  .boton-cookies:hover {
-    border-color: var(--acento);
-    color: var(--acento);
   }
 
   .final {

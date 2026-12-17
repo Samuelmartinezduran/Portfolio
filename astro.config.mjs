@@ -8,17 +8,16 @@ export default defineConfig({
   trailingSlash: "ignore",
   build: { format: "directory" },
   // CSP: Astro pone en cada página un <meta> con los hashes de sus scripts y estilos en línea. Los atributos
-  // `style` (view-transition-name, posiciones de las letras caídas…) van aparte, en style-src-attr. GA4 solo se
-  // carga con consentimiento y desde googletagmanager.com; Vercel Analytics y la tarjeta de Spotify (api/sonando.js)
-  // son del propio dominio. frame-ancestors no vale en un <meta>: va como cabecera en vercel.json.
+  // `style` (view-transition-name, posiciones de las letras caídas…) van aparte, en style-src-attr. Vercel
+  // Analytics y la tarjeta de Spotify (api/sonando.js) son del propio dominio. frame-ancestors no vale en un <meta>: va como cabecera en vercel.json.
   security: {
     csp: {
-      scriptDirective: { resources: ["'self'", "https://www.googletagmanager.com"] },
+      scriptDirective: { resources: ["'self'"] },
       styleDirective: { resources: ["'self'", { kind: "attribute", resource: "'unsafe-inline'" }] },
       directives: [
         "default-src 'self'",
-        "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com",
-        "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+        "img-src 'self' data:",
+        "connect-src 'self'",
         "font-src 'self' data:",
         "media-src 'self'",
         "object-src 'none'",
@@ -30,10 +29,8 @@ export default defineConfig({
   env: {
     schema: {
       // Lo define Vercel al compilar: "production", "preview" o "development". Vacío fuera de Vercel.
-      // Decide si se cargan Vercel Web Analytics (cualquier compilación en Vercel) y GA4 (solo producción).
+      // Decide si se carga Vercel Web Analytics (cualquier compilación en Vercel).
       VERCEL_ENV: envField.string({ context: "server", access: "public", optional: true }),
-      // Solo para `npm run prueba:navegador`: compila con un ID de GA4 falso. Nunca se define en Vercel.
-      GA_ID_PRUEBA: envField.string({ context: "server", access: "public", optional: true }),
     },
   },
 });

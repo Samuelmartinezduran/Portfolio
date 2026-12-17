@@ -29,8 +29,7 @@ npm run prueba:navegador   # 71 pruebas en Edge o Chrome (ver «Pruebas»)
 | Cabecera, demostración, etiqueta y cifras de un proyecto (portada y su página) | `src/components/proyecto/` |
 | Barra de arriba y cierre con el contacto y el pie | `src/components/Ventana.astro` y `src/components/Contacto.astro` |
 | Metadatos, Open Graph, datos estructurados y Vercel Web Analytics | `src/components/Cabeza.astro` (los nodos de cada proyecto, en `src/lib/esquema.ts`) |
-| Aviso de cookies y carga de GA4 | `src/components/Consentimiento.astro` |
-| ID de GA4 y cuándo se carga cada analítica | `src/lib/analitica.ts` |
+| Cuándo se carga Vercel Web Analytics y la marca de tráfico interno | `src/lib/analitica.ts` |
 | Documento HTML común | `src/layouts/Pagina.astro` |
 | Privacidad y cookies | `src/pages/privacidad.astro` |
 | Página de error | `src/pages/404.astro` |
@@ -65,11 +64,9 @@ falta las variables `RESEND_API_KEY`, `CONTACT_EMAIL` ni `VITE_GA_MEASUREMENT_ID
 - **Vercel Web Analytics** cuenta visitas sin cookies. Está activado en el proyecto de Vercel (comprobado el
   08/11/2026: el script se sirve desde una ruta propia del despliegue). Los datos se ven en el panel de
   Vercel → Analytics, separados por entorno. En local no se carga.
-- **Google Analytics 4** solo se carga en producción y después de que la persona acepte el aviso de cookies.
-  El ID (`G-2Z99X3GDBT`, propiedad «samuelmartinez.dev» de la cuenta personal de Google) está en
-  `GA_ID_PRODUCCION` de `src/lib/analitica.ts`. En la propiedad, la conservación de eventos y de usuario está
-  en 2 meses y las señales de Google desactivadas, que es lo que dice `/privacidad/`: si se cambia algo de
-  eso, o lo que se mide, actualiza `/privacidad/` y sube `VERSION_CONSENTIMIENTO`.
+- **Sin Google Analytics desde el 17/12/2026** (ADR «Sin GA4: solo Vercel Web Analytics»): no hay cookies ni aviso.
+  Pendiente: medir los clics en el correo y las descargas del CV sin cookies (por ejemplo, con Umami Cloud). Si se
+  añade algo que mida, actualiza `/privacidad/`.
 
 ## Spotify en directo
 
@@ -125,10 +122,10 @@ Resumen propio de sus pautas para apps de nivel Personal
 
 ## Pruebas
 
-`npm run prueba:navegador` compila una copia con un ID de GA4 falso, la sirve en local (con la 404 de Astro, como
+`npm run prueba:navegador` compila una copia como la de producción, la sirve en local (con la 404 de Astro, como
 Vercel) y la recorre con el navegador del sistema (Edge en Windows, Chrome en macOS; otro con `NAVEGADOR=/ruta`).
 
-- **Portada:** el aviso de cookies, que GA4 no se carga sin aceptar, la paleta, los atajos, el vídeo y sus fases, la
+- **Portada:** que no haya aviso de cookies ni se pida nada a Google, la paleta, los atajos, el vídeo y sus fases, la
   charla del asistente con la agenda real detrás, el contador (que cuadre con su desglose), los anillos, que cada
   pieza se acerque e incline con el ratón y «Otros proyectos»; en las páginas de proyecto, las fases del vídeo de
   Deep Prep y las barras de agenteval, y en la del asistente, que no prometa un repositorio público.
@@ -140,8 +137,8 @@ Vercel) y la recorre con el navegador del sistema (Edge en Windows, Chrome en ma
   (y renovado si Spotify lo anula).
 - **Todas las páginas** (portada, los tres proyectos, privacidad y 404), a 1440 y 390 px: código HTTP, idioma, un h1,
   título y descripción, canónica o `noindex`, JSON-LD legible, «Saltar al contenido», anclas y enlaces internos con
-  destino y que nada desborde en el móvil; el sitemap y `robots.txt`; la 404 con la ruta pedida y el botón de
-  cookies de `/privacidad/`.
+  destino y que nada desborde en el móvil; el sitemap y `robots.txt`; la 404 con la ruta pedida y que `/privacidad/`
+  no hable de Google Analytics. Al final, que no quede ninguna cookie y que la CSP no haya bloqueado nada.
 - **Teclado y movimiento reducido:** el primer Tab enseña «Saltar al contenido»; con `prefers-reduced-motion` la
   charla sale entera, las barras ya están llenas, el vídeo no arranca solo y nada se inclina con el ratón.
 - **Cifras:** las pruebas de Deep Prep dicen lo mismo en el contador, `llms.txt` y su página.
@@ -154,6 +151,7 @@ Pasarlas antes de publicar cambios en los scripts o en las cifras.
 - `docs/REVISION-2026-11-08.md`: coherencia, SEO, GEO, accesibilidad y analítica, con Lighthouse antes y después.
 - `docs/AUDITORIA-2026-11-13.md`: GA4, Search Console, Vercel Web Analytics y Lighthouse sobre producción, cinco días después de publicar.
 - `docs/REPASO-2026-12.md`: repaso de diciembre (contenido al día, rendimiento, accesibilidad, SEO y GEO, pruebas y dependencias).
+- `docs/AUDITORIA-ANALITICA-2026-12-17.md`: GA4 frente a Vercel en los últimos 28-30 días; de ahí sale quitar GA4.
 
 ## Decisiones
 

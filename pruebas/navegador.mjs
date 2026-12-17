@@ -1,9 +1,9 @@
-// Pruebas en un navegador real. En la portada, el comportamiento: aviso de cookies y GA4, paleta de comandos,
+// Pruebas en un navegador real. En la portada, el comportamiento: sin cookies ni nada de Google, paleta de comandos,
 // atajos, vídeo, charla, contador y anillos; en las páginas de proyecto, fases y barras. Después, todas las páginas (portada, proyectos, privacidad, 404):
 // metadatos, datos estructurados, enlaces internos, móvil, movimiento reducido, teclado y que las cifras digan lo
 // mismo en el contador, llms.txt y el JSON-LD. Uso: `npm run prueba:navegador`.
 //
-// 1. Compila una copia en dist-prueba/ como si fuera producción en Vercel, con un ID de GA4 falso.
+// 1. Compila una copia en dist-prueba/ como si fuera producción en Vercel.
 // 2. La sirve en un puerto local con un servidor estático mínimo.
 // 3. La recorre con puppeteer-core y el navegador del sistema (Edge en Windows, Chrome en macOS y Linux;
 //    otro con la variable NAVEGADOR=/ruta/al/ejecutable).
@@ -15,13 +15,12 @@ import { extname, join, normalize } from "node:path";
 import puppeteer from "puppeteer-core";
 
 const SALIDA = "dist-prueba";
-const ID_FALSO = "G-PRUEBA0000";
 
 // Orden fija, sin datos de fuera: se puede pasar como una sola cadena al shell.
 const compilacion = spawnSync(`npx astro build --outDir ${SALIDA}`, {
   stdio: "inherit",
   shell: true,
-  env: { ...process.env, VERCEL_ENV: "production", GA_ID_PRUEBA: ID_FALSO },
+  env: { ...process.env, VERCEL_ENV: "production" },
 });
 if (compilacion.status !== 0) process.exit(compilacion.status ?? 1);
 
@@ -90,17 +89,6 @@ const servidor = createServer((peticion, respuesta) => {
 await new Promise((resolver) => servidor.listen(0, "127.0.0.1", resolver));
 const URL_BASE = `http://127.0.0.1:${servidor.address().port}/`;
 
-// Las secciones de abajo no se dibujan hasta que se acercan (content-visibility): antes de pulsar algo de ellas,
-// se baja hasta ahí, se espera un momento, como haría una persona, y se pulsa directamente sobre el elemento.
-const pulsarAbajo = async (p, selector) => {
-  await p.$eval(selector, (e) => e.scrollIntoView({ block: "center" }));
-  await new Promise((r) => setTimeout(r, 250));
-  await p.$eval(selector, (b) => b.click());
-};
-// Los botones del aviso de cookies (fijo abajo) se pulsan con un clic directo: mientras la página termina de
-// dibujar lo de abajo, el ratón simulado a veces no encuentra su sitio.
-const pulsarAviso = (p, selector) => p.$eval(selector, (b) => b.click());
-
 const rutasNavegador = {
   win32: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -127,59 +115,16 @@ pagina.on("console", (m) => {
   // Los 404 de recursos se miran aparte con su URL (ver «fallidas»).
   if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errores.push(m.text());
 });
-const peticionesGA = [];
+const peticionesGoogle = [];
 pagina.on("request", (r) => {
-  if (r.url().includes("googletagmanager.com") || r.url().includes("google-analytics.com")) peticionesGA.push(r.url());
+  if (/googletagmanager\.com|google-analytics\.com|doubleclick\.net/.test(r.url())) peticionesGoogle.push(r.url());
 });
 
-const visible = (sel) =>
-  pagina.$eval(sel, (el) => !el.hidden && getComputedStyle(el).display !== "none").catch(() => false);
-
-// 1. Primera visita: aviso visible y GA4 sin cargar.
+// 1. Sin GA4 (ver el ADR «Sin GA4: solo Vercel Web Analytics»): ni aviso de cookies, ni peticiones a Google, ni
+// cookies en el navegador. La última comprobación, la de las cookies, va al final, después de recorrerlo todo.
 await pagina.goto(URL_BASE, { waitUntil: "networkidle0" });
-comprobar("aviso visible en la primera visita", await visible("[data-consentimiento]"));
-comprobar("GA4 no se carga antes de decidir", peticionesGA.length === 0, peticionesGA.join(", "));
-
-// 2. Rechazar: el aviso se va, no se carga GA4 y la decisión se recuerda.
-await pulsarAviso(pagina, "[data-consentir='no']");
-comprobar("rechazar oculta el aviso", !(await visible("[data-consentimiento]")));
-await pagina.reload({ waitUntil: "networkidle0" });
-comprobar("tras rechazar y recargar no hay aviso", !(await visible("[data-consentimiento]")));
-comprobar("tras rechazar no se carga GA4", peticionesGA.length === 0, peticionesGA.join(", "));
-const decisionNo = await pagina.evaluate(() => localStorage.getItem("consentimiento-analitica"));
-comprobar("la decisión «no» queda guardada", decisionNo?.includes('"valor":"no"'), decisionNo ?? "");
-
-// 3. Cambiar de opinión desde el pie: se abre el aviso y aceptar carga GA4 con el ID.
-await pulsarAbajo(pagina, "[data-cookies]");
-comprobar("el botón «cookies» del pie reabre el aviso", await visible("[data-consentimiento]"));
-await pulsarAviso(pagina, "[data-consentir='si']");
-await new Promise((r) => setTimeout(r, 1500));
-comprobar(
-  "aceptar carga gtag.js con el ID",
-  peticionesGA.some((u) => u.includes(`gtag/js?id=${ID_FALSO}`)),
-  peticionesGA[0] ?? "ninguna",
-);
-const consentimiento = await pagina.evaluate(() =>
-  JSON.stringify((window.dataLayer ?? []).map((a) => Array.from(a)).find((a) => a[0] === "consent")),
-);
-comprobar(
-  "consentimiento por defecto: solo analítica concedida",
-  consentimiento.includes('"analytics_storage":"granted"') && consentimiento.includes('"ad_storage":"denied"'),
-  consentimiento,
-);
-await pagina.evaluate(() => window.medir?.("prueba", { a: "b" }));
-const evento = await pagina.evaluate(() =>
-  (window.dataLayer ?? []).some((a) => Array.from(a)[0] === "event" && Array.from(a)[1] === "prueba"),
-);
-comprobar("window.medir envía eventos con consentimiento", evento);
-
-// 4. Retirar el consentimiento: recarga, sin GA4 y sin cookies _ga.
-peticionesGA.length = 0;
-await pulsarAbajo(pagina, "[data-cookies]");
-await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pulsarAviso(pagina, "[data-consentir='no']")]);
-const cookiesGA = (await navegador.cookies()).filter((c) => c.name.startsWith("_ga"));
-comprobar("retirar recarga sin GA4", peticionesGA.length === 0, peticionesGA.join(", "));
-comprobar("retirar borra las cookies _ga", cookiesGA.length === 0, cookiesGA.map((c) => c.name).join(", "));
+comprobar("sin aviso de cookies", (await pagina.$("[data-consentimiento]")) === null);
+comprobar("no se carga nada de Google", peticionesGoogle.length === 0, peticionesGoogle.join(", "));
 
 // 5. Paleta: Ctrl+K abre, filtra, aria-activedescendant sigue la selección, Escape cierra.
 await pagina.keyboard.down("Control");
@@ -448,16 +393,16 @@ await pagina.goto(`${URL_BASE}una/ruta/inventada`, { waitUntil: "networkidle0" }
 const ruta404 = await pagina.$$eval("[data-ruta]", (es) => es.map((e) => e.textContent));
 comprobar("la 404 enseña la ruta pedida", ruta404.length === 2 && ruta404.every((r) => r === "/una/ruta/inventada"), ruta404.join(","));
 
-// 13. Privacidad: con GA4 explica Google Analytics, su botón reabre el aviso y «Volver a la portada» lleva a la portada.
+// 13. Privacidad: no habla de Google Analytics ni tiene botón de cookies, y «Volver a la portada» lleva a la portada.
 await pagina.goto(`${URL_BASE}privacidad/`, { waitUntil: "networkidle0" });
 const privacidad = await pagina.evaluate(() => ({
   ga: document.body.textContent.includes("Google Analytics"),
+  boton: Boolean(document.querySelector("[data-cookies]")),
   volver: document.querySelector(".volver")?.getAttribute("href"),
 }));
-await pagina.click("main [data-cookies]");
 comprobar(
-  "privacidad: explica GA4, su botón reabre el aviso y «Volver a la portada» lleva a la portada",
-  privacidad.ga && privacidad.volver === "/" && (await visible("[data-consentimiento]")),
+  "privacidad: sin Google Analytics ni botón de cookies, y «Volver a la portada» lleva a la portada",
+  !privacidad.ga && !privacidad.boton && privacidad.volver === "/",
   JSON.stringify(privacidad),
 );
 
@@ -510,8 +455,8 @@ comprobar(
 );
 await quieta.close();
 
-// 17. Tráfico interno: «?yo» marca el navegador y se quita de la URL; Vercel no envía nada y GA4 lleva
-// traffic_type «internal». «?yo=no» quita la marca. En un contexto aparte, para no tocar el almacenamiento del resto.
+// 17. Tráfico interno: «?yo» marca el navegador y se quita de la URL, y Vercel no envía nada. «?yo=no» quita la
+// marca. En un contexto aparte, para no tocar el almacenamiento del resto.
 const contextoInterno = await navegador.createBrowserContext();
 const interna = await contextoInterno.newPage();
 interna.on("pageerror", (e) => errores.push(String(e)));
@@ -526,22 +471,15 @@ comprobar(
   marcado.url === "#contacto" && marcado.marca === "1" && marcado.vercel === null,
   JSON.stringify(marcado),
 );
-await pulsarAviso(interna, "[data-consentir='si']");
-await new Promise((r) => setTimeout(r, 500));
-const configInterna = await interna.evaluate(() =>
-  JSON.stringify((window.dataLayer ?? []).map((a) => Array.from(a)).find((a) => a[0] === "config")),
-);
-comprobar("con la marca, GA4 envía traffic_type «internal»", configInterna.includes('"traffic_type":"internal"'), configInterna);
 await interna.goto(`${URL_BASE}?yo=no`, { waitUntil: "networkidle0" });
 const desmarcado = await interna.evaluate(() => ({
   url: location.search,
   marca: localStorage.getItem("trafico-interno"),
   vercel: typeof window.webAnalyticsBeforeSend,
-  config: JSON.stringify((window.dataLayer ?? []).map((a) => Array.from(a)).find((a) => a[0] === "config")),
 }));
 comprobar(
-  "«?yo=no» quita la marca: Vercel y GA4 vuelven a contar",
-  desmarcado.url === "" && desmarcado.marca === null && desmarcado.vercel === "undefined" && !desmarcado.config.includes("traffic_type"),
+  "«?yo=no» quita la marca: Vercel vuelve a contar",
+  desmarcado.url === "" && desmarcado.marca === null && desmarcado.vercel === "undefined",
   JSON.stringify(desmarcado),
 );
 await contextoInterno.close();
@@ -675,6 +613,12 @@ const agenda = await pagina.$eval("#asistente-reservas .pieza__pantalla img", (i
 comprobar("el asistente enseña la agenda real de su panel, con su texto alternativo", agenda.cargada && agenda.alt.includes("agenda") && agenda.ancho > 200, JSON.stringify(agenda));
 
 comprobar("sin errores en la consola", errores.length === 0, errores.join(" | "));
+const cookiesFinal = await navegador.cookies();
+comprobar(
+  "tras recorrer la web no queda ninguna cookie ni se ha pedido nada a Google",
+  cookiesFinal.length === 0 && peticionesGoogle.length === 0,
+  [...cookiesFinal.map((c) => c.name), ...peticionesGoogle].join(", "),
+);
 // Fuera quedan el script de Vercel (solo existe en Vercel) y la 404, que se pide a propósito.
 const ajenas = fallidas.filter((f) => !f.includes("/_vercel/insights/") && !/no-existe|inventada/.test(f));
 comprobar("sin recursos rotos (salvo el script de Vercel, que solo existe en Vercel)", ajenas.length === 0, ajenas.join(" | "));

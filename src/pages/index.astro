@@ -33,7 +33,6 @@ import { VERCEL_ENV } from "astro:env/server";
 // Logo completo oficial de Spotify, en negro para fondo claro, sin tocar (pautas de diseño de Spotify; viene de
 // developer.spotify.com/documentation/design). Como imagen y no incrustado: su <style> no se mezcla con la página.
 import logoSpotify from "../assets/marcas/spotify-logo-negro.svg?url";
-import { gaActivo } from "../lib/analitica";
 import { nodosProyecto } from "../lib/esquema";
 
 const titulo = "Samuel Martínez Durán · Desarrollador web en Vigo";
@@ -74,7 +73,6 @@ const comandos = [
   ...proyectos.map((p) => ({ texto: `Ver ${p.nombre}`, atajo: "", accion: `#${p.id}` })),
   { texto: "Ver otros proyectos", atajo: "", accion: "#otros" },
   { texto: "Fuera del código", atajo: "", accion: "#fuera" },
-  ...(gaActivo ? [{ texto: "Preferencias de cookies", atajo: "", accion: "cookies" }] : []),
   { texto: "Desactivar atajos de una tecla", atajo: "", accion: "atajos" },
 ];
 
@@ -798,7 +796,6 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     opciones.forEach((o) => (o.hidden = false));
     paleta.showModal();
     marcar(0);
-    window.medir?.("abrir_paleta");
   }
   function mostrarAviso(texto: string) {
     if (!aviso) return;
@@ -806,9 +803,8 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     aviso.classList.add("visible");
     setTimeout(() => aviso.classList.remove("visible"), 2200);
   }
-  async function ejecutar(accion: string, nombre = accion) {
+  async function ejecutar(accion: string) {
     if (paleta.open) paleta.close();
-    window.medir?.("comando", { comando: nombre });
     if (accion === "copiar") {
       const correo = raiz.dataset.correo ?? "";
       try {
@@ -817,8 +813,6 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
       } catch {
         location.href = `mailto:${correo}`;
       }
-    } else if (accion === "cookies") {
-      window.abrirConsentimiento?.();
     } else if (accion === "atajos") {
       atajos = !atajos;
       try {
@@ -855,10 +849,10 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
     if (e.key === "Enter") {
       e.preventDefault();
       const v = visibles()[elegida];
-      if (v) ejecutar(v.dataset.accion!, v.textContent?.trim());
+      if (v) ejecutar(v.dataset.accion!);
     }
   });
-  opciones.forEach((o) => o.addEventListener("click", () => ejecutar(o.dataset.accion!, o.textContent?.trim())));
+  opciones.forEach((o) => o.addEventListener("click", () => ejecutar(o.dataset.accion!)));
   paleta.addEventListener("click", (e) => {
     if (e.target === paleta) paleta.close();
   });
@@ -884,7 +878,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
       l: document.querySelector<HTMLElement>("[data-accion*='linkedin.com']")?.dataset.accion ?? "",
     };
     const destino = mapa[e.key.toLowerCase()];
-    if (destino) ejecutar(destino, `atajo ${e.key.toLowerCase()}`);
+    if (destino) ejecutar(destino);
   });
 </script>
 

@@ -112,7 +112,7 @@ const esquema = {
 
 {/*
   Tráfico interno (ver CLAVE_TRAFICO_INTERNO). Va en línea y en el <head>, antes de <Analytics /> (en el <body>): el componente de Vercel lee
-  window.webAnalyticsBeforeSend al arrancar, y la URL se limpia antes de que GA4 o Vercel la lean.
+  window.webAnalyticsBeforeSend al arrancar, y la URL se limpia antes de que Vercel la lea.
 */}
 <script is:inline define:vars={{ clave: CLAVE_TRAFICO_INTERNO }}>
   try {

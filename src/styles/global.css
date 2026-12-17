@@ -32,7 +32,7 @@
   --texto-2-oscuro: #a9aeb6; /* 8,5:1 */
   --comentario: #8e939b; /* 6:1 */
   --borde-oscuro: #2b2c30;
-  --papel: #eceae4; /* bandas claras, tablas y aviso de cookies */
+  --papel: #eceae4; /* bandas claras y tablas */
   --papel-texto: #111112;
   --papel-2: #4a4b50; /* 7,6:1 sobre papel */
   --papel-linea: #a8a79f;
@@ -276,7 +276,7 @@ a:hover {
   animation-duration: 75s;
 }
 
-/* Papel: bandas claras, tablas y el aviso de cookies. */
+/* Papel: bandas claras y tablas. */
 .papel {
   background: var(--papel);
   color: var(--papel-texto);
