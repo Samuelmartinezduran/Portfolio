@@ -39,7 +39,7 @@ export type PaginaProyecto = {
 
 export const paginas: Record<string, PaginaProyecto> = {
   "deep-prep": {
-    modificada: "2026-12-05",
+    modificada: "2026-12-17",
     titulo: "Deep Prep · app de escritorio para League of Legends",
     descripcion:
       "Deep Prep prepara cada partida de League of Legends con datos de Master+ y la revisa sola al acabar. Python, Qt Quick y SQLite, con 410 pruebas y código abierto.",
@@ -54,12 +54,12 @@ export const paginas: Record<string, PaginaProyecto> = {
       "Empezó como Porofesor, una herramienta para mí y unos amigos que reciben las versiones solas. La 2.0 la rehíce como proyecto de código abierto: paquete nuevo, pruebas de caracterización antes de reordenar nada, tipos estrictos, integración continua, un modo demo y una versión puente para que las copias 1.0 se pasaran solas. En la 2.1 cambié el panel web por una interfaz nativa con Qt Quick y adapté el panel a tu posición y al modo de juego. La 2.2 trae un reproductor de las partidas grabadas dentro de la app, en el reloj de la partida, y un tope de espacio para las grabaciones que ya no se puede quitar.",
     ],
     captura: {
-      src: "/proyectos/deep-prep-revision-2-1.webp",
-      pequena: "/proyectos/deep-prep-revision-2-1-800.webp",
-      ancho: 1200,
-      alto: 1056,
-      alt: "Pantalla de Revisiones de Deep Prep 2.1: tendencias de la temporada, el mapa de dónde mueres con las muertes de la partida elegida en violeta y la revisión de una derrota con la diferencia de oro minuto a minuto",
-      pie: "Revisiones en la 2.1, con la interfaz nativa y los datos de la demo (docs/img/revision.png del repo).",
+      src: "/proyectos/deep-prep-revision-partida.webp",
+      pequena: "/proyectos/deep-prep-revision-partida-800.webp",
+      ancho: 900,
+      alto: 610,
+      alt: "Revisión de una derrota en Deep Prep: KDA, farmeo, participación en kills, daño y visión, la diferencia de oro minuto a minuto, los objetivos de cada equipo y cada muerte en su minuto, con las que costaron un objetivo subrayadas",
+      pie: "La revisión de una partida, recortada de la pantalla de Revisiones de la 2.1, con los datos de la demo (docs/img/revision.png del repo).",
     },
     tabla: {
       titulo: "Qué enseña en cada momento",
@@ -255,7 +255,7 @@ py -m deepprep --demo`,
   },
 
   "asistente-reservas": {
-    modificada: "2026-12-13",
+    modificada: "2026-12-17",
     titulo: "Asistente telefónico de reservas con IA para restaurantes",
     descripcion:
       "Agente de voz que atiende las llamadas de un restaurante y gestiona sus reservas: motor de disponibilidad en PostgreSQL, 499 pruebas y agenda en directo.",

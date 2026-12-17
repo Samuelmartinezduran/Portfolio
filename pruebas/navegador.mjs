@@ -239,6 +239,10 @@ comprobar("la charla del asistente sale entera al verla", charlaFin);
 
 // 7c. Páginas de proyecto: las fases del vídeo de Deep Prep y las barras de agenteval.
 const detalle = await navegador.newPage();
+// Las páginas de proyecto también cuentan: un bloqueo de la CSP sale como error en la consola.
+detalle.on("console", (m) => {
+  if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errores.push(m.text());
+});
 await detalle.setViewport({ width: 1440, height: 900 });
 await detalle.goto(`${URL_BASE}proyectos/deep-prep/`, { waitUntil: "networkidle0" });
 await detalle.$$eval("[data-capitulos] button", (bs) => bs.find((b) => b.textContent.trim() === "overlay").click());
@@ -567,7 +571,7 @@ comprobar(
   tarjeta.titulo === SONANDO_PRUEBA.titulo &&
     tarjeta.enlace === SONANDO_PRUEBA.url &&
     tarjeta.artista === SONANDO_PRUEBA.artista &&
-    tarjeta.etiqueta === "Suena ahora" &&
+    tarjeta.etiqueta === "Suena ahora en mi Spotify" &&
     tarjeta.sonando &&
     tarjeta.completo === `${SONANDO_PRUEBA.titulo} · ${SONANDO_PRUEBA.artista}` &&
     tarjeta.escuchar === SONANDO_PRUEBA.url &&
@@ -608,7 +612,7 @@ comprobar(
 respuestaSonando = { ...CAMBIADA, estado: "ultima" };
 desde = Date.now();
 await pagina
-  .waitForFunction(() => document.querySelector("[data-sonando-etiqueta]")?.textContent === "Lo último que sonó", { timeout: 8000 })
+  .waitForFunction(() => document.querySelector("[data-sonando-etiqueta]")?.textContent === "Lo último que sonó en mi Spotify", { timeout: 8000 })
   .catch(() => {});
 const tardaPausa = Date.now() - desde;
 const pausada = await pagina.$eval("[data-sonando]", (e) => ({
@@ -619,7 +623,7 @@ const pausada = await pagina.$eval("[data-sonando]", (e) => ({
 respuestaSonando = SONANDO_PRUEBA;
 comprobar(
   "«Suena ahora» pasa a «Lo último que sonó» en unos 3 s al pausar, con la misma canción y el ecualizador quieto",
-  pausada.titulo === "Otra canción" && pausada.etiqueta === "Lo último que sonó" && !pausada.ecualizador && tardaPausa < 4500,
+  pausada.titulo === "Otra canción" && pausada.etiqueta === "Lo último que sonó en mi Spotify" && !pausada.ecualizador && tardaPausa < 4500,
   JSON.stringify({ pausada, tardaPausa }),
 );
 

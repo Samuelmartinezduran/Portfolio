@@ -3,6 +3,8 @@
 // Cada página dibuja su propia ventana y pie, y debe tener un elemento con id="contenido".
 import Cabeza from "../components/Cabeza.astro";
 import Consentimiento from "../components/Consentimiento.astro";
+import Analytics from "@vercel/analytics/astro";
+import { vercelAnalyticsActivo } from "../lib/analitica";
 
 interface Props {
   titulo: string;
@@ -27,6 +29,9 @@ const { titulo, descripcion, indexable = true, grafo = [], tipo } = Astro.props;
     <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
     <slot />
     <Consentimiento />
+    {/* En el <body>: el componente es una etiqueta propia (<vercel-analytics>) y, en el <head>, el navegador lo daba
+        por cerrado ahí, con lo que el <meta> de la CSP quedaba fuera y se ignoraba. */}
+    {vercelAnalyticsActivo && <Analytics />}
   </body>
 </html>
 

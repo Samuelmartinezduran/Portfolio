@@ -132,6 +132,11 @@
 - **Reason:** Cabeceras básicas que faltaban, y evitar que el teléfono del CV aparezca en los resultados de búsqueda.
 - **Source:** Agent assumption
 
+## Content-Security-Policy con los hashes de Astro
+- **Decision:** `security.csp` de Astro pone en cada página un `<meta>` con los hashes de sus scripts y estilos en línea; los atributos `style` van en `style-src-attr 'unsafe-inline'` (las letras caídas y `view-transition-name` los usan), GA4 se permite desde `googletagmanager.com` y `google-analytics.com`, y lo demás es del propio dominio (`data:` para la tipografía que Vite incrusta). `frame-ancestors`, `object-src` y `base-uri` van además como cabecera en `vercel.json`, porque un `<meta>` no admite `frame-ancestors`. `<Analytics />` de Vercel pasa al `<body>`: su etiqueta `<vercel-analytics>` cerraba el `<head>` antes de tiempo y el navegador ignoraba el `<meta>`. Sustituye a «No se añade Content-Security-Policy por ahora» de «Cabeceras de seguridad y CV sin indexar».
+- **Reason:** Una revisión externa (17/12/2026) señaló que faltaba. Con los hashes no hace falta `'unsafe-inline'` en `script-src`, y `npm run prueba:navegador` falla si la política bloquea algo (los bloqueos salen como errores en la consola, también en las páginas de proyecto).
+- **Source:** Agent assumption
+
 ## Sin fecha de disponibilidad en la web
 - **Decision:** Se quita «disponible · enero 2027» de la barra de estado, la fila «disponible» de la ficha, la última frase de «Sobre mí» («puede incorporarse a un equipo en enero de 2027») y la frase equivalente de `llms.txt`, junto con el campo `persona.disponible` y los estilos `.estado__der`, que se quedaron sin uso. Sustituye a «la disponibilidad va solo como dato».
 - **Reason:** El usuario pidió que la web no diga abiertamente que busca trabajo. Al lado de «Desarrollador web en Asomados», una fecha de incorporación lo anuncia ante cualquiera, también ante la empresa actual.

@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-12-13";
+export const actualizada = "2026-12-17";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -22,6 +22,11 @@ export const persona = {
 // nombre completo y ubicación para que buscadores y asistentes de IA puedan citarlo tal cual.
 export const sobreMi =
   "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin tres proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (410 pruebas automatizadas y un 86,5 % de cobertura); un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
+
+// Lo que se lee en «Quién»: tres frases. Las cifras ya están en las piezas de arriba; el párrafo largo (`sobreMi`)
+// sigue en llms.txt para buscadores y asistentes de IA.
+export const presentacion =
+  "Soy desarrollador web en Asomados, una agencia de marketing: hago webs corporativas para clientes con WordPress y Elementor y landings de campaña con HTML, CSS y TypeScript. Por mi cuenta construyo proyectos completos con Python y TypeScript, de la arquitectura a las pruebas, como los de arriba. Cada cifra de esta web sale de su repositorio.";
 
 export const datosPersonales = [
   { clave: "ubicación", valor: "Vigo, Galicia (España) · presencial, híbrido o remoto" },
@@ -116,7 +121,7 @@ export const proyectos: Proyecto[] = [
   {
     id: "asistente-reservas",
     nombre: "Asistente telefónico de reservas",
-    etiqueta: "Agente de voz con IA · beta",
+    etiqueta: "Agente de voz con IA · beta · falta la prueba con teléfono real",
     resumen:
       "Atiende las llamadas de un restaurante: consulta la disponibilidad y crea, cambia o cancela reservas, que el personal ve al momento en su agenda.",
     detalle: [
@@ -310,7 +315,7 @@ export const temas = ["Python", "TypeScript", "Desarrollo web", "Agentes de IA",
  */
 export const fueraDelCodigo: { etiqueta: string; valor: string | null; texto: string; vivo?: "spotify" }[] = [
   // En directo desde Spotify (api/sonando.js): se rellena al cargar la página en Vercel; en local, «En silencio».
-  { etiqueta: "Suena ahora", valor: "En silencio", texto: "Lo que suene en mi Spotify, en directo.", vivo: "spotify" },
+  { etiqueta: "Suena ahora en mi Spotify", valor: "En silencio", texto: "En directo: cambia sola cuando cambio de canción.", vivo: "spotify" },
   { etiqueta: "Viendo", valor: "Black Clover", texto: "La serie que tengo empezada ahora mismo." },
   {
     etiqueta: "Escribo con",

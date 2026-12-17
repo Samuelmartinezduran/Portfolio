@@ -1,14 +1,13 @@
 ---
 // Contenido del <head> común a todas las páginas: metadatos, Open Graph, precarga de fuentes, datos
-// estructurados y Vercel Web Analytics.
+// estructurados y la marca de tráfico interno. Vercel Web Analytics va en el <body> (ver Pagina.astro).
 import "../styles/global.css";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import geistLatin from "@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url";
 import anton from "../assets/fuentes/anton-sub.woff2?url";
 import mincho from "../assets/fuentes/shippori-mincho-700-sub.woff2?url";
-import Analytics from "@vercel/analytics/astro";
 import { experiencia, formacion, persona, temas } from "../data/perfil";
-import { CLAVE_TRAFICO_INTERNO, vercelAnalyticsActivo } from "../lib/analitica";
+import { CLAVE_TRAFICO_INTERNO } from "../lib/analitica";
 
 interface Props {
   titulo: string;
@@ -112,7 +111,7 @@ const esquema = {
 {indexable && <script type="application/ld+json" set:html={JSON.stringify(esquema)} />}
 
 {/*
-  Tráfico interno (ver CLAVE_TRAFICO_INTERNO). Va en línea y antes de <Analytics />: el componente de Vercel lee
+  Tráfico interno (ver CLAVE_TRAFICO_INTERNO). Va en línea y en el <head>, antes de <Analytics /> (en el <body>): el componente de Vercel lee
   window.webAnalyticsBeforeSend al arrancar, y la URL se limpia antes de que GA4 o Vercel la lean.
 */}
 <script is:inline define:vars={{ clave: CLAVE_TRAFICO_INTERNO }}>
@@ -131,4 +130,3 @@ const esquema = {
   }
 </script>
 
-{vercelAnalyticsActivo && <Analytics />}

@@ -7,6 +7,26 @@ export default defineConfig({
   site: "https://samuelmartinez.dev",
   trailingSlash: "ignore",
   build: { format: "directory" },
+  // CSP: Astro pone en cada página un <meta> con los hashes de sus scripts y estilos en línea. Los atributos
+  // `style` (view-transition-name, posiciones de las letras caídas…) van aparte, en style-src-attr. GA4 solo se
+  // carga con consentimiento y desde googletagmanager.com; Vercel Analytics y la tarjeta de Spotify (api/sonando.js)
+  // son del propio dominio. frame-ancestors no vale en un <meta>: va como cabecera en vercel.json.
+  security: {
+    csp: {
+      scriptDirective: { resources: ["'self'", "https://www.googletagmanager.com"] },
+      styleDirective: { resources: ["'self'", { kind: "attribute", resource: "'unsafe-inline'" }] },
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com",
+        "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+        "font-src 'self' data:",
+        "media-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+    },
+  },
   env: {
     schema: {
       // Lo define Vercel al compilar: "production", "preview" o "development". Vacío fuera de Vercel.

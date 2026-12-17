@@ -27,7 +27,7 @@ import {
   otrosProyectos,
   persona,
   proyectos,
-  sobreMi,
+  presentacion,
 } from "../data/perfil";
 import { VERCEL_ENV } from "astro:env/server";
 // Logo completo oficial de Spotify, en negro para fondo claro, sin tocar (pautas de diseño de Spotify; viene de
@@ -203,7 +203,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
             <span class="contador__fantasma" aria-hidden="true">{total}</span>
             <span class="contador__vivo" aria-hidden="true">{total}</span>
           </p>
-          <p class="contador__texto">pruebas automatizadas en mis {desglose.length === 5 ? "cinco" : desglose.length} proyectos.</p>
+          <p class="contador__texto">pruebas automatizadas en mis {(enLetra[desglose.length] ?? String(desglose.length)).toLowerCase()} proyectos, {cuantas.toLowerCase()} de ellos a fondo.</p>
         </div>
         <dl class="mono contador__desglose">
           {
@@ -377,7 +377,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
       <section id="sobre-mi" class="quien envoltorio lejos" aria-labelledby="sobre-mi-t">
         <div class="quien__texto revela">
           <h2 id="sobre-mi-t" class="titular quien__titulo">Quién</h2>
-          <p class="quien__resumen">{sobreMi}</p>
+          <p class="quien__resumen">{presentacion}</p>
           <dl class="mono quien__datos">
             {
               datosPersonales.map((d) => (
@@ -646,7 +646,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "FastA
           escuchar.hidden = true;
         }
       }
-      etiqueta.textContent = d.estado === "sonando" ? "Suena ahora" : d.estado === "ultima" ? "Lo último que sonó" : fijos.etiqueta;
+      etiqueta.textContent = d.estado === "sonando" ? "Suena ahora en mi Spotify" : d.estado === "ultima" ? "Lo último que sonó en mi Spotify" : fijos.etiqueta;
       sonando.classList.toggle("fuera__vivo--sonando", d.estado === "sonando");
       // Cambio de canción con la página abierta: el título entra de nuevo, como una cinta que corre.
       if (habia && !quieto) {
