@@ -98,23 +98,23 @@ export const proyectos: Proyecto[] = [
     repo: { url: "https://github.com/Samuelmartinezduran/deep-prep", lenguaje: "Python", licencia: "MIT", version: "2.2.0" },
     demo: "video",
     video: {
-      src: "/proyectos/deep-prep-demo-2-1.mp4",
-      poster: "/proyectos/deep-prep-demo-2-1-poster.webp",
-      posterPagina: "/proyectos/deep-prep-demo-2-1-poster-800.webp",
+      src: "/proyectos/deep-prep-demo-2-2.mp4",
+      poster: "/proyectos/deep-prep-demo-2-2-poster.webp",
+      posterPagina: "/proyectos/deep-prep-demo-2-2-poster-800.webp",
       ancho: 1200,
       alto: 760,
-      alt: "Grabación de Deep Prep 2.1: selección de campeón con tu duelo, la pantalla de carga con el mapa del jungla rival del 2:00 al 6:00, la partida, el overlay y la revisión",
-      pie: "Versión 2.1 con los datos de demostración, sacada de su interfaz de Qt Quick (también en docs/img/demo.gif del repo).",
-      duracion: "PT15S",
-      fecha: "2026-11-15T20:20:00+01:00",
-      // Del montaje de deep-prep-demo-2-1.mp4 (15,4 s, 20 fotogramas por segundo): segundo en que acaba el fundido
-      // de entrada de cada escena.
+      alt: "Demostración de Deep Prep 2.2, acercándose a cada panel: tu pool de campeones contra el rival en la selección, el mapa del jungla rival en la pantalla de carga, los datos destacados en partida, el overlay con los dos equipos y la revisión de una derrota con la diferencia de oro",
+      pie: "Versión 2.2 con los datos de demostración, sacada de su interfaz de Qt Quick: cada escena se acerca al panel que importa para que se lea.",
+      duracion: "PT19S",
+      fecha: "2026-12-17T13:16:00+01:00",
+      // De docs/video-deep-prep/planos.py (19,4 s, 20 fotogramas por segundo): segundo en que acaba el fundido de
+      // entrada de cada escena.
       capitulos: [
         { desde: 0, texto: "selección" },
-        { desde: 2.4, texto: "carga" },
-        { desde: 8.2, texto: "partida" },
-        { desde: 10.2, texto: "overlay" },
-        { desde: 12.6, texto: "revisión" },
+        { desde: 4.2, texto: "carga" },
+        { desde: 8, texto: "partida" },
+        { desde: 11.8, texto: "overlay" },
+        { desde: 15.6, texto: "revisión" },
       ],
     },
   },
