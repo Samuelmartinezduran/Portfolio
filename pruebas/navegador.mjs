@@ -211,6 +211,24 @@ const anchos = await detalle.$$eval("[data-evaluacion] .barras__pista i", (is) =
   is.map((i) => Math.round((i.getBoundingClientRect().width / i.parentElement.getBoundingClientRect().width) * 100)),
 );
 comprobar("las barras de agenteval se llenan con su nota", anchos.join(",") === "100,67,100", anchos.join(","));
+// Cryptonite: las filas del informe salen una a una al verlo y la que falla va marcada.
+await detalle.goto(`${URL_BASE}proyectos/cryptonite/`, { waitUntil: "networkidle0" });
+await detalle.$eval("[data-informe]", (c) => c.scrollIntoView({ block: "center" }));
+await detalle
+  .waitForFunction(() => [...document.querySelectorAll("[data-informe] .informe__fila, [data-informe] .informe__hallazgo")].every((f) => f.classList.contains("vista")), { timeout: 10000 })
+  .catch(() => {});
+await new Promise((r) => setTimeout(r, 800));
+const informe = await detalle.evaluate(() => ({
+  filas: document.querySelectorAll("[data-informe] .informe__fila").length,
+  vistas: [...document.querySelectorAll("[data-informe] .informe__fila, [data-informe] .informe__hallazgo")].every((f) => f.classList.contains("vista")),
+  fallan: [...document.querySelectorAll("[data-informe] .informe__fila--falla .informe__estado")].map((e) => e.textContent.trim()),
+  captura: document.querySelector("[data-informe] .informe__captura img")?.naturalWidth > 0,
+}));
+comprobar(
+  "el informe de Cryptonite sale entero al verlo, con su fila que falla marcada y la captura del agente",
+  informe.filas === 6 && informe.vistas && informe.fallan.join() === "4/5 · FAIL" && informe.captura,
+  JSON.stringify(informe),
+);
 await detalle.close();
 
 // 8. Portada: el nombre completo como h1, Anton cargada, el kanji y los anillos como adorno, y el contador igual
@@ -232,7 +250,7 @@ const portada = await pagina.evaluate(async () => {
 });
 comprobar(
   "la portada lleva el nombre como h1, Anton, el kanji y los anillos de adorno y el contador cuadra",
-  portada.h1 === "Samuel Martínez Durán" && portada.anton && portada.kanji && portada.anillos === 3 &&
+  portada.h1 === "Samuel Martínez Durán" && portada.anton && portada.kanji && portada.anillos === 4 &&
     portada.total === portada.suma && portada.lector === portada.total && portada.total > 0,
   JSON.stringify(portada),
 );
@@ -252,12 +270,13 @@ comprobar(
 // siguiente proyecto funciona.
 const enlacesProyecto = await pagina.$$eval(".pieza__enlaces a[href^='/proyectos/']", (as) => as.map((a) => a.getAttribute("href")));
 comprobar(
-  "la portada enlaza las páginas de Deep Prep, el asistente y agenteval",
-  enlacesProyecto.join(",") === "/proyectos/deep-prep/,/proyectos/asistente-reservas/,/proyectos/agenteval/",
+  "la portada enlaza las páginas de Deep Prep, Cryptonite, el asistente y agenteval",
+  enlacesProyecto.join(",") === "/proyectos/deep-prep/,/proyectos/cryptonite/,/proyectos/asistente-reservas/,/proyectos/agenteval/",
   enlacesProyecto.join(","),
 );
 for (const [id, nombre] of [
   ["deep-prep", "Deep Prep"],
+  ["cryptonite", "Cryptonite"],
   ["asistente-reservas", "Asistente telefónico de reservas"],
   ["agenteval", "agenteval"],
 ]) {
@@ -276,9 +295,25 @@ for (const [id, nombre] of [
 }
 await pagina.goto(`${URL_BASE}proyectos/deep-prep/`, { waitUntil: "networkidle0" });
 await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pagina.click(".siguiente__proyecto")]);
-comprobar("«siguiente proyecto» lleva de Deep Prep al asistente", pagina.url().endsWith("/proyectos/asistente-reservas/"), pagina.url());
+comprobar("«siguiente proyecto» lleva de Deep Prep a Cryptonite", pagina.url().endsWith("/proyectos/cryptonite/"), pagina.url());
+await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pagina.click(".siguiente__proyecto")]);
+comprobar("de Cryptonite al asistente", pagina.url().endsWith("/proyectos/asistente-reservas/"), pagina.url());
 await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pagina.click(".siguiente__proyecto")]);
 comprobar("y del asistente a agenteval", pagina.url().endsWith("/proyectos/agenteval/"), pagina.url());
+// Cryptonite: privado como el asistente, y la palabra «Pokémon» solo en el texto, nunca en el título, el h1 ni las
+// etiquetas para redes.
+await pagina.goto(`${URL_BASE}proyectos/cryptonite/`, { waitUntil: "networkidle0" });
+const cryptonitePagina = await pagina.evaluate(() => ({
+  about: [...document.querySelectorAll("script[type='application/ld+json']")].some((s) => s.textContent.includes('"about"')),
+  verifica: document.querySelector("#pruebalo-t")?.textContent.trim(),
+  titulos: [document.title, document.querySelector("h1")?.textContent, document.querySelector("meta[property='og:title']")?.content ?? ""].join(" | "),
+  enlacesFuera: [...document.querySelectorAll(".enlaces a")].length,
+}));
+comprobar(
+  "la página de Cryptonite: sin repositorio, «Cómo se verifica», sin enlaces fuera y sin «Pokémon» en los títulos",
+  !cryptonitePagina.about && cryptonitePagina.verifica === "Cómo se verifica" && cryptonitePagina.enlacesFuera === 0 && !/pok[eé]mon/i.test(cryptonitePagina.titulos),
+  JSON.stringify(cryptonitePagina),
+);
 // El asistente no tiene repositorio público: su página no apunta a un nodo de código que no existe y enseña
 // «Cómo se verifica» en vez de «Pruébalo».
 await pagina.goto(`${URL_BASE}proyectos/asistente-reservas/`, { waitUntil: "networkidle0" });
@@ -296,7 +331,7 @@ comprobar(
 const sitemap = await (await fetch(`${URL_BASE}sitemap.xml`)).text();
 comprobar(
   "el sitemap incluye las páginas de proyecto",
-  sitemap.includes("/proyectos/deep-prep/") && sitemap.includes("/proyectos/asistente-reservas/") && sitemap.includes("/proyectos/agenteval/"),
+  sitemap.includes("/proyectos/deep-prep/") && sitemap.includes("/proyectos/cryptonite/") && sitemap.includes("/proyectos/asistente-reservas/") && sitemap.includes("/proyectos/agenteval/"),
 );
 
 // 10. Todas las páginas, una a una: código HTTP, idioma, un solo h1, título y descripción, canónica o noindex,
@@ -305,6 +340,7 @@ comprobar(
 const paginas = [
   { ruta: "", estado: 200, indexable: true, h1: "Samuel Martínez Durán" },
   { ruta: "proyectos/deep-prep/", estado: 200, indexable: true, h1: "Deep Prep" },
+  { ruta: "proyectos/cryptonite/", estado: 200, indexable: true, h1: "Cryptonite" },
   { ruta: "proyectos/asistente-reservas/", estado: 200, indexable: true, h1: "Asistente telefónico de reservas" },
   { ruta: "proyectos/agenteval/", estado: 200, indexable: true, h1: "agenteval" },
   { ruta: "privacidad/", estado: 200, indexable: false, h1: "Privacidad y cookies" },

@@ -2,7 +2,9 @@
 // docs/ARQUITECTURA.md (main, f53a9e5, versión 2.2.0); agenteval de su README, ADR.md, el código de
 // packages/core y la CI (main, b2cd22a, versión 0.1.0); el asistente, de su README, TASKS.md y ADR.md (repositorio
 // privado en el Mac, ~/Documents/Trabajos_Rise&Co/Agente_voz_llamada, leído el 15/11/2026; el proyecto sigue igual
-// desde entonces). Si cambia una cifra en el repo, cambiarla aquí.
+// desde entonces); Cryptonite, de su ROADMAP.md (cierre del bloque 23, 16/12/2026), sus informes AUDIT_* y PLAYTEST_*
+// y lo medido el 17/12/2026 (repositorio privado en el PC, C:\Users\samue\Pokemon_MO_Cryptonite; material en
+// Documents\Portfolio - Cryptonite\MATERIAL.md). Si cambia una cifra en el repo, cambiarla aquí.
 
 export type Paso = { nombre: string; texto: string };
 export type Decision = {
@@ -252,6 +254,216 @@ py -m deepprep --demo`,
       { texto: "Arquitectura completa", url: "https://github.com/Samuelmartinezduran/deep-prep/blob/main/docs/ARQUITECTURA.md" },
       { texto: "Versiones publicadas", url: "https://github.com/Samuelmartinezduran/deep-prep/releases" },
     ],
+  },
+
+  cryptonite: {
+    modificada: "2026-12-18",
+    titulo: "Cryptonite · RPG por turnos en Godot, probado con agentes",
+    descripcion:
+      "Cryptonite, un fangame de Pokémon de uso personal: RPG por turnos en Godot 4 y TypeScript que pruebo con agentes que juegan y entregan informes.",
+    cifras: [
+      { valor: "19", texto: "informes de agentes" },
+      { valor: "590/590", texto: "salidas recorridas en el juego" },
+      { valor: "309", texto: "pruebas del motor de combate" },
+      { valor: "0", texto: "errores en el atlas del mundo" },
+    ],
+    intro: [
+      "Cryptonite es un fangame de Pokémon sin ánimo de lucro, para mí y algunos amigos: un RPG por turnos que une tres regiones de los juegos de 3DS en una sola partida, con el ritmo de los de DS. No se distribuye: no hay descarga ni código público, y lo enseño en una llamada.",
+      "Lo que quiero enseñar aquí no es el juego, sino cómo lo pruebo. Además de las pruebas y los validadores, cada bloque lo revisa un agente independiente: abre el juego de verdad, lo recorre con el teclado como un jugador y entrega un informe con capturas y los fallos clasificados por gravedad. No toca el código; solo informa. Así salen cosas que ninguna prueba busca: un entrenador que nunca puede verte, un vecino que tapa un camino o un texto que se lee raro.",
+    ],
+    captura: {
+      src: "/proyectos/cryptonite-atlas.webp",
+      pequena: "/proyectos/cryptonite-atlas-800.webp",
+      ancho: 1440,
+      alto: 900,
+      alt: "El atlas del mundo con una de las regiones seleccionada: sus mapas vistos desde arriba, unidos por líneas que son sus salidas, y a la izquierda las comprobaciones, con 0 errores y 0 avisos",
+      pie: "El atlas: cada región vista desde arriba con sus mapas unidos por sus salidas. Una conexión que no encaja sale en rojo y en la pestaña de errores. Captura del 17/12/2026, con el bloque 24 a medias: por eso cuenta menos mapas que la tabla de calidad.",
+    },
+    tabla: {
+      titulo: "Qué comprueba cada pieza",
+      columnas: ["Pieza", "Qué mira", "Cifra"],
+      filas: [
+        ["Agentes que juegan", "Lo que solo se ve jugando: si un entrenador te ve, si se puede pasar, si un texto tiene sentido", "19 informes"],
+        ["Bot que recorre el mundo", "Cruza cada salida, puerta y muelle en el juego real y saca una captura", "590/590 salidas"],
+        ["Atlas", "Que el plano cuadra: cada salida tiene su vuelta y nada apunta a un mapa que no existe", "519 mapas, 0 errores"],
+        ["Motor de combate", "Reglas, IA, guardado, economía, misiones y repeticiones, sin abrir el juego", "309 pruebas"],
+        ["Revisión previa", "Junta todo en una lista antes de jugar; F8 apunta un fallo con su captura", "17 comprobaciones"],
+      ],
+    },
+    flujo: {
+      titulo: "De la ROM al mapa jugable",
+      pasos: [
+        {
+          nombre: "Extraer",
+          texto:
+            "Un importador lee mi copia del juego original (el formato de los cartuchos de 3DS, con sus archivos comprimidos) y saca los nombres oficiales, las zonas, la música y cómo se conectan los mapas.",
+        },
+        {
+          nombre: "Generar",
+          texto:
+            "Cada pueblo o ruta es una plantilla de texto que se lee de un vistazo. Un generador produce el mapa, empareja cada salida con su vuelta y saca los encuentros de la hierba que hay dibujada. Regenerar da exactamente el mismo mapa.",
+        },
+        {
+          nombre: "Validar",
+          texto:
+            "Los validadores comprueban los enlaces entre mapas en modo estricto, la calidad de cada mapa, que ningún personaje cierre un paso y que el resultado se parezca al original.",
+        },
+        {
+          nombre: "Recorrer",
+          texto:
+            "Un bot entra en el juego real y cruza cada salida, puerta y muelle, con captura. Después, un agente lo recorre jugando y entrega su informe.",
+        },
+        {
+          nombre: "Revisar",
+          texto:
+            "La revisión previa junta todo en una lista. El lanzador la enseña antes de abrir el juego, pero nunca impide jugar. Al final se empaqueta el ejecutable y se comprueba aparte que las partidas guardadas no se tocan.",
+        },
+      ],
+    },
+    capas: {
+      intro:
+        "Tres programas que se hablan por un protocolo pequeño: el juego en Godot 4.7, un motor de combate en TypeScript sin interfaz y las herramientas en Python. Unas 73 000 líneas de GDScript, 23 500 de TypeScript (la IA de combate, unas 5 600) y 69 000 de Python entre importadores, validadores y juego automático.",
+      filas: [
+        {
+          nombre: "Juego",
+          donde: "godot/ · Overworld25D.gd",
+          texto:
+            "El mundo en 2,5D con píxeles nítidos, el combate, los menús y el mando de Xbox, a 1080p y en Vulkan. Si el motor de combate se cae, lo apunta en la revisión previa y avisa.",
+        },
+        {
+          nombre: "Motor de combate",
+          donde: "battle-engine/",
+          texto:
+            "Node 24 sin interfaz: @pkmn/sim para las reglas, una IA táctica de tres niveles, el guardado en SQLite (node:sqlite), la economía, las misiones y las repeticiones.",
+        },
+        {
+          nombre: "Protocolo",
+          donde: "CONTRACTS.md",
+          texto:
+            "NDJSON por la entrada y la salida estándar: peticiones con id, respuestas ok o error con su código y eventos del motor. Unas 50 órdenes, como battle.start, battle.choose o save.*.",
+        },
+        {
+          nombre: "Datos",
+          donde: "data/regions/<id>/",
+          texto: "Mapas, encuentros y eventos en JSON por región. Los generan los scripts, no se escriben a mano.",
+        },
+        {
+          nombre: "Herramientas",
+          donde: "tools/",
+          texto:
+            "101 importadores, 12 validadores, 19 scripts de juego automático (el bot entre ellos) y 17 comprobaciones de la revisión previa, además del atlas.",
+        },
+        {
+          nombre: "Puente de pruebas",
+          donde: "godot/autoloads/PlaytestBridge.gd",
+          texto:
+            "Solo existe si el juego arranca con --playtest-bridge. Entonces atiende órdenes en 127.0.0.1 (pulsar teclas, andar, capturar, leer el estado) para que un agente o el bot jueguen como una persona.",
+        },
+      ],
+    },
+    decisiones: [
+      {
+        titulo: "Que lo revise alguien que no lo ha hecho",
+        decision:
+          "Cada bloque lo revisa un agente que no lo construyó, a veces otro modelo. Juega con partidas temporales que se borran al acabar, en un escritorio aparte del segundo monitor, no toca código ni datos y entrega un informe: una tabla de comprobaciones con PASS o FAIL, la gravedad de cada fallo, el archivo y la línea, y el arreglo que propone.",
+        notas: [
+          {
+            etiqueta: "Por qué",
+            texto:
+              "Una prueba solo encuentra lo que ya sabes buscar. Que un entrenador nunca pudiera ver al jugador porque su vista caía sobre agua no lo habría cazado ninguna.",
+          },
+          {
+            etiqueta: "Coste",
+            texto:
+              "Cada revisión lleva su tiempo, y un agente puede dar por buena una cosa que no lo está: los arreglos se vuelven a comprobar en una segunda pasada.",
+          },
+        ],
+      },
+      {
+        titulo: "El combate, en un proceso aparte",
+        decision:
+          "El motor de combate es un programa de Node sin interfaz, y el juego habla con él por NDJSON.",
+        notas: [
+          {
+            etiqueta: "Por qué",
+            texto:
+              "@pkmn/sim ya resuelve las reglas y está probado: reescribirlas en GDScript serían meses de errores. Además, el motor se prueba solo, sin abrir el juego.",
+          },
+          { etiqueta: "Coste", texto: "Dos procesos que arrancar y un protocolo que mantener." },
+        ],
+      },
+      {
+        titulo: "Mapas generados, no dibujados",
+        decision: "Cada mapa sale de una plantilla de texto y un generador.",
+        notas: [
+          {
+            etiqueta: "Por qué",
+            texto:
+              "Con más de 500 mapas, un fallo se arregla una vez en el generador y no 500 veces. Y si se regenera todo, se puede comprobar que no se ha perdido nada.",
+          },
+          { etiqueta: "Descartado", texto: "Editar los mapas a mano en el editor de Godot." },
+        ],
+      },
+      {
+        titulo: "Una IA que no hace trampas",
+        decision:
+          "La IA rival decide solo con lo que vería un jugador en su lugar, no con el equipo oculto del otro lado.",
+        notas: [{ etiqueta: "Por qué", texto: "Un rival que lo sabe todo no se nota difícil: se nota injusto." }],
+      },
+      {
+        titulo: "Las teclas, de verdad",
+        decision:
+          "El puente de pruebas mete las teclas como eventos de teclado reales (Input.parse_input_event), así que el juego reacciona igual que con un teclado físico. Sin la opción de arranque, el puente no hace nada: ni toca los FPS, ni la ventana, ni los controles.",
+        notas: [
+          {
+            etiqueta: "Descartado",
+            texto: "Llamar directamente a las funciones del juego: sería más rápido, pero se saltaría justo lo que un jugador puede romper.",
+          },
+          { etiqueta: "Coste", texto: "Mientras está activo, es una puerta abierta en la máquina; por eso solo escucha en 127.0.0.1." },
+        ],
+      },
+      {
+        titulo: "Fiel al original, con su prueba",
+        decision:
+          "Cada región tiene una auditoría que compara sus pueblos y rutas con cómo se conectan en el juego original.",
+        notas: [
+          {
+            etiqueta: "Por qué",
+            texto: "Sin una comprobación, «parecido» va cambiando poco a poco y nadie se da cuenta hasta que lo juega.",
+          },
+        ],
+      },
+    ],
+    calidad: {
+      medido: "Medido al cerrar el bloque 23, el 16/12/2026; las pruebas del motor, el 17/12/2026.",
+      filas: [
+        { que: "Pruebas del motor de combate", cifra: "309 (65 de Node y 244 de Vitest), todas en verde", como: "npm test en battle-engine" },
+        { que: "Mapas del mundo", cifra: "519, con 1 135 enlaces: 0 errores y 0 avisos", como: "validate_world_warps --strict y el atlas" },
+        { que: "Salidas recorridas en el juego real", cifra: "590/590", como: "tools/preflight/checks/walker.py" },
+        { que: "Campaña", cifra: "105/105 comprobaciones", como: "check_campaign" },
+        { que: "Diálogos", cifra: "193 comprobaciones, 0 fallos", como: "check_dialogue" },
+        { que: "Movimiento", cifra: "104 comprobaciones", como: "check_movement" },
+        { que: "Ejecutable empaquetado", cifra: "17/17, con las partidas intactas", como: "comprobación del .exe aparte" },
+        { que: "Informes de agentes", cifra: "19, con hallazgos por gravedad", como: "AUDIT_* y PLAYTEST_* en el repositorio" },
+      ],
+      nota: "Tres ejemplos de lo que encontraron los agentes. En el bloque 18, una auditoría de 21 comprobaciones dio 20 PASS y un FAIL bajo: un entrenador que nunca podía ver al jugador; se movió a tierra firme y se volvió a comprobar. En el bloque 19, cuatro agentes recorrieron a pie cada isla de una región, sin fallos críticos, y una segunda pasada confirmó los arreglos y visitó 79 interiores sin fallos. En el bloque 23 aparecieron vecinos plantados en pasos de una casilla (uno dejaba sin acceso 100 casillas de pasarela) que el bot no veía, porque en su modo atraviesa a los personajes: se pasó de 404 fallos de cobertura a 0, y esa comprobación está ahora en la revisión previa.",
+    },
+    limites: [
+      "Solo funciona en Windows: la versión de macOS está aparcada.",
+      "El bloque 24 (rutas fieles al original y buceo) está a medias.",
+      "Algunas puertas laterales del original están en la fachada sur, porque el motor solo abre puertas mirando al norte.",
+      "Sin integración continua: todo se comprueba en local.",
+      "Depende de una copia propia del juego original que no se reparte: sin ella no hay música ni gráficos.",
+    ],
+    pruebalo: {
+      titulo: "Cómo se verifica",
+      comandos: `cd battle-engine && npm run build && npm test
+py tools/validators/validate_world_warps.py --strict
+py tools/preflight/preflight.py --level full   # incluye el bot que recorre todas las salidas
+ATLAS.bat                                      # el atlas, en 127.0.0.1:8765`,
+      nota: "Todo en local. El repositorio es privado y el juego no se distribuye: lo enseño en una llamada.",
+    },
+    enlaces: [],
   },
 
   "asistente-reservas": {

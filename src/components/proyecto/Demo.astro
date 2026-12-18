@@ -3,6 +3,8 @@
 // - Deep Prep: la grabación con sus fases, que avanzan al reproducir y saltan a su segundo al pulsarlas.
 // - Asistente: la llamada del guion de la demo, que se reproduce al llegar y acaba con la reserva en la agenda.
 // - agenteval: un caso real del YAML junto a la nota por dimensiones, con sus pesos y la cuenta.
+// - Cryptonite: parte del informe de un agente que jugó (comprobaciones, resultado y hallazgo) y una captura de otro
+//   recorrido. Las filas salen una a una al llegar.
 // Todo está en el HTML desde el principio; sin JS o con movimiento reducido se ve entero y quieto.
 import { agenda, llamada, type Proyecto } from "../../data/perfil";
 
@@ -179,6 +181,60 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
   )
 }
 
+{
+  p.demo === "informe" && p.informe && (
+    <figure class="demo">
+      <div class="informe" data-informe>
+        <div class="informe__papel">
+          <p class="mono informe__cabeza">
+            <span>Informe · {p.informe.titulo}</span>
+            <strong class="informe__resultado">{p.informe.resultado}</strong>
+          </p>
+          <table class="informe__tabla">
+            <caption class="solo-lector">Comprobaciones del informe, recortadas</caption>
+            <thead class="solo-lector">
+              <tr>
+                <th scope="col">Número</th>
+                <th scope="col">Comprobación</th>
+                <th scope="col">Resultado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.informe.filas.map((f) => (
+                <tr class:list={["informe__fila", { "informe__fila--falla": f.falla }]}>
+                  <td class="mono informe__n">{String(f.n).padStart(2, "0")}</td>
+                  <th scope="row">{f.texto}</th>
+                  <td class="mono informe__estado">{f.resultado}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="informe__hallazgo">
+            <span class="mono informe__gravedad">Hallazgo · {p.informe.hallazgo.gravedad}</span>
+            {p.informe.hallazgo.texto}
+          </p>
+        </div>
+        <figure class="informe__captura">
+          <a href={p.informe.captura.src}>
+            <img
+              src={p.informe.captura.src}
+              srcset={`${p.informe.captura.pequena} 800w, ${p.informe.captura.src} ${p.informe.captura.ancho}w`}
+              sizes="(min-width: 64rem) 26rem, calc(100vw - 2rem)"
+              width={p.informe.captura.ancho}
+              height={p.informe.captura.alto}
+              alt={p.informe.captura.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <figcaption class="mono">{p.informe.captura.pie}</figcaption>
+        </figure>
+      </div>
+      <figcaption class="mono demo__pie">{p.informe.fuente}</figcaption>
+    </figure>
+  )
+}
+
 <script>
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -277,6 +333,24 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
       { threshold: 0.4 },
     ).observe(caja);
     repetir?.addEventListener("click", llamar);
+  });
+
+  // Cryptonite: las filas del informe salen una a una al llegar, como si se fueran comprobando, y después el hallazgo.
+  document.querySelectorAll<HTMLElement>("[data-informe]").forEach((caja) => {
+    const filas = [...caja.querySelectorAll<HTMLElement>(".informe__fila, .informe__hallazgo")];
+    if (quieto || filas.length === 0) return;
+    caja.classList.add("informe--animando");
+    new IntersectionObserver(
+      async ([e], o) => {
+        if (!e.isIntersecting) return;
+        o.disconnect();
+        for (const f of filas) {
+          await esperar(f.classList.contains("informe__hallazgo") ? 500 : 260);
+          f.classList.add("vista");
+        }
+      },
+      { threshold: 0.4 },
+    ).observe(caja);
   });
 
   // agenteval: las barras se llenan y aparece la nota cuando la evaluación entra en pantalla.
@@ -720,6 +794,135 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     opacity: 0;
   }
 
+  /* Cryptonite: el informe en papel, como las tablas de las páginas, y al lado la captura que sacó un agente. */
+  .informe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .informe__papel {
+    flex: 999 1 28rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--papel);
+    color: var(--papel-texto);
+  }
+
+  .informe__cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.375rem 1rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--papel-2);
+  }
+
+  .informe__resultado {
+    font-weight: 400;
+    color: var(--papel-texto);
+  }
+
+  .informe__tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .informe__tabla th,
+  .informe__tabla td {
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--papel-linea);
+    vertical-align: baseline;
+    text-align: left;
+  }
+
+  .informe__tabla tr:last-child th,
+  .informe__tabla tr:last-child td {
+    border-bottom: 1px solid var(--papel-linea);
+  }
+
+  .informe__tabla th {
+    font-weight: 400;
+    padding-right: 1rem;
+  }
+
+  .informe__n {
+    width: 2.5rem;
+    font-size: 0.75rem;
+    color: var(--papel-2);
+  }
+
+  .informe__estado {
+    font-size: 0.8125rem;
+    text-align: right !important;
+    white-space: nowrap;
+  }
+
+  .informe__fila--falla .informe__estado {
+    color: var(--sello);
+  }
+
+  .informe__hallazgo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding-left: 0.875rem;
+    border-left: 3px solid var(--sello);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .informe__gravedad {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sello);
+  }
+
+  .informe__captura {
+    flex: 1 1 22rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.625rem;
+    margin: 0;
+  }
+
+  .informe__captura img {
+    display: block;
+    width: 100%;
+    height: auto;
+    outline: 1px solid var(--borde-oscuro);
+  }
+
+  .informe__captura figcaption {
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--comentario);
+  }
+
+  .informe__fila,
+  .informe__hallazgo {
+    transition:
+      opacity 300ms ease,
+      translate 300ms ease;
+  }
+
+  .informe--animando .informe__fila:not(.vista),
+  .informe--animando .informe__hallazgo:not(.vista) {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+
   @media (max-width: 40rem) {
     .capitulos {
       gap: 0.25rem;
@@ -739,7 +942,9 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
     .linea,
     .agenda__reserva,
     .barras__pista i,
-    .evaluacion__total {
+    .evaluacion__total,
+    .informe__fila,
+    .informe__hallazgo {
       transition: none;
     }
   }

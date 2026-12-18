@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-12-17";
+export const actualizada = "2026-12-18";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -21,7 +21,7 @@ export const persona = {
 // Bloque «sobre mí»: un párrafo que se entiende solo (unas 150 palabras), en primera persona y con
 // nombre completo y ubicación para que buscadores y asistentes de IA puedan citarlo tal cual.
 export const sobreMi =
-  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin tres proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (410 pruebas automatizadas y un 86,5 % de cobertura); un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
+  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin cuatro proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (410 pruebas automatizadas y un 86,5 % de cobertura); Cryptonite, un RPG por turnos en Godot y TypeScript que pruebo con agentes que juegan y entregan informes; un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
 
 // Lo que se lee en «Quién»: tres frases. Las cifras ya están en las piezas de arriba; el párrafo largo (`sobreMi`)
 // sigue en llms.txt para buscadores y asistentes de IA.
@@ -45,9 +45,10 @@ export type Proyecto = {
   enlaces: { texto: string; url: string }[];
   /** Para los datos estructurados (SoftwareSourceCode) de los repositorios públicos y llms.txt. `version`: la última publicada. */
   repo?: { url: string; lenguaje: string; licencia: string; version?: string };
-  /** Demostración que se ve en la página: la grabación, la llamada (`llamada` y `agenda`) o la evaluación. */
-  demo: "video" | "llamada" | "evaluacion";
+  /** Demostración que se ve en la página: la grabación, la llamada (`llamada` y `agenda`), la evaluación o un informe. */
+  demo: "video" | "llamada" | "evaluacion" | "informe";
   evaluacion?: Evaluacion;
+  informe?: Informe;
   video?: {
     src: string;
     /** Póster a tamaño completo: es la miniatura de VideoObject (Google prefiere imágenes grandes). */
@@ -64,6 +65,17 @@ export type Proyecto = {
     /** Fases de la grabación: segundo en que empieza cada una (medido fotograma a fotograma). */
     capitulos: { desde: number; texto: string }[];
   };
+};
+
+/** Un informe de un agente que juega: parte de su tabla de comprobaciones, su hallazgo y una captura que sacó. */
+export type Informe = {
+  /** Qué informe es y de qué bloque. */
+  titulo: string;
+  resultado: string;
+  filas: { n: number; texto: string; resultado: string; falla?: boolean }[];
+  hallazgo: { gravedad: string; texto: string };
+  captura: { src: string; pequena: string; ancho: number; alto: number; alt: string; pie: string };
+  fuente: string;
 };
 
 export type Evaluacion = {
@@ -116,6 +128,55 @@ export const proyectos: Proyecto[] = [
         { desde: 11.8, texto: "overlay" },
         { desde: 15.6, texto: "revisión" },
       ],
+    },
+  },
+  {
+    id: "cryptonite",
+    nombre: "Cryptonite",
+    etiqueta: "Fangame · uso personal",
+    resumen:
+      "Fangame de Pokémon para mí y algunos amigos: un RPG por turnos que une tres regiones en una sola partida. Lo pruebo con agentes que abren el juego, lo recorren y entregan un informe con los fallos por gravedad.",
+    detalle: [
+      "No se distribuye: no hay descarga ni código público, y depende de ROMs propias que no se reparten. Lo enseño en una llamada.",
+      "El combate va en un motor aparte en TypeScript, con una IA táctica que solo ve lo que vería un jugador, y los más de 500 mapas se generan desde plantillas de texto.",
+    ],
+    stack: ["Godot 4 (GDScript)", "TypeScript (Node)", "SQLite", "Python"],
+    // Cierre del bloque 23 (16/12/2026, ROADMAP.md del proyecto): walker.py 590/590 salidas; 19 informes AUDIT_* y
+    // PLAYTEST_* en el repo; `npm test` en battle-engine el 17/12/2026: 309 (65 de Node y 244 de Vitest).
+    datos: [
+      { valor: "590/590", texto: "salidas recorridas en el juego" },
+      { valor: "309", texto: "pruebas del motor de combate" },
+      { valor: "19", texto: "informes de agentes" },
+    ],
+    enlaces: [],
+    demo: "informe",
+    // AUDIT_SONNET_P18_GOLD_MASTER.md del proyecto (15/12/2026), recortado: 6 de sus 21 comprobaciones y su hallazgo
+    // B1. La captura la sacó otro agente en su recorrido de Akala, en el bloque 19 (tools/playtest, b19/sonnet/akala).
+    informe: {
+      titulo: "Auditoría independiente · bloque 18",
+      resultado: "PASS 20 · FAIL 1 (bajo)",
+      filas: [
+        { n: 1, texto: "73/73 rutas con al menos un entrenador que existe", resultado: "PASS" },
+        { n: 3, texto: "Sin pasos bloqueados, con cada personaje como un muro", resultado: "PASS" },
+        { n: 5, texto: "Combates en vivo en el juego real, sin errores en el registro", resultado: "PASS" },
+        { n: 6, texto: "Los 5 entrenadores nuevos pueden ver al jugador", resultado: "4/5 · FAIL", falla: true },
+        { n: 13, texto: "185/185 mapas con su pista de música", resultado: "PASS" },
+        { n: 21, texto: "Los 185 mapas cargan sin errores ni avisos", resultado: "PASS" },
+      ],
+      hallazgo: {
+        gravedad: "Bajo",
+        texto:
+          "Un entrenador de la Ruta 119 nunca puede ver al jugador: las tres casillas de su vista caen sobre agua, y el agua tapa la vista. Arreglo sugerido: moverlo a tierra firme.",
+      },
+      captura: {
+        src: "/proyectos/cryptonite-combate-agente.webp",
+        pequena: "/proyectos/cryptonite-combate-agente-800.webp",
+        ancho: 1280,
+        alto: 720,
+        alt: "Captura de un combate doble del juego, sacada por un agente durante su recorrido: los dos rivales a la izquierda, el aviso de un aura que sube su velocidad y, a la derecha, el equipo del jugador con sus puntos de salud",
+        pie: "Captura que sacó un agente al recorrer una isla en el bloque 19.",
+      },
+      fuente: "Parte del informe de la auditoría del bloque 18 (6 de 21 comprobaciones) y una captura de otro recorrido.",
     },
   },
   {
@@ -306,7 +367,7 @@ export const habilidades = [
 ];
 
 /** Temas que la persona domina, para los datos estructurados (knowsAbout). */
-export const temas = ["Python", "TypeScript", "Desarrollo web", "Agentes de IA", "Evaluación de LLM", "PostgreSQL", "Astro", "WordPress"];
+export const temas = ["Python", "TypeScript", "Desarrollo web", "Agentes de IA", "Evaluación de LLM", "PostgreSQL", "Astro", "WordPress", "Godot"];
 
 /**
  * «Fuera del código»: un poco de lo que hay detrás. `valor: null` es un hueco pendiente: se ve como «[pendiente]»

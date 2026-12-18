@@ -29,9 +29,10 @@ De arriba abajo, la portada es:
    que giran en sentidos contrarios: «SIN MAGIA ● TODO COMPROBADO» y, en rojo, «HANMAHŌ · SIN MAGIA» (en la web no
    pone «antimagia»: no le gusta como texto). El h1 es el nombre completo, en Inter, debajo.
 2. Una cinta de papel inclinada con las tecnologías, desplazándose.
-3. El contador: todas las pruebas automatizadas de los cinco proyectos (se suman de los datos), con su desglose.
-4. Cada proyecto como pieza en el centro, con sus cifras girando alrededor: el vídeo de Deep Prep, la llamada del
-   asistente con la agenda real de su panel detrás y la nota 87 de agenteval. Número enorme en rojo y nombre en
+3. El contador: todas las pruebas automatizadas de los seis proyectos (se suman de los datos), con su desglose.
+4. Cada proyecto como pieza en el centro, con sus cifras girando alrededor: el vídeo de Deep Prep, el informe de un
+   agente de Cryptonite en papel delante de la captura que sacó, la llamada del asistente con la agenda real de su
+   panel detrás y la nota 87 de agenteval. Número enorme en rojo y nombre en
    Anton. Al pasar el ratón, la pieza se acerca y se inclina hacia el cursor. Cada una lleva a su página.
 5. Una cinta roja: «Sin magia ● Todo comprobado».
 6. «Fuera del código», en una banda de papel: lo que suena en Spotify, la serie que está viendo y el teclado con el que escribe.
@@ -47,8 +48,8 @@ Reglas:
   para 反魔法.
 - **Sin mascota.** Se probó un diablillo (Null) y se descartó. La 404 lleva solo dos ojos rojos que parpadean en la
   oscuridad, y el favicon son esos ojos.
-- Todo lo que se enseña es real: la grabación de Deep Prep, el guion de la llamada del asistente y la agenda de su
-  panel, y la nota de agenteval. La única consola que queda es la de «Pruébalo», en las páginas de proyecto.
+- Todo lo que se enseña es real: la grabación de Deep Prep, el informe de un agente de Cryptonite y la captura que
+  sacó otro, el guion de la llamada del asistente y la agenda de su panel, y la nota de agenteval. La única consola que queda es la de «Pruébalo», en las páginas de proyecto.
 - La lectura no depende del adorno: los anillos, la tinta, las letras caídas y el kanji son `aria-hidden`, y lo que
   dicen está en el texto. Sin JavaScript o con movimiento reducido se ve todo quieto y entero.
 - La paleta de comandos (Ctrl/Cmd+K) y los atajos (1, 2, 3, C, G, L) siguen; los de una tecla se desactivan desde
@@ -75,6 +76,7 @@ Reglas:
 | Privacidad | Igual que una página de proyecto: cabecera sobre tinta con «PRIVACIDAD **Y COOKIES**» en Anton, cinta de papel con lo esencial y los apartados numerados en rojo (la cuenta la lleva CSS). |
 | Titulares en varias líneas | Interlineado 1,18 en los titulares en Anton que pueden partirse (`.titular`, nombres de proyecto, apartados): la Ó de Anton sube 1,10 em sobre la línea base, así que con 1 o 1,12 la tilde de «TELEFÓNICO» o «CÓDIGO» tocaba la línea de arriba en el móvil. |
 | Asistente | La pieza junta la llamada y su resultado: la agenda real del panel del restaurante (captura de su proyecto, con datos de demostración) inclinada detrás y la charla delante, abajo a la derecha. Al inclinarse con el ratón, la agenda se aleja y la llamada se acerca. En el móvil, la agenda sube para que asome su cabecera con las cifras del día. |
+| Cryptonite | Igual que el asistente: la captura que sacó un agente, inclinada detrás, y delante, abajo a la derecha, su informe en papel (cuatro comprobaciones, la que falla en rojo, y el total). En el móvil, el informe sube y deja tres filas para caber en el anillo. En su página, el informe va entero en papel (seis comprobaciones y el hallazgo) junto a la captura. Sin logos ni tipografía de Pokémon, sin vídeo ni audio, y la palabra solo en el texto. |
 | Móvil | Por debajo de 40rem, el escenario de cada pieza mide el 125 % del ancho y sangra por los lados (lo recorta `.web`): la charla del asistente cabe dentro del anillo y el vídeo de Deep Prep se ve más grande. El correo se parte por la @. Revisado pantalla a pantalla a 390 px y sin desbordes a 320 px en todas las páginas. |
 | 404 | Dos ojos rojos rasgados que brillan y parpadean, «AQUÍ NO HAY NADA.» en Anton y la ruta pedida. |
 | Imagen para redes | `public/og.png`, desde `docs/og.html`: el nombre caído, tinta y 反魔法 en su anillo. |

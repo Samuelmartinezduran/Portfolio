@@ -66,7 +66,7 @@ export const GET: APIRoute = ({ site }) => {
     "## Notas",
     "",
     `- Actualizado el ${actualizada}.`,
-    `- Las cifras de pruebas salen de ejecuciones reales: Deep Prep en su versión ${proyectos.find((p) => p.id === "deep-prep")?.repo?.version} publicada; el asistente, de su suite de base de datos; agenteval, de su suite de ejemplo; Desk y Lowmark, de todas sus suites.`,
+    `- Las cifras de pruebas salen de ejecuciones reales: Deep Prep en su versión ${proyectos.find((p) => p.id === "deep-prep")?.repo?.version} publicada; Cryptonite, de las de su motor de combate; el asistente, de su suite de base de datos; agenteval, de su suite de ejemplo; Desk y Lowmark, de todas sus suites.`,
     "",
   ];
   return new Response(lineas.join("\n"), {
