@@ -17,7 +17,7 @@ npm ci
 npm run dev      # http://localhost:4321
 npm run verify             # astro check + astro build
 npm run preview            # sirve dist/ después de compilar
-npm run prueba:navegador   # 71 pruebas en Edge o Chrome (ver «Pruebas»)
+npm run prueba:navegador   # 112 pruebas en Edge o Chrome (ver «Pruebas»)
 ```
 
 ## Dónde está cada cosa
@@ -26,6 +26,7 @@ npm run prueba:navegador   # 71 pruebas en Edge o Chrome (ver «Pruebas»)
 |---|---|
 | Textos, proyectos, experiencia y cifras | `src/data/perfil.ts` (sale del CV; si cambia uno, cambiar el otro) |
 | La portada, con su JavaScript (paleta y atajos) | `src/pages/index.astro` |
+| Piezas que caen sobre el nombre y se lanzan (`matter-js`) | `src/lib/fisica/` (`carga.ts` decide cuándo; `fisica.ts`, el mundo; `formas.ts`, el dibujo) |
 | Páginas de proyecto y su contenido | `src/pages/proyectos/[id].astro` y `src/data/paginas.ts` (sale de los repositorios) |
 | Cabecera, demostración, etiqueta y cifras de un proyecto (portada y su página) | `src/components/proyecto/` |
 | Barra de arriba y cierre con el contacto y el pie | `src/components/Ventana.astro` y `src/components/Contacto.astro` |

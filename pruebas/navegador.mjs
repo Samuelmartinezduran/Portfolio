@@ -153,7 +153,15 @@ await pagina.keyboard.press("k");
 await pagina.keyboard.up("Control");
 await pagina.keyboard.type("desactivar atajos");
 await pagina.keyboard.press("Enter");
-await pagina.evaluate(() => window.scrollTo(0, 0));
+// Se espera a que acabe el desplazamiento suave del «2» (1,2 s largos) y se sube al instante: si no, su último
+// fotograma caía después del salto y parecía que «3» había movido la página.
+await pagina.evaluate(async () => {
+  for (let antes = -1, quietos = 0; quietos < 10; antes = window.scrollY) {
+    await new Promise((r) => requestAnimationFrame(r));
+    quietos = window.scrollY === antes ? quietos + 1 : 0;
+  }
+});
+await pagina.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 await pagina.keyboard.press("3");
 await new Promise((r) => setTimeout(r, 800));
 const yTrasDesactivar = await pagina.evaluate(() => Math.round(window.scrollY));
@@ -659,6 +667,176 @@ const agenda = await pagina.$eval("#asistente-reservas .pieza__pantalla img", (i
   ancho: Math.round(i.getBoundingClientRect().width),
 }));
 comprobar("el asistente enseña la agenda real de su panel, con su texto alternativo", agenda.cargada && agenda.alt.includes("agenda") && agenda.ancho > 200, JSON.stringify(agenda));
+
+// 22. Física de la portada, con la CSP de verdad: caen tres piezas, se lanzan, agrietan y sueltan letras, «recomponer»
+// lo deja como estaba, no tapan nada al bajar, vuelven a caer en el contacto y el bucle se para cuando todo está quieto.
+{
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  const abrir = async (vista, media = []) => {
+    const p = await navegador.newPage();
+    p.on("pageerror", (e) => errores.push(`física: ${e}`));
+    p.on("console", (m) => {
+      if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errores.push(`física: ${m.text()}`);
+    });
+    // Cuenta los fotogramas pedidos, para saber si el bucle sigue en marcha.
+    await p.evaluateOnNewDocument(() => {
+      const pedir = window.requestAnimationFrame.bind(window);
+      window.cuadros = 0;
+      window.requestAnimationFrame = (f) => (window.cuadros++, pedir(f));
+    });
+    await p.setViewport(vista);
+    await p.emulateMediaFeatures(media);
+    await p.goto(`${URL_BASE}?fisica=1`, { waitUntil: "load" });
+    await p.bringToFront();
+    return p;
+  };
+  const piezas = (p) =>
+    p.$$eval(".fisica__pieza", (es) =>
+      es.map((e, i) => {
+        const r = (e.querySelector(".fisica__asa") ?? e).getBoundingClientRect();
+        return { i, letra: e.classList.contains("fisica__letra"), visible: getComputedStyle(e).visibility === "visible", x: r.x + r.width / 2, y: r.y + r.height / 2, lado: r.width };
+      }),
+    );
+  const parada = async (p, tope = 25000) => {
+    for (const fin = Date.now() + tope; Date.now() < fin; ) {
+      const antes = await p.evaluate(() => window.cuadros);
+      await espera(700);
+      if ((await p.evaluate(() => window.cuadros)) === antes) return true;
+    }
+    return false;
+  };
+  // Un punto de la pieza que de verdad recibe el ratón.
+  const puntoDe = (p, i) =>
+    p.evaluate((i) => {
+      const pieza = document.querySelectorAll(".fisica__pieza")[i];
+      const caja = (pieza.querySelector(".fisica__asa") ?? pieza).getBoundingClientRect();
+      for (let r = 0; r < caja.width / 2; r += 4)
+        for (let a = 0; a < 6.3; a += 0.5) {
+          const x = caja.x + caja.width / 2 + Math.cos(a) * r;
+          const y = caja.y + caja.height / 2 + Math.sin(a) * r;
+          if (document.elementFromPoint(x, y)?.closest(".fisica__pieza") === pieza) return { x, y };
+        }
+      return null;
+    }, i);
+  const lanzar = async (p, i, por) => {
+    const d = await puntoDe(p, i);
+    if (!d) return false;
+    await p.mouse.move(d.x, d.y);
+    await p.mouse.down();
+    for (const [x, y, pasos] of por) await p.mouse.move(x, y, { steps: pasos });
+    await p.mouse.up();
+    return true;
+  };
+  const bajarA = (p, y) => p.evaluate((y) => window.scrollTo({ top: y ?? document.documentElement.scrollHeight, behavior: "instant" }), y);
+
+  const p = await abrir({ width: 1440, height: 900 });
+  const puesta = await p.waitForSelector(".fisica__pieza", { timeout: 10000 }).then(() => true, () => false);
+  comprobar("la física se carga en la portada", puesta);
+  if (puesta) {
+    await espera(1500);
+    const quietas = await parada(p);
+    const caidas = await piezas(p);
+    comprobar(
+      "caen tres piezas, se quedan a la vista y el bucle se para, sin agrietar nada",
+      quietas && caidas.length === 3 && caidas.every((s) => s.visible && s.x > 0 && s.x < 1440 && s.y > 0 && s.y < 900) && !(await p.$("svg.grieta")),
+      JSON.stringify({ quietas, caidas }),
+    );
+    if (process.env.CAPTURAS) await p.screenshot({ path: `${process.env.CAPTURAS}/portada.png` });
+
+    let grieta = false;
+    let suelta = false;
+    let veces = 0;
+    for (; veces < 45 && !suelta; veces++) {
+      const y = 300 + (veces % 4) * 65;
+      await lanzar(p, veces % 3, [[1000, y, 14], [1010, y, 3], [700, y + 5, 3], [420, y + 10, 2]]);
+      await espera(700);
+      grieta ||= Boolean(await p.$("svg.grieta"));
+      suelta = Boolean(await p.$(".fisica__letra"));
+    }
+    comprobar("un lanzamiento agrieta y a la tercera grieta la letra se suelta", grieta && suelta, `${veces} lanzamientos`);
+    comprobar("aparece «recomponer»", !(await p.$eval(".fisica__recomponer", (b) => b.hidden)));
+    await parada(p);
+    if (process.env.CAPTURAS) await p.screenshot({ path: `${process.env.CAPTURAS}/letra-suelta.png` });
+    const letra = (await piezas(p)).find((s) => s.letra);
+    if (letra) {
+      await lanzar(p, letra.i, [[1000, 250, 12]]);
+      await espera(100);
+      const ahora = (await piezas(p))[letra.i];
+      comprobar("la letra suelta también se lanza", Math.hypot(ahora.x - letra.x, ahora.y - letra.y) > 80);
+      await parada(p);
+    }
+    await p.click(".fisica__recomponer");
+    await espera(1200);
+    const nombre = await p.evaluate(() => ({
+      letras: [...document.querySelectorAll(".caida")].map((l) => l.textContent.trim()).join(""),
+      visibles: [...document.querySelectorAll(".caida")].every((l) => getComputedStyle(l).visibility === "visible"),
+      roto: Boolean(document.querySelector("svg.grieta, .fisica__letra")),
+      boton: document.querySelector(".fisica__recomponer").hidden,
+    }));
+    comprobar("«recomponer» deja el nombre como estaba", nombre.letras === "MARTÍNEZSAMUEL" && nombre.visibles && !nombre.roto && nombre.boton, JSON.stringify(nombre));
+
+    await bajarA(p, 1500);
+    await espera(2500);
+    comprobar("al bajar no queda ninguna pieza encima del contenido y el bucle se para", (await piezas(p)).every((s) => !s.visible) && (await parada(p, 6000)));
+    await p.$eval("#contacto", (c) => c.scrollIntoView({ behavior: "instant" }));
+    await espera(400);
+    await bajarA(p);
+    await espera(1800);
+    const enContacto = await parada(p);
+    comprobar("en el contacto vuelven a caer las tres y se paran", enContacto && (await piezas(p)).filter((s) => s.visible).length === 3);
+    if (process.env.CAPTURAS) await p.screenshot({ path: `${process.env.CAPTURAS}/contacto.png` });
+    const tapados = await p.$$eval("#contacto li a, #contacto .pie a", (as) =>
+      as
+        .filter((a) => {
+          const r = document.createRange();
+          r.selectNodeContents(a);
+          return [...r.getClientRects()].some((q) => [0.1, 0.5, 0.9].some((f) => !a.contains(document.elementFromPoint(q.x + q.width * f, q.y + q.height / 2))));
+        })
+        .map((a) => a.textContent.trim()),
+    );
+    await p.$eval(".contacto__grande", (a) => a.addEventListener("click", (e) => (e.preventDefault(), (window.pulsado = true))));
+    await p.click(".contacto__grande");
+    comprobar("las piezas no tapan los enlaces del contacto", tapados.length === 0 && (await p.evaluate(() => window.pulsado === true)), tapados.join(", "));
+    await bajarA(p, 0);
+    await espera(2500);
+    await p.setViewport({ width: 1000, height: 760 });
+    await espera(900);
+    const reparada = await parada(p);
+    comprobar(
+      "al volver arriba y cambiar el tamaño, caen otra vez y nada desborda",
+      reparada && (await piezas(p)).every((s) => s.visible && s.x > 0 && s.x < 1000) && (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)),
+      JSON.stringify(await piezas(p)),
+    );
+  }
+  await p.close();
+
+  const m = await abrir({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await m.waitForSelector(".fisica__pieza", { timeout: 10000 }).catch(() => {});
+  await espera(1500);
+  const quietaMovil = await parada(m);
+  if (process.env.CAPTURAS) await m.screenshot({ path: `${process.env.CAPTURAS}/movil.png` });
+  const enMovil = (await piezas(m)).filter((s) => s.visible);
+  let punto = null;
+  for (const s of enMovil) if (!punto && s.y > 120 && s.y < 780) punto = await puntoDe(m, s.i);
+  if (punto) {
+    const cdp = await m.createCDPSession();
+    await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(punto.x), y: Math.round(punto.y), yDistance: -300, speed: 1200 });
+  }
+  const bajado = await m.evaluate(() => scrollY);
+  comprobar(
+    "en el móvil caen las tres, el dedo hacia arriba sobre una pieza sigue bajando la página y nada desborda",
+    quietaMovil && enMovil.length === 3 && (!punto || bajado > 150) && (await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth)),
+    JSON.stringify({ quietaMovil, piezas: enMovil.length, punto, bajado }),
+  );
+  await m.close();
+
+  const r = await abrir({ width: 1440, height: 900 }, [{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await espera(4000);
+  const pedida = await r.evaluate(() => performance.getEntriesByType("resource").some((e) => /fisica/.test(e.name)));
+  comprobar("con movimiento reducido la física ni se descarga", !pedida && !(await r.$(".fisica")));
+  await r.close();
+  await pagina.bringToFront();
+}
 
 comprobar("sin errores en la consola", errores.length === 0, errores.join(" | "));
 const cookiesFinal = await navegador.cookies();

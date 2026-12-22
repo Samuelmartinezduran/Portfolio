@@ -1,0 +1,60 @@
+/* El ratón solo lo recibe el asa, del tamaño de la pieza; lo demás es dibujo. */
+.fisica__pieza > svg .fisica__asa {
+  fill: transparent;
+  pointer-events: all;
+}
+
+/* Que un lanzamiento fallido no seleccione las letras del adorno. */
+.caidas,
+.portada__kanji {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fisica__pieza {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* Con el dedo: de lado, se coge la pieza; de arriba abajo, sigue siendo el scroll de la página. */
+  touch-action: pan-y;
+}
+
+.fisica__letra {
+  pointer-events: auto;
+}
+
+.fisica__letra svg * {
+  pointer-events: none;
+}
+
+.fisica__cogida {
+  cursor: grabbing;
+}
+
+/* La barra, por encima de la capa: en el móvil las piezas se amontonan cerca y no pueden quitarle el toque. */
+.barra {
+  position: relative;
+  z-index: 41;
+}
+
+.fisica__recomponer {
+  position: absolute;
+  z-index: 41;
+  transform: translateY(-50%);
+  padding: 0.375rem 0;
+  border: 0;
+  background: none;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--texto-2-oscuro);
+  cursor: pointer;
+}
+
+.fisica__recomponer:hover {
+  color: var(--acento);
+}
+
+.fisica__recomponer[hidden] {
+  display: none;
+}

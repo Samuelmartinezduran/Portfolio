@@ -448,3 +448,13 @@
 - **Decision:** Desde 75rem de ancho, cada pieza de la portada va en tres columnas: el texto con «Ver el proyecto», el anillo y sus tres cifras en Anton (en las pares, al revés). El anillo se ajusta al alto de la ventana y los nombres largos bajan de tamaño, para que el proyecto quepa en una pantalla. En pantallas de 100rem o más, la pieza se sale del ancho del texto. En el móvil no cambia nada.
 - **Reason:** «Cuando tienes en ordenador el proyecto en pantalla completa, ¿no ves como que falta algo por los lados?». Se llenan con contenido y no con adorno: las cifras solo se leían girando.
 - **Source:** User instruction (22/12/2026); Agent assumption (qué poner).
+
+## Piezas con física en la portada (22/12/2026)
+- **Decision:** Un trébol rojo de cinco hojas, otro negro de tres y un 反 caen sobre el nombre, se cogen y se lanzan. Un golpe fuerte agrieta la letra y a la tercera grieta se suelta; «↺ recomponer» lo deja como estaba. Al bajar desaparecen y vuelven a caer sobre «ESCRÍBEME→».
+  - **Dependencia:** `matter-js` 0.20.0, la primera librería de JavaScript de la portada, en `src/lib/fisica/`. Escribir el motor a mano saldría más corto en KB, pero los cuerpos compuestos, el apilado y el arrastre son justo lo difícil.
+  - **Carga:** archivo aparte (35 KB comprimido) que se pide después de la carga, con las letras ya caídas y el navegador libre. Con movimiento reducido no se descarga. Lighthouse en móvil, cinco pasadas en local antes y después: las mismas notas (99/100/100/100), TBT 0, CLS 0 y el mismo LCP.
+  - **CSP:** sin cambios. Los estilos se ponen por CSSOM y el script es del propio dominio.
+  - **Accesibilidad:** las piezas son `aria-hidden`; el nombre sigue en el h1. La barra queda por encima de ellas para que no le quiten el toque en el móvil.
+  - La prueba «con los atajos desactivados, «3» no mueve la página» fallaba a veces, también sin la física, porque se cruzaba con el desplazamiento suave de la anterior: ahora espera a que la página esté quieta.
+- **Reason:** Le encantó la portada de T3 Code, donde los iconos caen y se mueven por la pantalla. En la suya, las letras ya estaban caídas y amontonadas. La primera prueba llevaba catorce piezas: «me gusta, pero demasiadas cosas».
+- **Source:** User instruction (22/12/2026: las tres piezas y publicarlo); Agent assumption (grietas, contacto y carga).

@@ -37,6 +37,7 @@ import { VERCEL_ENV } from "astro:env/server";
 // developer.spotify.com/documentation/design). Como imagen y no incrustado: su <style> no se mezcla con la página.
 import logoSpotify from "../assets/marcas/spotify-logo-negro.svg?url";
 import { nodosProyecto } from "../lib/esquema";
+import "../lib/fisica/fisica.css";
 
 const titulo = "Samuel Martínez Durán · Desarrollador web en Vigo";
 const descripcion =
@@ -544,6 +545,11 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     <p class="mono aviso" role="status" data-aviso></p>
   </div>
 </Pagina>
+
+<!-- Las piezas que caen sobre el nombre: solo esta línea entra con la página; la física se pide después. -->
+<script>
+  import "../lib/fisica/carga";
+</script>
 
 <script>
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
