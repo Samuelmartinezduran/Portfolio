@@ -28,6 +28,7 @@ import {
   llamada,
   otrosProyectos,
   persona,
+  piezas,
   proyectos,
   presentacion,
 } from "../data/perfil";
@@ -97,7 +98,7 @@ const letras = [
 ];
 
 const enLetra: Record<number, string> = { 2: "Dos", 3: "Tres", 4: "Cuatro", 5: "Cinco", 6: "Seis", 7: "Siete" };
-const cuantas = enLetra[proyectos.length] ?? String(proyectos.length);
+const cuantas = enLetra[piezas.length] ?? String(piezas.length);
 const tres = (n: number) => String(n).padStart(3, "0");
 const primeraMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const partirFechas = (fechas: string) => fechas.split(" – ");
@@ -115,6 +116,13 @@ const desglose = [
 ]
   .filter((d) => d.n > 0)
   .sort((a, b) => b.n - a.n);
+// «Otros proyectos»: primero los que tienen página pero no son pieza; después, los de la lista compacta.
+const filas = [
+  ...proyectos.flatMap((p) =>
+    p.fila ? [{ id: p.id, nombre: p.nombre, ...p.fila, pruebas: pruebasDe(p.id), enlace: p.enlaces[0], pagina: `/proyectos/${p.id}/` }] : [],
+  ),
+  ...otrosProyectos.map((o) => ({ ...o, pagina: undefined })),
+];
 const suma = desglose.reduce((s, d) => s + d.n, 0);
 const total = new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(suma);
 
@@ -220,7 +228,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
 
       <section id="proyectos" class="piezas" aria-label="Proyectos">
         {
-          proyectos.map((p, i) => (
+          piezas.map((p, i) => (
             <article id={p.id} class:list={["pieza envoltorio lejos", { "pieza--derecha": i % 2 === 1 }]} aria-labelledby={`${p.id}-t`}>
               <header class="pieza__cabeza revela">
                 <span class="pieza__n" aria-hidden="true" style={`view-transition-name: numero-${p.id}`}>{tres(i + 1)}</span>
@@ -309,13 +317,6 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                       </ul>
                       <p class="mono hoja__total">{p.informe.resultado}</p>
                     </div>
-                  )}
-                  {p.demo === "evaluacion" && p.evaluacion && (
-                    <p class="pieza__centro nota">
-                      <span class="nota__cifra">{p.evaluacion.total}</span>
-                      <span class="mono">/ 100</span>
-                      <span class="solo-lector">: nota de la suite weather-agent con el juez LLM</span>
-                    </p>
                   )}
                 </div>
               </div>
@@ -472,7 +473,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
         <h2 id="otros-t" class="rotulo">Otros proyectos</h2>
         <ul class="otros revela">
           {
-            otrosProyectos.map((o) => (
+            filas.map((o) => (
               <li id={o.id}>
                 <h3 class="titular">{o.nombre}</h3>
                 <p class="otros__texto">{o.texto}</p>
@@ -480,6 +481,11 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                   {/* Espacios duros: ni el punto ni «N pruebas» se quedan solos al saltar de línea. */}
                   {[o.stack, `${o.pruebas} pruebas`].join(" · ").replaceAll(" · ", " · ")}
                   <br />
+                  {o.pagina && (
+                    <a class="enlace-flecha" href={o.pagina}>
+                      Ver el proyecto<span class="solo-lector">: {o.nombre}</span>
+                    </a>
+                  )}
                   {o.enlace ? (
                     <a href={o.enlace.url}>
                       {o.enlace.texto}
@@ -1451,21 +1457,6 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     }
   }
 
-  .nota {
-    display: flex;
-    align-items: baseline;
-    gap: 0.625rem;
-    transform: translate(-50%, -54%);
-    color: var(--texto-2-oscuro);
-  }
-
-  .nota__cifra {
-    font-family: var(--display);
-    font-size: clamp(8rem, 20vw, 16rem);
-    line-height: 0.85;
-    color: var(--acento);
-  }
-
   .pieza__pie {
     position: relative;
     z-index: 2;
@@ -1813,6 +1804,11 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     display: inline-block;
     padding-block: 0.5rem;
     color: var(--blanco);
+  }
+
+  .otros__stack .enlace-flecha {
+    display: inline-flex;
+    margin-right: 1.25rem;
   }
 
   /* Paleta de comandos */

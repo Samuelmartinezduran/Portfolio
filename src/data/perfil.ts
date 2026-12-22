@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-12-18";
+export const actualizada = "2026-12-22";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -45,6 +45,8 @@ export type Proyecto = {
   enlaces: { texto: string; url: string }[];
   /** Para los datos estructurados (SoftwareSourceCode) de los repositorios públicos y llms.txt. `version`: la última publicada. */
   repo?: { url: string; lenguaje: string; licencia: string; version?: string };
+  /** Si la lleva, en la portada sale como una fila de «Otros proyectos» y no como pieza. Su página no cambia. */
+  fila?: { texto: string; stack: string };
   /** Demostración que se ve en la página: la grabación, la llamada (`llamada` y `agenda`), la evaluación o un informe. */
   demo: "video" | "llamada" | "evaluacion" | "informe";
   evaluacion?: Evaluacion;
@@ -203,6 +205,11 @@ export const proyectos: Proyecto[] = [
     id: "agenteval",
     nombre: "agenteval",
     etiqueta: "Framework open source · MIT",
+    fila: {
+      texto:
+        "Evalúa agentes LLM que usan herramientas: los casos se escriben en YAML y cada uno sale con una nota de 0 a 100 en precisión, calidad de respuesta y seguridad.",
+      stack: "Python · FastAPI · React",
+    },
     resumen:
       "Evalúa agentes LLM que usan herramientas. Los casos de prueba se escriben en YAML y cada uno se puntúa de 0 a 100 en precisión de herramientas, calidad de respuesta y seguridad.",
     detalle: [
@@ -244,7 +251,11 @@ export const proyectos: Proyecto[] = [
   },
 ];
 
-// Lista compacta debajo de los destacados: una línea por proyecto, sin demostración ni página propia.
+/** Los destacados: los que salen como pieza en la portada. */
+export const piezas = proyectos.filter((p) => !p.fila);
+
+// Lista compacta debajo de los destacados: una línea por proyecto, sin demostración ni página propia. Delante van
+// los proyectos con `fila`, que sí tienen página.
 // Cifras: Desk, `npm test` en 78e59a0 (29/11/2026); Lowmark, main en 3b9f6f1: 171 de Python,
 // 98 del frontend y 13 de Rust.
 export type OtroProyecto = {

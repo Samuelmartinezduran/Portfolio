@@ -433,3 +433,8 @@
   - Medido: `astro check` sin errores y `npm run prueba:navegador` 99/99 con `NAVEGADOR` apuntando a Chrome (en este PC ya no está Edge); capturas a 1440 y 390 px sin desbordes. Lighthouse sin medir.
 - **Reason:** «Quiero poner lo del Pokémon en mi perfil, en mi currículum y en mi todo»; aceptó el nombre Cryptonite y hacerlo en los cuatro sitios (la web, el CV, LinkedIn, y Manfred y Tecnoempleo).
 - **Source:** User instruction (18/12/2026); Agent assumption (la demostración del informe y qué filas enseñar).
+
+## Tres destacados: agenteval pasa a «Otros proyectos» (22/12/2026)
+- **Decision:** La portada enseña tres piezas: Deep Prep, Cryptonite y el asistente. agenteval baja a «Otros proyectos», el primero, con enlaces a su página y al código. Su página, su dirección, el sitemap, `llms.txt`, la paleta y «Siguiente proyecto» no cambian, y `/#agenteval` cae en su fila. Lo decide el campo `fila` del proyecto en `perfil.ts`; `piezas` son los que no lo llevan. Los textos de la portada pasan a «Tres proyectos hechos de principio a fin» y «seis proyectos, tres de ellos a fondo»; el contador sigue sumando sus 42 pruebas. Modifica «Página de Cryptonite» en lo de la cuarta pieza.
+- **Reason:** La portada se le hacía larga (9.521 px a 1440 de ancho; sin la cuarta pieza, 8.460). Se baja agenteval porque su pieza, un «87 / 100», era la que menos contaba; Cryptonite se queda: «tiene mucho gancho, y es lo más potente».
+- **Source:** User instruction (22/12/2026).

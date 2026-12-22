@@ -250,7 +250,7 @@ const portada = await pagina.evaluate(async () => {
 });
 comprobar(
   "la portada lleva el nombre como h1, Anton, el kanji y los anillos de adorno y el contador cuadra",
-  portada.h1 === "Samuel Martínez Durán" && portada.anton && portada.kanji && portada.anillos === 4 &&
+  portada.h1 === "Samuel Martínez Durán" && portada.anton && portada.kanji && portada.anillos === 3 &&
     portada.total === portada.suma && portada.lector === portada.total && portada.total > 0,
   JSON.stringify(portada),
 );
@@ -258,11 +258,12 @@ comprobar(
 // 8b. Otros proyectos: la lista compacta, sin desbordar.
 const otros = await pagina.evaluate(() => ({
   filas: [...document.querySelectorAll(".otros li")].map((li) => li.id),
+  paginas: [...document.querySelectorAll(".otros a[href^='/proyectos/']")].map((a) => a.getAttribute("href")),
   desborda: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 }));
 comprobar(
-  "«Otros proyectos» lista Desk y Lowmark",
-  otros.filas.join(",") === "desk,lowmark" && !otros.desborda,
+  "«Otros proyectos» lista agenteval, con el enlace a su página, Desk y Lowmark",
+  otros.filas.join(",") === "agenteval,desk,lowmark" && otros.paginas.join(",") === "/proyectos/agenteval/" && !otros.desborda,
   JSON.stringify(otros),
 );
 
@@ -270,8 +271,8 @@ comprobar(
 // siguiente proyecto funciona.
 const enlacesProyecto = await pagina.$$eval(".pieza__enlaces a[href^='/proyectos/']", (as) => as.map((a) => a.getAttribute("href")));
 comprobar(
-  "la portada enlaza las páginas de Deep Prep, Cryptonite, el asistente y agenteval",
-  enlacesProyecto.join(",") === "/proyectos/deep-prep/,/proyectos/cryptonite/,/proyectos/asistente-reservas/,/proyectos/agenteval/",
+  "las piezas de la portada son Deep Prep, Cryptonite y el asistente, y enlazan sus páginas",
+  enlacesProyecto.join(",") === "/proyectos/deep-prep/,/proyectos/cryptonite/,/proyectos/asistente-reservas/",
   enlacesProyecto.join(","),
 );
 for (const [id, nombre] of [

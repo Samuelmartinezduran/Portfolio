@@ -2,9 +2,10 @@
 
 Portfolio de Samuel Martínez Durán, desarrollador web. Web estática hecha con Astro, en negro con tinta salpicada:
 el nombre en letras enormes que caen y se amontonan, el kanji 反魔法 («antimagia») dentro de un texto que gira, un
-contador con todas las pruebas y cada proyecto en el centro con sus cifras girando alrededor. Sin cajas ni bordes y
+contador con todas las pruebas y tres proyectos destacados en el centro con sus cifras girando alrededor. Sin cajas ni bordes y
 con un solo rojo.
-Mantiene la paleta de comandos (Ctrl/Cmd+K) y tiene una página propia para Deep Prep y agenteval. Se publica en
+Mantiene la paleta de comandos (Ctrl/Cmd+K) y tiene una página propia para Deep Prep, Cryptonite, el
+asistente de reservas y agenteval. Se publica en
 Vercel desde la rama `main`. Reglas en `DESIGN.md`.
 
 ## Desarrollo
@@ -135,7 +136,7 @@ Vercel) y la recorre con el navegador del sistema (Edge en Windows, Chrome en ma
   que cambie sola en unos 3 s al saltar la canción y al pausarla, y `api/sonando.js` contra Spotify simulado:
   sonando, en pausa, pódcast, nada, 401, 403, 429 por ritmo y por cuota, caído, sin configurar y el token reutilizado
   (y renovado si Spotify lo anula).
-- **Todas las páginas** (portada, los tres proyectos, privacidad y 404), a 1440 y 390 px: código HTTP, idioma, un h1,
+- **Todas las páginas** (portada, los cuatro proyectos con página, privacidad y 404), a 1440 y 390 px: código HTTP, idioma, un h1,
   título y descripción, canónica o `noindex`, JSON-LD legible, «Saltar al contenido», anclas y enlaces internos con
   destino y que nada desborde en el móvil; el sitemap y `robots.txt`; la 404 con la ruta pedida y que `/privacidad/`
   no hable de Google Analytics. Al final, que no quede ninguna cookie y que la CSP no haya bloqueado nada.
