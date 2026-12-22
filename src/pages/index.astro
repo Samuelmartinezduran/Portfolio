@@ -255,6 +255,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                         aria-label={p.video.alt}
                       />
                       <figcaption class="mono">
+                        <span>v{p.repo?.version} · datos de demostración</span>
                         <button type="button" class="pieza__pausa" data-video-boton hidden>
                           ❚❚ pausar
                         </button>
@@ -455,7 +456,9 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
               </span>
             </li>
           </ol>
-          <h3 class="rotulo trayectoria__herramientas">Herramientas</h3>
+        </div>
+        <div class="quien__herramientas revela">
+          <h3 class="rotulo">Herramientas</h3>
           <dl class="habilidades">
             {
               habilidades.map((h) => (
@@ -1277,32 +1280,51 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     transform: translate(-50%, -50%) rotate(-2deg);
   }
 
+  /* El vídeo es una interfaz negra: montado en papel, como una foto, se despega del fondo. */
   .pieza__centro--video {
-    width: 64%;
+    width: 76%;
+    padding: 0.75rem 0.75rem 0;
+    background: var(--papel);
+    color: var(--papel-2);
+    box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.55);
   }
 
   .pieza__centro--video video {
+    display: block;
     width: 100%;
+    height: auto;
   }
 
   .pieza__centro--video figcaption {
-    margin-top: 0.5rem;
-    text-align: right;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3rem;
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 40rem) {
+    .pieza__centro--video {
+      width: 70%;
+      padding: 0.5rem 0.5rem 0;
+    }
   }
 
   .pieza__pausa {
     padding: 0.375rem 0.625rem;
-    background: var(--grafito);
-    color: var(--blanco);
-    border: 1px solid var(--borde-oscuro);
+    background: var(--papel-texto);
+    color: var(--papel);
+    border: 0;
     border-radius: 2px;
     font: inherit;
     font-size: 0.75rem;
+    white-space: nowrap;
     cursor: pointer;
   }
 
   .pieza__pausa:hover {
-    border-color: var(--acento);
+    background: var(--sello);
   }
 
   /* Asistente: la agenda real del panel, inclinada detrás, y la llamada delante, abajo a la derecha: la llamada y
@@ -1485,8 +1507,23 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   .pieza__enlaces {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
+    align-items: baseline;
+    gap: 0.25rem 1.75rem;
     font-size: 0.875rem;
+  }
+
+  /* La entrada a la página del proyecto es lo principal de la pieza: en Anton, no como un enlace más. */
+  .pieza__enlaces .enlace-flecha {
+    font-family: var(--display);
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    font-weight: 400;
+    line-height: 1.18;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .pieza__enlaces .enlace-flecha:hover {
+    color: var(--acento);
   }
 
   .pieza__enlaces a {
@@ -1666,14 +1703,24 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
 
   /* Quién y trayectoria */
   .quien {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3rem 5rem;
+    display: grid;
+    gap: 3.5rem 5rem;
     padding-block: clamp(6rem, 9vw, 8.75rem);
   }
 
+  /* En el ordenador, las herramientas van debajo del texto y la trayectoria ocupa la otra columna entera. */
+  @media (min-width: 60rem) {
+    .quien {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+      grid-template-rows: auto 1fr;
+    }
+
+    .trayectoria {
+      grid-area: 1 / 2 / span 2;
+    }
+  }
+
   .quien__texto {
-    flex: 999 1 30rem;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -1707,8 +1754,8 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     color: var(--comentario);
   }
 
-  .trayectoria {
-    flex: 1 1 22rem;
+  .trayectoria,
+  .quien__herramientas {
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -1744,10 +1791,6 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
 
   .trayectoria__fecha--ahora {
     color: var(--acento);
-  }
-
-  .trayectoria__herramientas {
-    margin-top: 1.5rem;
   }
 
   .habilidades {

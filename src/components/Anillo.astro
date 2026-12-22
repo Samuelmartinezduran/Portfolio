@@ -42,7 +42,8 @@ const largo = Math.round(2 * Math.PI * radio);
 // Cuántas veces cabe el texto en la vuelta sin apretarlo (ancho medio de la letra más su espaciado).
 const anchoLetra = tamanoLetra * (letra === "display" ? 0.53 : 0.7);
 const veces = repeticiones ?? Math.max(1, Math.round(largo / anchoLetra / (texto.length + 3)));
-const vuelta = Array.from({ length: veces }, () => `${texto} ● `).join("");
+// El último espacio, duro: SVG recorta el normal y el punto se pegaba al principio del texto al cerrar el círculo.
+const vuelta = Array.from({ length: veces }, () => `${texto} ● `).join("").replace(/ $/, "\u00a0");
 const familia = letra === "display" ? "var(--display)" : "var(--mono)";
 const caja = `0 0 ${lado} ${lado}`;
 ---

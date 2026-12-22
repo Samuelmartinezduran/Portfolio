@@ -438,3 +438,8 @@
 - **Decision:** La portada enseña tres piezas: Deep Prep, Cryptonite y el asistente. agenteval baja a «Otros proyectos», el primero, con enlaces a su página y al código. Su página, su dirección, el sitemap, `llms.txt`, la paleta y «Siguiente proyecto» no cambian, y `/#agenteval` cae en su fila. Lo decide el campo `fila` del proyecto en `perfil.ts`; `piezas` son los que no lo llevan. Los textos de la portada pasan a «Tres proyectos hechos de principio a fin» y «seis proyectos, tres de ellos a fondo»; el contador sigue sumando sus 42 pruebas. Modifica «Página de Cryptonite» en lo de la cuarta pieza.
 - **Reason:** La portada se le hacía larga (9.521 px a 1440 de ancho; sin la cuarta pieza, 8.460). Se baja agenteval porque su pieza, un «87 / 100», era la que menos contaba; Cryptonite se queda: «tiene mucho gancho, y es lo más potente».
 - **Source:** User instruction (22/12/2026).
+
+## Retoque visual de la portada (22/12/2026)
+- **Decision:** Cuatro arreglos, sin cambiar la dirección «Antimagia». (1) El vídeo de Deep Prep, montado en papel y más grande (del 64 al 76 % del escenario). (2) «Ver el proyecto» en Anton. (3) Las herramientas pasan debajo del texto de «Quién», y la trayectoria se queda sola en su columna: la sección baja de 1.228 a 918 px. (4) El último espacio de los anillos es duro, porque SVG recortaba el normal y el punto se pegaba al principio del texto.
+- **Reason:** Pidió «una pequeña mejora visual». En capturas a 1440 y 390 px, la primera pieza era negra sobre negro, el enlace a cada página casi no se veía y «Quién» dejaba media pantalla vacía. Con esto y los tres destacados, la portada mide 8.203 px a 1440 de ancho (con cuatro piezas, 9.521).
+- **Source:** User instruction (22/12/2026); Agent assumption (qué mejorar).
