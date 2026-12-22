@@ -232,7 +232,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
             <article id={p.id} class:list={["pieza envoltorio lejos", { "pieza--derecha": i % 2 === 1 }]} aria-labelledby={`${p.id}-t`}>
               <header class="pieza__cabeza revela">
                 <span class="pieza__n" aria-hidden="true" style={`view-transition-name: numero-${p.id}`}>{tres(i + 1)}</span>
-                <h2 id={`${p.id}-t`} class="titular pieza__nombre" style={`view-transition-name: nombre-${p.id}`}>{p.nombre}</h2>
+                <h2 id={`${p.id}-t`} class:list={["titular pieza__nombre", { "pieza__nombre--largo": p.nombre.length > 20 }]} style={`view-transition-name: nombre-${p.id}`}>{p.nombre}</h2>
                 <p class="mono pieza__etiqueta">{p.etiqueta}</p>
               </header>
               <div class="pieza__escenario revela-escala">
@@ -321,6 +321,14 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                   )}
                 </div>
               </div>
+              <dl class="pieza__cifras revela">
+                {p.datos.map((d) => (
+                  <div>
+                    <dt class="mono">{d.texto}</dt>
+                    <dd>{d.valor}</dd>
+                  </div>
+                ))}
+              </dl>
               <footer class="pieza__pie revela">
                 <div class="pieza__texto">
                   <p>{p.resumen}</p>
@@ -1491,6 +1499,11 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     margin-top: 1rem;
   }
 
+  /* Las cifras, quietas y grandes: solo en el ordenador, donde el anillo deja los lados vacíos. */
+  .pieza__cifras {
+    display: none;
+  }
+
   .pieza__texto {
     flex: 1 1 30rem;
     max-width: 40rem;
@@ -1534,6 +1547,103 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   .pieza__privado {
     padding-block: 0.625rem;
     color: var(--comentario);
+  }
+
+  /* En el ordenador, el proyecto llena la pantalla: a un lado el texto y su enlace, en el centro el anillo y al otro
+     las cifras. En las piezas pares, al revés, como su cabecera. */
+  @media (min-width: 75rem) {
+    .pieza {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-areas:
+        "cabeza cabeza cabeza"
+        "texto escenario cifras";
+      column-gap: clamp(1rem, 2vw, 2.5rem);
+    }
+
+    .pieza--derecha {
+      grid-template-areas:
+        "cabeza cabeza cabeza"
+        "cifras escenario texto";
+    }
+
+    .pieza__cabeza {
+      grid-area: cabeza;
+    }
+
+    /* Un nombre largo (el asistente) baja de tamaño para caber en una línea con su número. */
+    .pieza__nombre--largo {
+      font-size: min(5.6vw, 6rem);
+    }
+
+    .pieza__escenario {
+      grid-area: escenario;
+      width: clamp(36rem, min(50vw, 100svh - 11rem), 50rem);
+    }
+
+    .pieza__pie {
+      grid-area: texto;
+      align-self: end;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      margin: 0 0 3rem;
+    }
+
+    .pieza__texto {
+      flex: none;
+    }
+
+    .pieza__enlaces {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .pieza__enlaces .enlace-flecha {
+      font-size: 1.875rem;
+      white-space: nowrap;
+    }
+
+    .pieza__cifras {
+      grid-area: cifras;
+      z-index: 2;
+      align-self: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      text-align: right;
+    }
+
+    .pieza--derecha .pieza__cifras {
+      text-align: left;
+    }
+
+    .pieza__cifras div {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 0.25rem;
+    }
+
+    .pieza__cifras dd {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(3rem, 4.4vw, 5rem);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .pieza__cifras dt {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--texto-2-oscuro);
+    }
+  }
+
+  /* En pantallas anchas la pieza se sale del ancho del texto para que tampoco sobren los lados. */
+  @media (min-width: 100rem) {
+    .pieza {
+      max-width: calc(94rem + 2 * var(--margen));
+    }
   }
 
   /* Fuera del código, en papel */

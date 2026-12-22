@@ -255,6 +255,17 @@ comprobar(
   JSON.stringify(portada),
 );
 
+// 8a. En el ordenador, cada pieza lleva sus tres cifras a un lado del anillo y su texto al otro, sin montarse.
+const lados = await pagina.$$eval(".pieza", (ps) =>
+  ps.map((p) => {
+    const caja = (s) => p.querySelector(s).getBoundingClientRect();
+    const [cifras, anillo, pie] = [caja(".pieza__cifras"), caja(".pieza__escenario"), caja(".pieza__pie")];
+    const [izq, der] = cifras.left < anillo.left ? [cifras, pie] : [pie, cifras];
+    return p.querySelectorAll(".pieza__cifras dd").length === 3 && izq.right <= anillo.left && der.left >= anillo.right;
+  }),
+);
+comprobar("las piezas llevan sus cifras a un lado del anillo y el texto al otro", lados.length === 3 && lados.every(Boolean), lados.join());
+
 // 8b. Otros proyectos: la lista compacta, sin desbordar.
 const otros = await pagina.evaluate(() => ({
   filas: [...document.querySelectorAll(".otros li")].map((li) => li.id),

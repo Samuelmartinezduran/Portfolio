@@ -443,3 +443,8 @@
 - **Decision:** Cuatro arreglos, sin cambiar la dirección «Antimagia». (1) El vídeo de Deep Prep, montado en papel y más grande (del 64 al 76 % del escenario). (2) «Ver el proyecto» en Anton. (3) Las herramientas pasan debajo del texto de «Quién», y la trayectoria se queda sola en su columna: la sección baja de 1.228 a 918 px. (4) El último espacio de los anillos es duro, porque SVG recortaba el normal y el punto se pegaba al principio del texto.
 - **Reason:** Pidió «una pequeña mejora visual». En capturas a 1440 y 390 px, la primera pieza era negra sobre negro, el enlace a cada página casi no se veía y «Quién» dejaba media pantalla vacía. Con esto y los tres destacados, la portada mide 8.203 px a 1440 de ancho (con cuatro piezas, 9.521).
 - **Source:** User instruction (22/12/2026); Agent assumption (qué mejorar).
+
+## Las cifras y el texto, a los lados del anillo (22/12/2026)
+- **Decision:** Desde 75rem de ancho, cada pieza de la portada va en tres columnas: el texto con «Ver el proyecto», el anillo y sus tres cifras en Anton (en las pares, al revés). El anillo se ajusta al alto de la ventana y los nombres largos bajan de tamaño, para que el proyecto quepa en una pantalla. En pantallas de 100rem o más, la pieza se sale del ancho del texto. En el móvil no cambia nada.
+- **Reason:** «Cuando tienes en ordenador el proyecto en pantalla completa, ¿no ves como que falta algo por los lados?». Se llenan con contenido y no con adorno: las cifras solo se leían girando.
+- **Source:** User instruction (22/12/2026); Agent assumption (qué poner).
