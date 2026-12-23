@@ -153,7 +153,7 @@ export const proyectos: Proyecto[] = [
     enlaces: [],
     demo: "informe",
     // AUDIT_SONNET_P18_GOLD_MASTER.md del proyecto (15/12/2026), recortado: 6 de sus 21 comprobaciones y su hallazgo
-    // B1. La captura la sacó otro agente en su recorrido de Akala, en el bloque 19 (tools/playtest, b19/sonnet/akala).
+    // B1. La captura es del 23/12/2026, del combate del bloque 31, sacada con el puente de pruebas.
     informe: {
       titulo: "Auditoría independiente · bloque 18",
       resultado: "PASS 20 · FAIL 1 (bajo)",
@@ -171,14 +171,14 @@ export const proyectos: Proyecto[] = [
           "Un entrenador de la Ruta 119 nunca puede ver al jugador: las tres casillas de su vista caen sobre agua, y el agua tapa la vista. Arreglo sugerido: moverlo a tierra firme.",
       },
       captura: {
-        src: "/proyectos/cryptonite-combate-agente.webp",
-        pequena: "/proyectos/cryptonite-combate-agente-800.webp",
-        ancho: 1280,
-        alto: 720,
-        alt: "Captura de un combate doble del juego, sacada por un agente durante su recorrido: los dos rivales a la izquierda, el aviso de un aura que sube su velocidad y, a la derecha, el equipo del jugador con sus puntos de salud",
-        pie: "Captura que sacó un agente al recorrer una isla en el bloque 19.",
+        src: "/proyectos/cryptonite-combate.webp",
+        pequena: "/proyectos/cryptonite-combate-800.webp",
+        ancho: 1920,
+        alto: 1080,
+        alt: "Combate contra un líder de gimnasio en una cueva de hielo, a una sola pantalla: el rival al fondo, el Pokémon del jugador delante y, abajo a la derecha, sus cuatro movimientos con la eficacia de cada uno",
+        pie: "El combate nuevo, dentro del propio mapa. Captura del 23/12/2026.",
       },
-      fuente: "Parte del informe de la auditoría del bloque 18 (6 de 21 comprobaciones) y una captura de otro recorrido.",
+      fuente: "Parte del informe de la auditoría del bloque 18 (6 de 21 comprobaciones) y una captura actual del juego.",
     },
   },
   {

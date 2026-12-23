@@ -151,6 +151,29 @@ const consola = pagina.pruebalo.comandos
         <div class="seccion__cuerpo">
           {pagina.intro.map((t, i) => <p class={i === 0 ? "entrada" : undefined}>{t}</p>)}
           {
+            pagina.galeria && (
+              <div class="galeria">
+                {pagina.galeria.map((f) => (
+                  <figure class:list={["captura", { "galeria__ancha": f.ancha }]}>
+                    <a href={f.src}>
+                      <img
+                        src={f.src}
+                        srcset={`${f.pequena} 800w, ${f.src} 1920w`}
+                        sizes={f.ancha ? "(min-width: 64rem) 50rem, calc(100vw - 2rem)" : "(min-width: 64rem) 25rem, (min-width: 40rem) 50vw, calc(100vw - 2rem)"}
+                        width="1920"
+                        height="1080"
+                        alt={f.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </a>
+                    <figcaption class="mono pie-captura">{f.pie}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )
+          }
+          {
             pagina.avance && (
               <div class="tabla">
                 <table>
@@ -600,6 +623,27 @@ const consola = pagina.pruebalo.comandos
       position: sticky;
       top: 2rem;
       align-self: start;
+    }
+  }
+
+  /* Capturas reales en dos columnas; la ancha, en su propia fila. */
+  .galeria {
+    display: grid;
+    gap: 1.5rem 1rem;
+  }
+
+  .galeria figure {
+    margin: 0;
+    min-width: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .galeria {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .galeria__ancha {
+      grid-column: 1 / -1;
     }
   }
 

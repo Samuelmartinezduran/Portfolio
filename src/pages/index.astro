@@ -14,8 +14,8 @@ import tintaEstallido from "../assets/tinta/tinta-estallido.webp";
 import fondoPortada from "../assets/fondo-portada.webp";
 // Captura real del panel del asistente de reservas (datos de demostración), del proyecto en el Mac.
 import agendaAsistente from "../assets/asistente/agenda.png";
-// Captura de Cryptonite que sacó un agente en su recorrido (bloque 19 del proyecto).
-import combateAgente from "../assets/cryptonite/combate-agente.webp";
+// Captura del combate de Cryptonite (bloque 31 del proyecto, 23/12/2026).
+import combateCryptonite from "../assets/cryptonite/combate.webp";
 import { paginas } from "../data/paginas";
 import {
   actualizada,
@@ -295,7 +295,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                   {p.demo === "informe" && p.informe && (
                     <figure class="pieza__pantalla">
                       <Image
-                        src={combateAgente}
+                        src={combateCryptonite}
                         alt={p.informe.captura.alt}
                         widths={[480, 800, 1100]}
                         sizes="(min-width: 48rem) 31rem, 80vw"
@@ -309,7 +309,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                       <p class="mono hoja__cabeza">Informe · {p.informe.titulo.replace("Auditoría independiente · ", "")}</p>
                       <ul class="hoja__filas">
                         {p.informe.filas
-                          .filter((f) => [1, 5, 6, 21].includes(f.n))
+                          .filter((f) => [5, 6].includes(f.n))
                           .map((f) => (
                             <li class:list={{ "hoja__fila--falla": f.falla }}>
                               <span>{f.texto}</span>
@@ -1432,7 +1432,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     translate: 0 0.375rem;
   }
 
-  /* Cryptonite: la captura que sacó un agente, inclinada detrás, y su informe en papel delante, abajo a la derecha,
+  /* Cryptonite: la captura del combate, inclinada detrás, y su informe en papel delante, abajo a la derecha,
      como la agenda y la llamada del asistente. */
   .hoja {
     width: 50%;
@@ -1444,7 +1444,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     color: var(--papel-texto);
     font-size: clamp(0.75rem, 1.15vw, 0.9375rem);
     line-height: 1.4;
-    transform: translate(-36%, -30%) rotate(1.5deg);
+    transform: translate(-20%, 12%) rotate(1.5deg);
     transition: translate 600ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -1484,12 +1484,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
       width: 58%;
       gap: 0.5em;
       padding: 0.9em 1em;
-      transform: translate(-42%, -36%) rotate(1.5deg);
-    }
-
-    /* En el móvil caben tres filas dentro del anillo: fuera la primera, la de las rutas. */
-    .hoja__filas li:first-child {
-      display: none;
+      transform: translate(-36%, 4%) rotate(1.5deg);
     }
   }
 

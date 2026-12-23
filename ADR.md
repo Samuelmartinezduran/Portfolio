@@ -466,3 +466,9 @@
   - Sin imágenes nuevas del juego, por el criterio de «Página de Cryptonite».
 - **Reason:** «Actualiza mi web con los avances del pokemon, mira cuanto avanzamos!».
 - **Source:** User instruction (23/12/2026); Agent assumption (la tabla, qué cifras y el CV).
+
+## Capturas reales de Cryptonite (23/12/2026)
+- **Decision:** La captura de dos pantallas (bloque 19) se cambia por el combate nuevo del bloque 31, y la página gana una galería (`galeria` en `PaginaProyecto`): un pueblo en las cuatro estaciones y cuatro combates. Son del juego en marcha a 1080p, sacadas con el puente de pruebas y una partida temporal. El límite de que ese combate sigue en pruebas se queda escrito.
+  - Cambia el criterio de imágenes de «Página de Cryptonite»: Samuel decide enseñar el juego. Sigue sin haber logos, tipografía, vídeo ni audio del original, ni descarga.
+- **Reason:** «me falta alguna imagen real, y la unica que hay está desfasadisima sin el nuevo combate a una pantalla bien hecho».
+- **Source:** User instruction (23/12/2026); Agent assumption (qué capturas).

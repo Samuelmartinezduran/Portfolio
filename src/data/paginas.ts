@@ -25,6 +25,8 @@ export type PaginaProyecto = {
   intro: string[];
   /** Tabla opcional bajo la introducción. Con `codigo`, la primera columna son nombres de código (monoespaciada). */
   tabla?: { titulo: string; columnas: string[]; filas: string[][]; codigo?: boolean };
+  /** Capturas reales opcionales tras la introducción (1920 × 1080, con la misma a 800 px); `ancha` ocupa la fila entera. */
+  galeria?: { src: string; pequena: string; alt: string; pie: string; ancha?: boolean }[];
   /** Tabla opcional de antes y después, encima de la captura. */
   avance?: { titulo: string; columnas: string[]; filas: string[][] };
   /** Bloques de código opcionales bajo la introducción (por ejemplo, un contrato). */
@@ -273,6 +275,39 @@ py -m deepprep --demo`,
       "Cryptonite es un fangame de Pokémon sin ánimo de lucro, para mí y algunos amigos: un RPG por turnos que une cuatro regiones, tres de los juegos de 3DS y una de los de DS, en una sola partida. No se distribuye: no hay descarga ni código público, y lo enseño en una llamada.",
       "Lo que quiero enseñar aquí no es el juego, sino cómo lo pruebo. Además de las pruebas y los validadores, cada bloque lo revisa un agente independiente: abre el juego de verdad, lo recorre con el teclado como un jugador y entrega un informe con capturas y los fallos clasificados por gravedad. No toca el código; solo informa. Así salen cosas que ninguna prueba busca: un entrenador que nunca puede verte, un vecino que tapa un camino o un texto que se lee raro.",
     ],
+    galeria: [
+      {
+        src: "/proyectos/cryptonite-estaciones.webp",
+        pequena: "/proyectos/cryptonite-estaciones-800.webp",
+        alt: "El mismo pueblo cuatro veces: con hierba clara en primavera, verde intenso en verano, dorado en otoño y nevado en invierno",
+        pie: "El mismo pueblo en primavera, verano, otoño e invierno.",
+        ancha: true,
+      },
+      {
+        src: "/proyectos/cryptonite-combate-primavera.webp",
+        pequena: "/proyectos/cryptonite-combate-primavera-800.webp",
+        alt: "Combate a una sola pantalla junto a un estanque, con hierba alta y árboles verdes al fondo y el menú abajo a la derecha",
+        pie: "El combate, sobre el propio mapa y a una sola pantalla.",
+      },
+      {
+        src: "/proyectos/cryptonite-combate-otono.webp",
+        pequena: "/proyectos/cryptonite-combate-otono-800.webp",
+        alt: "El mismo combate en otoño, con los árboles rojos y naranjas y el suelo dorado",
+        pie: "El mismo sitio en otoño: la estación entra en el combate.",
+      },
+      {
+        src: "/proyectos/cryptonite-combate-noche.webp",
+        pequena: "/proyectos/cryptonite-combate-noche-800.webp",
+        alt: "Combate de noche en una carretera: las llamas moradas del rival tiñen el asfalto y la valla, y al fondo alumbra una farola",
+        pie: "De noche, el fuego del rival ilumina el suelo.",
+      },
+      {
+        src: "/proyectos/cryptonite-combate-lluvia.webp",
+        pequena: "/proyectos/cryptonite-combate-lluvia-800.webp",
+        alt: "Combate contra una líder de gimnasio en un puente colgante, bajo la lluvia",
+        pie: "Contra una líder, en un puente y con lluvia.",
+      },
+    ],
     avance: {
       titulo: "Lo que ha crecido en una semana",
       columnas: ["Qué", "16/12/2026", "23/12/2026"],
@@ -464,7 +499,7 @@ py -m deepprep --demo`,
       nota: "Tres ejemplos de lo que encontraron los agentes. En el bloque 18, una auditoría de 21 comprobaciones dio 20 PASS y un FAIL bajo: un entrenador que nunca podía ver al jugador; se movió a tierra firme y se volvió a comprobar. En el bloque 19, cuatro agentes recorrieron a pie cada isla de una región, sin fallos críticos, y una segunda pasada confirmó los arreglos y visitó 79 interiores sin fallos. En el bloque 23 aparecieron vecinos plantados en pasos de una casilla (uno dejaba sin acceso 100 casillas de pasarela) que el bot no veía, porque en su modo atraviesa a los personajes: se pasó de 404 fallos de cobertura a 0, y esa comprobación está ahora en la revisión previa.",
     },
     limites: [
-      "El combate sobre el propio mapa, en vez de un fondo fijo, está en pruebas detrás de un interruptor.",
+      "El combate sobre el propio mapa, el de las capturas, está en pruebas: se activa con un interruptor y faltan sitios por repasar.",
       "Dos pruebas de las cuevas nuevas pasan el comprobador, pero nadie las ha jugado enteras todavía.",
       "El atlas da un error que es falsa alarma (a esa salida se llega nadando) y 162 avisos por repasar.",
       "En Windows va fino; en Mac se juega, con algún tirón.",
