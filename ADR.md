@@ -458,3 +458,11 @@
   - La prueba «con los atajos desactivados, «3» no mueve la página» fallaba a veces, también sin la física, porque se cruzaba con el desplazamiento suave de la anterior: ahora espera a que la página esté quieta.
 - **Reason:** Le encantó la portada de T3 Code, donde los iconos caen y se mueven por la pantalla. En la suya, las letras ya estaban caídas y amontonadas. La primera prueba llevaba catorce piezas: «me gusta, pero demasiadas cosas».
 - **Source:** User instruction (22/12/2026: las tres piezas y publicarlo); Agent assumption (grietas, contacto y carga).
+
+## Cryptonite al día: cuatro regiones y tabla de antes y después (23/12/2026)
+- **Decision:** La página y la portada pasan de las cifras del bloque 23 a las medidas el 23/12/2026 sobre `a31d0a4`: 1 166 mapas, 3 780 enlaces sin ninguno roto y 332 pruebas del motor. «Mapas sin enlaces rotos» sustituye a «590/590 salidas», porque desde entonces el bot no ha vuelto a recorrer el mundo entero de una vez; se cita su último recorrido de la región nueva (1 553 salidas, 20/12). Campo nuevo y opcional `avance` en `PaginaProyecto`: una tabla de antes y después, encima de la captura. El CV en PDF lleva las mismas cifras.
+  - El atlas da 1 error, que es una falsa alarma, y 162 avisos: se dice en la tabla y en los límites en vez de poner «0 errores».
+  - La captura del atlas sigue siendo la del 17/12, con su fecha en el pie: con 1 166 mapas, la vista entera sale en una tira que no se lee.
+  - Sin imágenes nuevas del juego, por el criterio de «Página de Cryptonite».
+- **Reason:** «Actualiza mi web con los avances del pokemon, mira cuanto avanzamos!».
+- **Source:** User instruction (23/12/2026); Agent assumption (la tabla, qué cifras y el CV).

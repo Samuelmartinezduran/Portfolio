@@ -2,8 +2,8 @@
 // docs/ARQUITECTURA.md (main, f53a9e5, versión 2.2.0); agenteval de su README, ADR.md, el código de
 // packages/core y la CI (main, b2cd22a, versión 0.1.0); el asistente, de su README, TASKS.md y ADR.md (repositorio
 // privado en el Mac, ~/Documents/Trabajos_Rise&Co/Agente_voz_llamada, leído el 15/11/2026; el proyecto sigue igual
-// desde entonces); Cryptonite, de su ROADMAP.md (cierre del bloque 23, 16/12/2026), sus informes AUDIT_* y PLAYTEST_*
-// y lo medido el 17/12/2026 (repositorio privado en el PC, C:\Users\samue\Pokemon_MO_Cryptonite; material en
+// desde entonces); Cryptonite, de su ROADMAP.md y sus PLAN_BLOQUE_29 a 33, sus informes AUDIT_* y PLAYTEST_*
+// y lo medido el 23/12/2026 sobre a31d0a4 (repositorio privado en el PC, C:\Users\samue\Pokemon_MO_Cryptonite; material en
 // Documents\Portfolio - Cryptonite\MATERIAL.md). Si cambia una cifra en el repo, cambiarla aquí.
 
 export type Paso = { nombre: string; texto: string };
@@ -25,6 +25,8 @@ export type PaginaProyecto = {
   intro: string[];
   /** Tabla opcional bajo la introducción. Con `codigo`, la primera columna son nombres de código (monoespaciada). */
   tabla?: { titulo: string; columnas: string[]; filas: string[][]; codigo?: boolean };
+  /** Tabla opcional de antes y después, encima de la captura. */
+  avance?: { titulo: string; columnas: string[]; filas: string[][] };
   /** Bloques de código opcionales bajo la introducción (por ejemplo, un contrato). */
   ejemplos?: { etiqueta: string; codigo: string }[];
   /** Captura real opcional bajo la introducción; `pequena` es la misma a 800 px de ancho, para el móvil (srcset). */
@@ -257,36 +259,49 @@ py -m deepprep --demo`,
   },
 
   cryptonite: {
-    modificada: "2026-12-18",
+    modificada: "2026-12-23",
     titulo: "Cryptonite · RPG por turnos en Godot, probado con agentes",
     descripcion:
       "Cryptonite, un fangame de Pokémon de uso personal: RPG por turnos en Godot 4 y TypeScript que pruebo con agentes que juegan y entregan informes.",
     cifras: [
+      { valor: "1 166", texto: "mapas en cuatro regiones" },
+      { valor: "3 780", texto: "enlaces entre mapas, 0 rotos" },
+      { valor: "332", texto: "pruebas del motor de combate" },
       { valor: "19", texto: "informes de agentes" },
-      { valor: "590/590", texto: "salidas recorridas en el juego" },
-      { valor: "309", texto: "pruebas del motor de combate" },
-      { valor: "0", texto: "errores en el atlas del mundo" },
     ],
     intro: [
-      "Cryptonite es un fangame de Pokémon sin ánimo de lucro, para mí y algunos amigos: un RPG por turnos que une tres regiones de los juegos de 3DS en una sola partida, con el ritmo de los de DS. No se distribuye: no hay descarga ni código público, y lo enseño en una llamada.",
+      "Cryptonite es un fangame de Pokémon sin ánimo de lucro, para mí y algunos amigos: un RPG por turnos que une cuatro regiones, tres de los juegos de 3DS y una de los de DS, en una sola partida. No se distribuye: no hay descarga ni código público, y lo enseño en una llamada.",
       "Lo que quiero enseñar aquí no es el juego, sino cómo lo pruebo. Además de las pruebas y los validadores, cada bloque lo revisa un agente independiente: abre el juego de verdad, lo recorre con el teclado como un jugador y entrega un informe con capturas y los fallos clasificados por gravedad. No toca el código; solo informa. Así salen cosas que ninguna prueba busca: un entrenador que nunca puede verte, un vecino que tapa un camino o un texto que se lee raro.",
     ],
+    avance: {
+      titulo: "Lo que ha crecido en una semana",
+      columnas: ["Qué", "16/12/2026", "23/12/2026"],
+      filas: [
+        ["Regiones", "3", "4: la nueva, con sus 8 gimnasios y su Liga jugados hasta el final"],
+        ["Mapas", "519", "1 166"],
+        ["Enlaces entre mapas", "1 135", "3 780, sin ninguno roto"],
+        ["Escenarios", "Piezas propias sobre el trazado original", "Modelos 3D del original en pueblos, rutas y cuevas"],
+        ["Estaciones", "Siempre la misma", "Las cuatro, en las cuatro regiones"],
+        ["Pruebas del motor de combate", "309", "332"],
+      ],
+    },
     captura: {
       src: "/proyectos/cryptonite-atlas.webp",
       pequena: "/proyectos/cryptonite-atlas-800.webp",
       ancho: 1440,
       alto: 900,
       alt: "El atlas del mundo con una de las regiones seleccionada: sus mapas vistos desde arriba, unidos por líneas que son sus salidas, y a la izquierda las comprobaciones, con 0 errores y 0 avisos",
-      pie: "El atlas: cada región vista desde arriba con sus mapas unidos por sus salidas. Una conexión que no encaja sale en rojo y en la pestaña de errores. Captura del 17/12/2026, con el bloque 24 a medias: por eso cuenta menos mapas que la tabla de calidad.",
+      pie: "El atlas: cada región vista desde arriba con sus mapas unidos por sus salidas. Una conexión que no encaja sale en rojo y en la pestaña de errores. Captura del 17/12/2026, cuando el mundo tenía 528 mapas; hoy son 1 166.",
     },
     tabla: {
       titulo: "Qué comprueba cada pieza",
       columnas: ["Pieza", "Qué mira", "Cifra"],
       filas: [
         ["Agentes que juegan", "Lo que solo se ve jugando: si un entrenador te ve, si se puede pasar, si un texto tiene sentido", "19 informes"],
-        ["Bot que recorre el mundo", "Cruza cada salida, puerta y muelle en el juego real y saca una captura", "590/590 salidas"],
-        ["Atlas", "Que el plano cuadra: cada salida tiene su vuelta y nada apunta a un mapa que no existe", "519 mapas, 0 errores"],
-        ["Motor de combate", "Reglas, IA, guardado, economía, misiones y repeticiones, sin abrir el juego", "309 pruebas"],
+        ["Bot que recorre el mundo", "Cruza salidas, puertas y muelles en el juego real", "1 553 salidas en la región nueva, 0 fallos"],
+        ["Validador de enlaces", "Que cada salida lleva a un mapa que existe y a una casilla desde la que se puede seguir", "3 780 enlaces, 0 errores"],
+        ["Atlas", "Que el plano cuadra: cada salida tiene su vuelta y encaja con sus vecinos", "1 166 mapas, 1 error (falsa alarma)"],
+        ["Motor de combate", "Reglas, IA, guardado, economía, misiones y repeticiones, sin abrir el juego", "332 pruebas"],
         ["Revisión previa", "Junta todo en una lista antes de jugar; F8 apunta un fallo con su captura", "17 comprobaciones"],
       ],
     },
@@ -296,12 +311,12 @@ py -m deepprep --demo`,
         {
           nombre: "Extraer",
           texto:
-            "Un importador lee mi copia del juego original (el formato de los cartuchos de 3DS, con sus archivos comprimidos) y saca los nombres oficiales, las zonas, la música y cómo se conectan los mapas.",
+            "Los importadores leen mis copias de los juegos originales (los formatos de los cartuchos de DS y 3DS, con sus archivos comprimidos) y sacan los nombres oficiales, las zonas, la música, los modelos 3D y cómo se conectan los mapas.",
         },
         {
           nombre: "Generar",
           texto:
-            "Cada pueblo o ruta es una plantilla de texto que se lee de un vistazo. Un generador produce el mapa, empareja cada salida con su vuelta y saca los encuentros de la hierba que hay dibujada. Regenerar da exactamente el mismo mapa.",
+            "Un generador produce cada mapa a partir de una plantilla de texto o del propio modelo: por dónde se pisa, a qué altura, y cada salida con su vuelta. Después pinta las cuatro estaciones.",
         },
         {
           nombre: "Validar",
@@ -311,7 +326,7 @@ py -m deepprep --demo`,
         {
           nombre: "Recorrer",
           texto:
-            "Un bot entra en el juego real y cruza cada salida, puerta y muelle, con captura. Después, un agente lo recorre jugando y entrega su informe.",
+            "Un bot entra en el juego real y cruza salidas, puertas y muelles. Después, un agente lo recorre jugando y entrega su informe.",
         },
         {
           nombre: "Revisar",
@@ -322,7 +337,7 @@ py -m deepprep --demo`,
     },
     capas: {
       intro:
-        "Tres programas que se hablan por un protocolo pequeño: el juego en Godot 4.7, un motor de combate en TypeScript sin interfaz y las herramientas en Python. Unas 73 000 líneas de GDScript, 23 500 de TypeScript (la IA de combate, unas 5 600) y 69 000 de Python entre importadores, validadores y juego automático.",
+        "Tres programas que se hablan por un protocolo pequeño: el juego en Godot 4.7, un motor de combate en TypeScript sin interfaz y las herramientas en Python. Unas 74 000 líneas de GDScript, 23 500 de TypeScript (la IA de combate, unas 5 600) y 115 000 de Python entre importadores, validadores y juego automático.",
       filas: [
         {
           nombre: "Juego",
@@ -340,7 +355,7 @@ py -m deepprep --demo`,
           nombre: "Protocolo",
           donde: "CONTRACTS.md",
           texto:
-            "NDJSON por la entrada y la salida estándar: peticiones con id, respuestas ok o error con su código y eventos del motor. Unas 50 órdenes, como battle.start, battle.choose o save.*.",
+            "NDJSON por la entrada y la salida estándar: peticiones con id, respuestas ok o error con su código y eventos del motor. Unas 90 órdenes, como battle.start, battle.choose o save.*.",
         },
         {
           nombre: "Datos",
@@ -351,7 +366,7 @@ py -m deepprep --demo`,
           nombre: "Herramientas",
           donde: "tools/",
           texto:
-            "101 importadores, 12 validadores, 19 scripts de juego automático (el bot entre ellos) y 17 comprobaciones de la revisión previa, además del atlas.",
+            "Casi 200 scripts de importación y generación, 17 validadores, más de 90 de juego automático (el bot entre ellos) y 17 comprobaciones de la revisión previa, además del atlas.",
         },
         {
           nombre: "Puente de pruebas",
@@ -394,12 +409,12 @@ py -m deepprep --demo`,
       },
       {
         titulo: "Mapas generados, no dibujados",
-        decision: "Cada mapa sale de una plantilla de texto y un generador.",
+        decision: "Cada mapa sale de un generador, que parte de una plantilla de texto o del modelo original.",
         notas: [
           {
             etiqueta: "Por qué",
             texto:
-              "Con más de 500 mapas, un fallo se arregla una vez en el generador y no 500 veces. Y si se regenera todo, se puede comprobar que no se ha perdido nada.",
+              "Con más de 1 100 mapas, un fallo se arregla una vez en el generador y no mil veces. Y si se regenera todo, se puede comprobar que no se ha perdido nada.",
           },
           { etiqueta: "Descartado", texto: "Editar los mapas a mano en el editor de Godot." },
         ],
@@ -435,25 +450,26 @@ py -m deepprep --demo`,
       },
     ],
     calidad: {
-      medido: "Medido al cerrar el bloque 23, el 16/12/2026; las pruebas del motor, el 17/12/2026.",
+      medido: "Medido el 23/12/2026, con el bloque 33 cerrado; las salidas de la región nueva, el 20/12/2026.",
       filas: [
-        { que: "Pruebas del motor de combate", cifra: "309 (65 de Node y 244 de Vitest), todas en verde", como: "npm test en battle-engine" },
-        { que: "Mapas del mundo", cifra: "519, con 1 135 enlaces: 0 errores y 0 avisos", como: "validate_world_warps --strict y el atlas" },
-        { que: "Salidas recorridas en el juego real", cifra: "590/590", como: "tools/preflight/checks/walker.py" },
+        { que: "Pruebas del motor de combate", cifra: "332 (88 de Node y 244 de Vitest), todas en verde", como: "npm test en battle-engine" },
+        { que: "Mapas del mundo", cifra: "1 166, con 3 780 enlaces: 0 errores y 0 avisos", como: "validate_world_warps --strict" },
+        { que: "Salidas de la región nueva, cruzadas en el juego", cifra: "1 553 en 443 mapas, 0 fallos", como: "check_unova_exits" },
         { que: "Campaña", cifra: "105/105 comprobaciones", como: "check_campaign" },
         { que: "Diálogos", cifra: "193 comprobaciones, 0 fallos", como: "check_dialogue" },
-        { que: "Movimiento", cifra: "104 comprobaciones", como: "check_movement" },
+        { que: "Movimiento", cifra: "168 comprobaciones, 0 fallos", como: "check_movement" },
         { que: "Ejecutable empaquetado", cifra: "17/17, con las partidas intactas", como: "comprobación del .exe aparte" },
         { que: "Informes de agentes", cifra: "19, con hallazgos por gravedad", como: "AUDIT_* y PLAYTEST_* en el repositorio" },
       ],
       nota: "Tres ejemplos de lo que encontraron los agentes. En el bloque 18, una auditoría de 21 comprobaciones dio 20 PASS y un FAIL bajo: un entrenador que nunca podía ver al jugador; se movió a tierra firme y se volvió a comprobar. En el bloque 19, cuatro agentes recorrieron a pie cada isla de una región, sin fallos críticos, y una segunda pasada confirmó los arreglos y visitó 79 interiores sin fallos. En el bloque 23 aparecieron vecinos plantados en pasos de una casilla (uno dejaba sin acceso 100 casillas de pasarela) que el bot no veía, porque en su modo atraviesa a los personajes: se pasó de 404 fallos de cobertura a 0, y esa comprobación está ahora en la revisión previa.",
     },
     limites: [
-      "Solo funciona en Windows: la versión de macOS está aparcada.",
-      "El bloque 24 (rutas fieles al original y buceo) está a medias.",
-      "Algunas puertas laterales del original están en la fachada sur, porque el motor solo abre puertas mirando al norte.",
+      "El combate sobre el propio mapa, en vez de un fondo fijo, está en pruebas detrás de un interruptor.",
+      "Dos pruebas de las cuevas nuevas pasan el comprobador, pero nadie las ha jugado enteras todavía.",
+      "El atlas da un error que es falsa alarma (a esa salida se llega nadando) y 162 avisos por repasar.",
+      "En Windows va fino; en Mac se juega, con algún tirón.",
       "Sin integración continua: todo se comprueba en local.",
-      "Depende de una copia propia del juego original que no se reparte: sin ella no hay música ni gráficos.",
+      "Depende de copias propias de los juegos originales que no se reparten: sin ella no hay música ni gráficos.",
     ],
     pruebalo: {
       titulo: "Cómo se verifica",

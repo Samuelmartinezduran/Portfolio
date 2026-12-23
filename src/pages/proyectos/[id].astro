@@ -151,6 +151,31 @@ const consola = pagina.pruebalo.comandos
         <div class="seccion__cuerpo">
           {pagina.intro.map((t, i) => <p class={i === 0 ? "entrada" : undefined}>{t}</p>)}
           {
+            pagina.avance && (
+              <div class="tabla">
+                <table>
+                  <caption class="mono">{pagina.avance.titulo}</caption>
+                  <thead>
+                    <tr>
+                      {pagina.avance.columnas.map((c) => (
+                        <th scope="col">{c}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pagina.avance.filas.map((fila) => (
+                      <tr>
+                        {fila.map((celda, j) =>
+                          j === 0 ? <th scope="row">{celda}</th> : <td data-columna={pagina.avance!.columnas[j]}>{celda}</td>,
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
+          }
+          {
             pagina.captura && (
               <figure class="captura">
                 <a href={pagina.captura.src}>

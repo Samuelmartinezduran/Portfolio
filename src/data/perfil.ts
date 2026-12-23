@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-12-22";
+export const actualizada = "2026-12-23";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -137,17 +137,17 @@ export const proyectos: Proyecto[] = [
     nombre: "Cryptonite",
     etiqueta: "Fangame · uso personal",
     resumen:
-      "Fangame de Pokémon para mí y algunos amigos: un RPG por turnos que une tres regiones en una sola partida. Lo pruebo con agentes que abren el juego, lo recorren y entregan un informe con los fallos por gravedad.",
+      "Fangame de Pokémon para mí y algunos amigos: un RPG por turnos que une cuatro regiones en una sola partida. Lo pruebo con agentes que abren el juego, lo recorren y entregan un informe con los fallos por gravedad.",
     detalle: [
       "No se distribuye: no hay descarga ni código público, y depende de ROMs propias que no se reparten. Lo enseño en una llamada.",
-      "El combate va en un motor aparte en TypeScript, con una IA táctica que solo ve lo que vería un jugador, y los más de 500 mapas se generan desde plantillas de texto.",
+      "El combate va en un motor aparte en TypeScript, con una IA táctica que solo ve lo que vería un jugador, y los más de 1 100 mapas salen de generadores, no se dibujan a mano. Las cuatro regiones tienen estaciones.",
     ],
     stack: ["Godot 4 (GDScript)", "TypeScript (Node)", "SQLite", "Python"],
-    // Cierre del bloque 23 (16/12/2026, ROADMAP.md del proyecto): walker.py 590/590 salidas; 19 informes AUDIT_* y
-    // PLAYTEST_* en el repo; `npm test` en battle-engine el 17/12/2026: 309 (65 de Node y 244 de Vitest).
+    // Medido el 23/12/2026 sobre a31d0a4: validate_world_warps.py --strict, 1 166 mapas y 3 780 enlaces con 0 errores y
+    // 0 avisos; `npm test` en battle-engine, 332 (88 de Node y 244 de Vitest); 19 informes AUDIT_* y PLAYTEST_*.
     datos: [
-      { valor: "590/590", texto: "salidas recorridas en el juego" },
-      { valor: "309", texto: "pruebas del motor de combate" },
+      { valor: "1 166", texto: "mapas sin enlaces rotos" },
+      { valor: "332", texto: "pruebas del motor de combate" },
       { valor: "19", texto: "informes de agentes" },
     ],
     enlaces: [],
