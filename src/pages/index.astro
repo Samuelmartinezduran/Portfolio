@@ -19,6 +19,7 @@ import combateCryptonite from "../assets/cryptonite/combate.webp";
 import { paginas } from "../data/paginas";
 import {
   actualizada,
+  certificacion,
   cursos,
   datosPersonales,
   experiencia,
@@ -458,6 +459,12 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                 </li>
               ))
             }
+            <li>
+              <span class="mono trayectoria__fecha"><time datetime={certificacion.fecha}>{certificacion.fecha}</time></span>
+              <span>
+                <strong>{certificacion.titulo}</strong> · {certificacion.entidad}
+              </span>
+            </li>
             <li>
               <span class="mono trayectoria__fecha"><time datetime={cursos.fecha}>{cursos.fecha}</time></span>
               <span>

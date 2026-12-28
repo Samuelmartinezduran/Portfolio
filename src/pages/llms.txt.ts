@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { paginas } from "../data/paginas";
 import {
   actualizada,
+  certificacion,
   cursos,
   experiencia,
   formacion,
@@ -49,6 +50,7 @@ export const GET: APIRoute = ({ site }) => {
     "## Formación",
     "",
     ...formacion.map((f) => `- ${f.titulo}, ${f.centro} (${f.fechas}).`),
+    `- ${certificacion.titulo}, ${certificacion.entidad} (${certificacion.fecha}).`,
     `- Cursos de ${cursos.entidad} (${cursos.fecha}): ${cursos.lista}`,
     "",
     "## Habilidades",

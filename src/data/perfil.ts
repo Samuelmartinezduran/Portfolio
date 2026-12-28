@@ -369,6 +369,12 @@ export const cursos = {
   lista: "Claude Code 101, Claude Code in Action, Building with the Claude API y Model Context Protocol: Advanced Topics.",
 };
 
+export const certificacion = {
+  fecha: "2026",
+  titulo: "Certificación en Búsqueda de Google Ads",
+  entidad: "Google Skillshop",
+};
+
 export const habilidades = [
   { grupo: "Lenguajes", lista: "Python, TypeScript, JavaScript, SQL, HTML, CSS" },
   { grupo: "Web", lista: "React, Astro, Next.js, Tailwind CSS, WordPress (Divi y Elementor)" },
