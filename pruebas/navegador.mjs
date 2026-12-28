@@ -237,6 +237,19 @@ comprobar(
   informe.filas === 6 && informe.vistas && informe.fallan.join() === "4/5 · FAIL" && informe.captura,
   JSON.stringify(informe),
 );
+// Su tráiler lleva sonido: ni arranca solo ni se descarga hasta que alguien le da, y entonces se reproduce.
+const trailer = await detalle.$eval("[data-trailer] video", (v) => ({ parado: v.paused, sinBajar: v.preload === "none" && v.readyState === 0, mandos: v.controls }));
+const trailerSuena = await detalle.$eval("[data-trailer] video", async (v) => {
+  v.muted = true;
+  await v.play().catch(() => {});
+  await new Promise((r) => setTimeout(r, 1000));
+  return v.currentTime > 0 && v.videoWidth === 1280;
+});
+comprobar(
+  "el tráiler de Cryptonite espera a que le den y se reproduce",
+  trailer.parado && trailer.sinBajar && trailer.mandos && trailerSuena,
+  JSON.stringify({ ...trailer, trailerSuena }),
+);
 await detalle.close();
 
 // 8. Portada: el nombre completo como h1, Anton cargada, el kanji y los anillos como adorno, y el contador igual

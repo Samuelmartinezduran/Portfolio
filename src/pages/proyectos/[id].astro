@@ -151,6 +151,23 @@ const consola = pagina.pruebalo.comandos
         <div class="seccion__cuerpo">
           {pagina.intro.map((t, i) => <p class={i === 0 ? "entrada" : undefined}>{t}</p>)}
           {
+            pagina.video && (
+              <figure class="captura" data-trailer>
+                <video
+                  src={pagina.video.src}
+                  poster={pagina.video.poster}
+                  width={pagina.video.ancho}
+                  height={pagina.video.alto}
+                  controls
+                  playsinline
+                  preload="none"
+                  aria-label={pagina.video.alt}
+                />
+                <figcaption class="mono pie-captura">{pagina.video.pie}</figcaption>
+              </figure>
+            )
+          }
+          {
             pagina.galeria && (
               <div class="galeria">
                 {pagina.galeria.map((f) => (
@@ -651,6 +668,13 @@ const consola = pagina.pruebalo.comandos
   .captura a {
     display: block;
     cursor: zoom-in;
+  }
+
+  .captura video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #000;
   }
 
   .captura img {

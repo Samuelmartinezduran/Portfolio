@@ -25,6 +25,8 @@ export type PaginaProyecto = {
   intro: string[];
   /** Tabla opcional bajo la introducción. Con `codigo`, la primera columna son nombres de código (monoespaciada). */
   tabla?: { titulo: string; columnas: string[]; filas: string[][]; codigo?: boolean };
+  /** Vídeo opcional tras la introducción: no arranca solo ni se descarga hasta que se pulsa. */
+  video?: { src: string; poster: string; ancho: number; alto: number; alt: string; pie: string };
   /** Capturas reales opcionales tras la introducción (1920 × 1080, con la misma a 800 px); `ancha` ocupa la fila entera. */
   galeria?: { src: string; pequena: string; alt: string; pie: string; ancha?: boolean }[];
   /** Tabla opcional de antes y después, encima de la captura. */
@@ -276,6 +278,14 @@ py -m deepprep --demo`,
       "Lo que quiero enseñar aquí no es el juego, sino cómo lo pruebo. Además de las pruebas y los validadores, cada bloque lo revisa un agente independiente: abre el juego de verdad, lo recorre con el teclado como un jugador y entrega un informe con capturas y los fallos clasificados por gravedad. No toca el código; solo informa. Así salen cosas que ninguna prueba busca: un entrenador que nunca puede verte, un vecino que tapa un camino o un texto que se lee raro.",
       "Entre el 24 y el 27 de diciembre fui más allá: agentes que juegan la historia de las cuatro regiones por relevos, mirando la pantalla y sin leer el código, hasta el Hall de la Fama. Cada uno deja un diario y una lista de fallos; lo que lo ha frenado se arregla antes de que entre el siguiente.",
     ],
+    video: {
+      src: "/proyectos/cryptonite-trailer.mp4",
+      poster: "/proyectos/cryptonite-trailer-poster.webp",
+      ancho: 1280,
+      alto: 720,
+      alt: "Tráiler de Cryptonite: las cuatro regiones, las estaciones, el paso del día a la noche, combates contra líderes, ataques, megaevoluciones y legendarios",
+      pie: "El tráiler, 1 min 38 s, montado con tomas del juego en marcha. Tiene sonido.",
+    },
     galeria: [
       {
         src: "/proyectos/cryptonite-regiones-28-12.webp",
@@ -531,7 +541,6 @@ py -m deepprep --demo`,
     limites: [
       "El atlas marca 14 errores que el validador de enlaces no confirma: doce en una ciudad de avenidas en círculo, que no cabe en un plano de rectángulos, y dos en la entrada de una Liga. Quedan además 432 avisos por repasar.",
       "Los ataques de las cinco primeras generaciones llevan los sonidos de DS, de menos calidad que los de 3DS.",
-      "Bajo el mar, el personaje anda igual que en tierra: falta su animación de buceo.",
       "En Windows va fino; en Mac se juega, con algún tirón.",
       "Sin integración continua: todo se comprueba en local.",
       "Depende de copias propias de los juegos originales que no se reparten: sin ellas no hay música ni gráficos.",

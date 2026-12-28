@@ -477,6 +477,6 @@
 - **Decision:** Cifras medidas sobre una copia limpia de `c64837d`: 1 273 mapas, 4 222 enlaces sin ninguno roto y 362 pruebas del motor. En la portada, «4 historias jugadas enteras por agentes» sustituye a «19 informes de agentes», que sigue en la tabla de calidad. Entra la decisión «La historia se juega entera, y no se abarata», la tabla de avance pasa a comparar el 16/12 con el 28/12 y los límites se rehacen: el combate sobre el mapa ya no está en pruebas.
   - **Capturas:** todas nuevas, fotogramas a 1080p de las tomas del tráiler del mismo día. Los archivos llevan la fecha en el nombre porque `/proyectos/` se guarda un día en caché. Las del 23/12 se borran. La del atlas sigue siendo la del 17/12, con su fecha.
   - El atlas marca 14 errores y se dice en los límites. El ejecutable (17/17) es del 23/12, el último con esa cifra apuntada.
-  - El tráiler no se publica: tiene música y vídeo del original, fuera por «Página de Cryptonite».
-- **Reason:** «Hay que actualizar mi web, con los cambios del pokemon».
-- **Source:** User instruction (28/12/2026); Agent assumption (qué cifras, qué capturas y dejar fuera el tráiler).
+  - **El tráiler entra en la página**, a 720p y con `preload="none"`: solo se descarga al pulsarlo. Lleva música y animaciones de los juegos originales; se le avisó y decidió ponerlo, así que cambia el «sin vídeo ni audio» de «Página de Cryptonite». En la portada no sale.
+- **Reason:** «Hay que actualizar mi web, con los cambios del pokemon» y «Me gustaría meter el trailer».
+- **Source:** User instruction (28/12/2026); Agent assumption (qué cifras, qué capturas y dónde va el tráiler).

@@ -17,7 +17,7 @@ npm ci
 npm run dev      # http://localhost:4321
 npm run verify             # astro check + astro build
 npm run preview            # sirve dist/ después de compilar
-npm run prueba:navegador   # 112 pruebas en Edge o Chrome (ver «Pruebas»)
+npm run prueba:navegador   # 113 pruebas en Edge o Chrome (ver «Pruebas»)
 ```
 
 ## Dónde está cada cosa
