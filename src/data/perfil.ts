@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-12-23";
+export const actualizada = "2026-12-28";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -140,20 +140,20 @@ export const proyectos: Proyecto[] = [
       "Fangame de Pokémon para mí y algunos amigos: un RPG por turnos que une cuatro regiones en una sola partida. Lo pruebo con agentes que abren el juego, lo recorren y entregan un informe con los fallos por gravedad.",
     detalle: [
       "No se distribuye: no hay descarga ni código público, y depende de ROMs propias que no se reparten. Lo enseño en una llamada.",
-      "El combate va en un motor aparte en TypeScript, con una IA táctica que solo ve lo que vería un jugador, y los más de 1 100 mapas salen de generadores, no se dibujan a mano. Las cuatro regiones tienen estaciones.",
+      "El combate va en un motor aparte en TypeScript, con una IA táctica que solo ve lo que vería un jugador, y los más de 1 200 mapas salen de generadores, no se dibujan a mano. La historia de las cuatro regiones está jugada hasta el final por agentes.",
     ],
     stack: ["Godot 4 (GDScript)", "TypeScript (Node)", "SQLite", "Python"],
-    // Medido el 23/12/2026 sobre a31d0a4: validate_world_warps.py --strict, 1 166 mapas y 3 780 enlaces con 0 errores y
-    // 0 avisos; `npm test` en battle-engine, 332 (88 de Node y 244 de Vitest); 19 informes AUDIT_* y PLAYTEST_*.
+    // Medido el 28/12/2026 sobre c64837d: validate_world_warps.py --strict, 1 273 mapas y 4 222 enlaces con 0 errores y
+    // 4 avisos; `npm test` en battle-engine, 362 (108 de Node y 254 de Vitest); historias, en .atlas_live/historia.
     datos: [
-      { valor: "1 166", texto: "mapas sin enlaces rotos" },
-      { valor: "332", texto: "pruebas del motor de combate" },
-      { valor: "19", texto: "informes de agentes" },
+      { valor: "1 273", texto: "mapas sin enlaces rotos" },
+      { valor: "362", texto: "pruebas del motor de combate" },
+      { valor: "4", texto: "historias jugadas enteras por agentes" },
     ],
     enlaces: [],
     demo: "informe",
     // AUDIT_SONNET_P18_GOLD_MASTER.md del proyecto (15/12/2026), recortado: 6 de sus 21 comprobaciones y su hallazgo
-    // B1. La captura es del 23/12/2026, del combate del bloque 31, sacada con el puente de pruebas.
+    // B1. La captura es del 28/12/2026, de las tomas del tráiler.
     informe: {
       titulo: "Auditoría independiente · bloque 18",
       resultado: "PASS 20 · FAIL 1 (bajo)",
@@ -171,12 +171,12 @@ export const proyectos: Proyecto[] = [
           "Un entrenador de la Ruta 119 nunca puede ver al jugador: las tres casillas de su vista caen sobre agua, y el agua tapa la vista. Arreglo sugerido: moverlo a tierra firme.",
       },
       captura: {
-        src: "/proyectos/cryptonite-combate.webp",
-        pequena: "/proyectos/cryptonite-combate-800.webp",
+        src: "/proyectos/cryptonite-combate-28-12.webp",
+        pequena: "/proyectos/cryptonite-combate-28-12-800.webp",
         ancho: 1920,
         alto: 1080,
-        alt: "Combate contra un líder de gimnasio en una cueva de hielo, a una sola pantalla: el rival al fondo, el Pokémon del jugador delante y, abajo a la derecha, sus cuatro movimientos con la eficacia de cada uno",
-        pie: "El combate nuevo, dentro del propio mapa. Captura del 23/12/2026.",
+        alt: "Combate en el campo, junto a un estanque: el rival al fondo, entre la hierba alta, el Pokémon del jugador delante y, abajo a la derecha, el menú con Luchar, Mochila, Huir y Pokémon",
+        pie: "El combate, dentro del propio mapa. Captura del 28/12/2026.",
       },
       fuente: "Parte del informe de la auditoría del bloque 18 (6 de 21 comprobaciones) y una captura actual del juego.",
     },

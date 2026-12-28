@@ -2,8 +2,8 @@
 // docs/ARQUITECTURA.md (main, f53a9e5, versión 2.2.0); agenteval de su README, ADR.md, el código de
 // packages/core y la CI (main, b2cd22a, versión 0.1.0); el asistente, de su README, TASKS.md y ADR.md (repositorio
 // privado en el Mac, ~/Documents/Trabajos_Rise&Co/Agente_voz_llamada, leído el 15/11/2026; el proyecto sigue igual
-// desde entonces); Cryptonite, de su ROADMAP.md y sus PLAN_BLOQUE_29 a 33, sus informes AUDIT_* y PLAYTEST_*
-// y lo medido el 23/12/2026 sobre a31d0a4 (repositorio privado en el PC, C:\Users\samue\Pokemon_MO_Cryptonite; material en
+// desde entonces); Cryptonite, de su ROADMAP.md y sus PLAN_BLOQUE_29 a 60, sus informes AUDIT_* y PLAYTEST_*
+// y lo medido el 28/12/2026 sobre c64837d (repositorio privado en el PC, C:\Users\samue\Pokemon_MO_Cryptonite; material en
 // Documents\Portfolio - Cryptonite\MATERIAL.md). Si cambia una cifra en el repo, cambiarla aquí.
 
 export type Paso = { nombre: string; texto: string };
@@ -261,63 +261,73 @@ py -m deepprep --demo`,
   },
 
   cryptonite: {
-    modificada: "2026-12-23",
+    modificada: "2026-12-28",
     titulo: "Cryptonite · RPG por turnos en Godot, probado con agentes",
     descripcion:
       "Cryptonite, un fangame de Pokémon de uso personal: RPG por turnos en Godot 4 y TypeScript que pruebo con agentes que juegan y entregan informes.",
     cifras: [
-      { valor: "1 166", texto: "mapas en cuatro regiones" },
-      { valor: "3 780", texto: "enlaces entre mapas, 0 rotos" },
-      { valor: "332", texto: "pruebas del motor de combate" },
-      { valor: "19", texto: "informes de agentes" },
+      { valor: "1 273", texto: "mapas en cuatro regiones" },
+      { valor: "4 222", texto: "enlaces entre mapas, 0 rotos" },
+      { valor: "362", texto: "pruebas del motor de combate" },
+      { valor: "4", texto: "historias jugadas hasta el final por agentes" },
     ],
     intro: [
       "Cryptonite es un fangame de Pokémon sin ánimo de lucro, para mí y algunos amigos: un RPG por turnos que une cuatro regiones, tres de los juegos de 3DS y una de los de DS, en una sola partida. No se distribuye: no hay descarga ni código público, y lo enseño en una llamada.",
       "Lo que quiero enseñar aquí no es el juego, sino cómo lo pruebo. Además de las pruebas y los validadores, cada bloque lo revisa un agente independiente: abre el juego de verdad, lo recorre con el teclado como un jugador y entrega un informe con capturas y los fallos clasificados por gravedad. No toca el código; solo informa. Así salen cosas que ninguna prueba busca: un entrenador que nunca puede verte, un vecino que tapa un camino o un texto que se lee raro.",
+      "Entre el 24 y el 27 de diciembre fui más allá: agentes que juegan la historia de las cuatro regiones por relevos, mirando la pantalla y sin leer el código, hasta el Hall de la Fama. Cada uno deja un diario y una lista de fallos; lo que lo ha frenado se arregla antes de que entre el siguiente.",
     ],
     galeria: [
       {
-        src: "/proyectos/cryptonite-estaciones.webp",
-        pequena: "/proyectos/cryptonite-estaciones-800.webp",
-        alt: "El mismo pueblo cuatro veces: con hierba clara en primavera, verde intenso en verano, dorado en otoño y nevado en invierno",
+        src: "/proyectos/cryptonite-regiones-28-12.webp",
+        pequena: "/proyectos/cryptonite-regiones-28-12-800.webp",
+        alt: "Cuatro lugares del juego: un pueblo con casas en los árboles, otro alrededor de un árbol con un reloj, una aldea de barcos sobre el mar y una ciudad de rascacielos al atardecer",
+        pie: "Un sitio de cada región, con la cámara más baja que al jugar.",
+        ancha: true,
+      },
+      {
+        src: "/proyectos/cryptonite-estaciones-28-12.webp",
+        pequena: "/proyectos/cryptonite-estaciones-28-12-800.webp",
+        alt: "El mismo pueblo cuatro veces: verde en primavera y en verano, dorado en otoño y nevado en invierno",
         pie: "El mismo pueblo en primavera, verano, otoño e invierno.",
         ancha: true,
       },
       {
-        src: "/proyectos/cryptonite-combate-primavera.webp",
-        pequena: "/proyectos/cryptonite-combate-primavera-800.webp",
-        alt: "Combate a una sola pantalla junto a un estanque, con hierba alta y árboles verdes al fondo y el menú abajo a la derecha",
-        pie: "El combate, sobre el propio mapa y a una sola pantalla.",
+        src: "/proyectos/cryptonite-combate-noche-28-12.webp",
+        pequena: "/proyectos/cryptonite-combate-noche-28-12-800.webp",
+        alt: "Combate de noche en un parque de atracciones, con luces de neón moradas y azules al fondo y el menú abajo a la derecha",
+        pie: "El combate, en el mismo sitio donde te encuentra: aquí, un parque de noche.",
       },
       {
-        src: "/proyectos/cryptonite-combate-otono.webp",
-        pequena: "/proyectos/cryptonite-combate-otono-800.webp",
-        alt: "El mismo combate en otoño, con los árboles rojos y naranjas y el suelo dorado",
-        pie: "El mismo sitio en otoño: la estación entra en el combate.",
+        src: "/proyectos/cryptonite-combate-gimnasio-28-12.webp",
+        pequena: "/proyectos/cryptonite-combate-gimnasio-28-12-800.webp",
+        alt: "Combate contra un líder de gimnasio sobre pasarelas de madera, con agua, nenúfares y una fuente detrás",
+        pie: "Contra un líder, en la sala de su gimnasio.",
       },
       {
-        src: "/proyectos/cryptonite-combate-noche.webp",
-        pequena: "/proyectos/cryptonite-combate-noche-800.webp",
-        alt: "Combate de noche en una carretera: las llamas moradas del rival tiñen el asfalto y la valla, y al fondo alumbra una farola",
-        pie: "De noche, el fuego del rival ilumina el suelo.",
+        src: "/proyectos/cryptonite-ataque-28-12.webp",
+        pequena: "/proyectos/cryptonite-ataque-28-12-800.webp",
+        alt: "Un ataque en marcha: una columna de fuego sale del suelo, que brilla en amarillo, detrás del Pokémon que lo lanza",
+        pie: "Un ataque, con la secuencia del juego original.",
       },
       {
-        src: "/proyectos/cryptonite-combate-lluvia.webp",
-        pequena: "/proyectos/cryptonite-combate-lluvia-800.webp",
-        alt: "Combate contra una líder de gimnasio en un puente colgante, bajo la lluvia",
-        pie: "Contra una líder, en un puente y con lluvia.",
+        src: "/proyectos/cryptonite-mega-28-12.webp",
+        pequena: "/proyectos/cryptonite-mega-28-12-800.webp",
+        alt: "Una megaevolución: el Pokémon, ya transformado, delante de rayos rojos y con llamas moradas",
+        pie: "La megaevolución, también sacada del original.",
       },
     ],
     avance: {
-      titulo: "Lo que ha crecido en una semana",
-      columnas: ["Qué", "16/12/2026", "23/12/2026"],
+      titulo: "Lo que ha crecido en doce días",
+      columnas: ["Qué", "16/12/2026", "28/12/2026"],
       filas: [
-        ["Regiones", "3", "4: la nueva, con sus 8 gimnasios y su Liga jugados hasta el final"],
-        ["Mapas", "519", "1 166"],
-        ["Enlaces entre mapas", "1 135", "3 780, sin ninguno roto"],
-        ["Escenarios", "Piezas propias sobre el trazado original", "Modelos 3D del original en pueblos, rutas y cuevas"],
+        ["Regiones", "3", "4"],
+        ["Historia", "Sin jugar de principio a fin", "Las cuatro, terminadas por agentes"],
+        ["Mapas", "519", "1 273"],
+        ["Enlaces entre mapas", "1 135", "4 222, sin ninguno roto"],
+        ["Escenarios", "Piezas propias sobre el trazado original", "Modelos 3D del original en pueblos, rutas, cuevas y gimnasios"],
+        ["Combate", "En una pantalla aparte", "Sobre el propio mapa, con las animaciones de ataque de los originales"],
         ["Estaciones", "Siempre la misma", "Las cuatro, en las cuatro regiones"],
-        ["Pruebas del motor de combate", "309", "332"],
+        ["Pruebas del motor de combate", "309", "362"],
       ],
     },
     captura: {
@@ -326,17 +336,18 @@ py -m deepprep --demo`,
       ancho: 1440,
       alto: 900,
       alt: "El atlas del mundo con una de las regiones seleccionada: sus mapas vistos desde arriba, unidos por líneas que son sus salidas, y a la izquierda las comprobaciones, con 0 errores y 0 avisos",
-      pie: "El atlas: cada región vista desde arriba con sus mapas unidos por sus salidas. Una conexión que no encaja sale en rojo y en la pestaña de errores. Captura del 17/12/2026, cuando el mundo tenía 528 mapas; hoy son 1 166.",
+      pie: "El atlas: cada región vista desde arriba con sus mapas unidos por sus salidas. Una conexión que no encaja sale en rojo y en la pestaña de errores. Captura del 17/12/2026, cuando el mundo tenía 528 mapas; hoy son 1 273.",
     },
     tabla: {
       titulo: "Qué comprueba cada pieza",
       columnas: ["Pieza", "Qué mira", "Cifra"],
       filas: [
         ["Agentes que juegan", "Lo que solo se ve jugando: si un entrenador te ve, si se puede pasar, si un texto tiene sentido", "19 informes"],
+        ["Agentes que se pasan la historia", "Que el juego se puede acabar, que se entiende adónde ir y que cada combate es justo", "4 regiones, unos 150 relevos"],
         ["Bot que recorre el mundo", "Cruza salidas, puertas y muelles en el juego real", "1 553 salidas en la región nueva, 0 fallos"],
-        ["Validador de enlaces", "Que cada salida lleva a un mapa que existe y a una casilla desde la que se puede seguir", "3 780 enlaces, 0 errores"],
-        ["Atlas", "Que el plano cuadra: cada salida tiene su vuelta y encaja con sus vecinos", "1 166 mapas, 1 error (falsa alarma)"],
-        ["Motor de combate", "Reglas, IA, guardado, economía, misiones y repeticiones, sin abrir el juego", "332 pruebas"],
+        ["Validador de enlaces", "Que cada salida lleva a un mapa que existe y a una casilla desde la que se puede seguir", "4 222 enlaces, 0 errores"],
+        ["Atlas", "Que el plano cuadra: cada salida tiene su vuelta y encaja con sus vecinos", "1 273 mapas, 14 errores (ver límites)"],
+        ["Motor de combate", "Reglas, IA, guardado, economía, misiones y repeticiones, sin abrir el juego", "362 pruebas"],
         ["Revisión previa", "Junta todo en una lista antes de jugar; F8 apunta un fallo con su captura", "17 comprobaciones"],
       ],
     },
@@ -346,7 +357,7 @@ py -m deepprep --demo`,
         {
           nombre: "Extraer",
           texto:
-            "Los importadores leen mis copias de los juegos originales (los formatos de los cartuchos de DS y 3DS, con sus archivos comprimidos) y sacan los nombres oficiales, las zonas, la música, los modelos 3D y cómo se conectan los mapas.",
+            "Los importadores leen mis copias de los juegos originales (los formatos de los cartuchos de DS y 3DS, con sus archivos comprimidos) y sacan los nombres oficiales, las zonas, la música, los modelos 3D, las animaciones de los ataques y cómo se conectan los mapas.",
         },
         {
           nombre: "Generar",
@@ -366,13 +377,13 @@ py -m deepprep --demo`,
         {
           nombre: "Revisar",
           texto:
-            "La revisión previa junta todo en una lista. El lanzador la enseña antes de abrir el juego, pero nunca impide jugar. Al final se empaqueta el ejecutable y se comprueba aparte que las partidas guardadas no se tocan.",
+            "La revisión previa junta todo en una lista. Se pasa a mano, porque tarda un par de minutos. Al final se empaqueta el ejecutable y se comprueba aparte que las partidas guardadas no se tocan.",
         },
       ],
     },
     capas: {
       intro:
-        "Tres programas que se hablan por un protocolo pequeño: el juego en Godot 4.7, un motor de combate en TypeScript sin interfaz y las herramientas en Python. Unas 74 000 líneas de GDScript, 23 500 de TypeScript (la IA de combate, unas 5 600) y 115 000 de Python entre importadores, validadores y juego automático.",
+        "Tres programas que se hablan por un protocolo pequeño: el juego en Godot 4.7, un motor de combate en TypeScript sin interfaz y las herramientas en Python. Unas 80 000 líneas de GDScript, 24 800 de TypeScript con sus pruebas (la IA de combate, unas 5 600) y 125 000 de Python entre importadores, validadores y juego automático.",
       filas: [
         {
           nombre: "Juego",
@@ -401,7 +412,7 @@ py -m deepprep --demo`,
           nombre: "Herramientas",
           donde: "tools/",
           texto:
-            "Casi 200 scripts de importación y generación, 17 validadores, más de 90 de juego automático (el bot entre ellos) y 17 comprobaciones de la revisión previa, además del atlas.",
+            "Unos 250 scripts de importación y generación, 21 validadores, más de 80 de juego automático (el bot entre ellos) y 17 comprobaciones de la revisión previa, además del atlas.",
         },
         {
           nombre: "Puente de pruebas",
@@ -430,6 +441,24 @@ py -m deepprep --demo`,
         ],
       },
       {
+        titulo: "La historia se juega entera, y no se abarata",
+        decision:
+          "Un agente juega hasta que se atasca, guarda y apunta qué lo ha frenado; se arregla y entra el siguiente desde esa partida. Solo ve lo que vería una persona: la pantalla y su diario.",
+        notas: [
+          {
+            etiqueta: "Por qué",
+            texto:
+              "Con todas las pruebas en verde, el juego seguía sin poder acabarse: había una cima de la que no se podía bajar y una puerta de la historia puesta donde no se veía.",
+          },
+          {
+            etiqueta: "Descartado",
+            texto:
+              "Bajar la dificultad cada vez que un agente pierde. Los tres combates de las Ligas donde se quedaron parados se ganaron sin tocarlos, preparando mejor el equipo. Un jefe solo se ajusta si al medirlo sale desproporcionado.",
+          },
+          { etiqueta: "Coste", texto: "Unos 150 relevos en cuatro días, algunos de más de tres horas." },
+        ],
+      },
+      {
         titulo: "El combate, en un proceso aparte",
         decision:
           "El motor de combate es un programa de Node sin interfaz, y el juego habla con él por NDJSON.",
@@ -449,7 +478,7 @@ py -m deepprep --demo`,
           {
             etiqueta: "Por qué",
             texto:
-              "Con más de 1 100 mapas, un fallo se arregla una vez en el generador y no mil veces. Y si se regenera todo, se puede comprobar que no se ha perdido nada.",
+              "Con más de 1 200 mapas, un fallo se arregla una vez en el generador y no mil veces. Y si se regenera todo, se puede comprobar que no se ha perdido nada.",
           },
           { etiqueta: "Descartado", texto: "Editar los mapas a mano en el editor de Godot." },
         ],
@@ -485,26 +514,27 @@ py -m deepprep --demo`,
       },
     ],
     calidad: {
-      medido: "Medido el 23/12/2026, con el bloque 33 cerrado; las salidas de la región nueva, el 20/12/2026.",
+      medido: "Medido el 28/12/2026, con el bloque 60 cerrado; las salidas de la región nueva, el 20/12/2026, y el ejecutable, el 23/12/2026.",
       filas: [
-        { que: "Pruebas del motor de combate", cifra: "332 (88 de Node y 244 de Vitest), todas en verde", como: "npm test en battle-engine" },
-        { que: "Mapas del mundo", cifra: "1 166, con 3 780 enlaces: 0 errores y 0 avisos", como: "validate_world_warps --strict" },
+        { que: "Pruebas del motor de combate", cifra: "362 (108 de Node y 254 de Vitest), todas en verde", como: "npm test en battle-engine" },
+        { que: "Mapas del mundo", cifra: "1 273, con 4 222 enlaces: 0 errores y 4 avisos", como: "validate_world_warps --strict" },
         { que: "Salidas de la región nueva, cruzadas en el juego", cifra: "1 553 en 443 mapas, 0 fallos", como: "check_unova_exits" },
-        { que: "Campaña", cifra: "105/105 comprobaciones", como: "check_campaign" },
+        { que: "Historia", cifra: "4 de 4 regiones, hasta el Hall de la Fama", como: "agentes por relevos, con su diario" },
+        { que: "Campaña", cifra: "109 comprobaciones, 0 fallos", como: "check_campaign" },
         { que: "Diálogos", cifra: "193 comprobaciones, 0 fallos", como: "check_dialogue" },
         { que: "Movimiento", cifra: "168 comprobaciones, 0 fallos", como: "check_movement" },
         { que: "Ejecutable empaquetado", cifra: "17/17, con las partidas intactas", como: "comprobación del .exe aparte" },
         { que: "Informes de agentes", cifra: "19, con hallazgos por gravedad", como: "AUDIT_* y PLAYTEST_* en el repositorio" },
       ],
-      nota: "Tres ejemplos de lo que encontraron los agentes. En el bloque 18, una auditoría de 21 comprobaciones dio 20 PASS y un FAIL bajo: un entrenador que nunca podía ver al jugador; se movió a tierra firme y se volvió a comprobar. En el bloque 19, cuatro agentes recorrieron a pie cada isla de una región, sin fallos críticos, y una segunda pasada confirmó los arreglos y visitó 79 interiores sin fallos. En el bloque 23 aparecieron vecinos plantados en pasos de una casilla (uno dejaba sin acceso 100 casillas de pasarela) que el bot no veía, porque en su modo atraviesa a los personajes: se pasó de 404 fallos de cobertura a 0, y esa comprobación está ahora en la revisión previa.",
+      nota: "Cuatro ejemplos de lo que encontraron los agentes. En el bloque 18, una auditoría de 21 comprobaciones dio 20 PASS y un FAIL bajo: un entrenador que nunca podía ver al jugador; se movió a tierra firme y se volvió a comprobar. En el bloque 19, cuatro agentes recorrieron a pie cada isla de una región, sin fallos críticos, y una segunda pasada confirmó los arreglos y visitó 79 interiores sin fallos. En el bloque 23 aparecieron vecinos plantados en pasos de una casilla (uno dejaba sin acceso 100 casillas de pasarela) que el bot no veía, porque en su modo atraviesa a los personajes: se pasó de 404 fallos de cobertura a 0, y esa comprobación está ahora en la revisión previa. Y en los relevos de la historia salió lo que solo ve quien juega de verdad: un cartel que mandaba por el camino equivocado, un muro invisible delante de una puerta o un primer gimnasio que costó doce derrotas.",
     },
     limites: [
-      "El combate sobre el propio mapa, el de las capturas, está en pruebas: se activa con un interruptor y faltan sitios por repasar.",
-      "Dos pruebas de las cuevas nuevas pasan el comprobador, pero nadie las ha jugado enteras todavía.",
-      "El atlas da un error que es falsa alarma (a esa salida se llega nadando) y 162 avisos por repasar.",
+      "El atlas marca 14 errores que el validador de enlaces no confirma: doce en una ciudad de avenidas en círculo, que no cabe en un plano de rectángulos, y dos en la entrada de una Liga. Quedan además 432 avisos por repasar.",
+      "Los ataques de las cinco primeras generaciones llevan los sonidos de DS, de menos calidad que los de 3DS.",
+      "Bajo el mar, el personaje anda igual que en tierra: falta su animación de buceo.",
       "En Windows va fino; en Mac se juega, con algún tirón.",
       "Sin integración continua: todo se comprueba en local.",
-      "Depende de copias propias de los juegos originales que no se reparten: sin ella no hay música ni gráficos.",
+      "Depende de copias propias de los juegos originales que no se reparten: sin ellas no hay música ni gráficos.",
     ],
     pruebalo: {
       titulo: "Cómo se verifica",
