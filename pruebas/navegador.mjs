@@ -340,11 +340,11 @@ const cryptonitePagina = await pagina.evaluate(() => ({
   about: [...document.querySelectorAll("script[type='application/ld+json']")].some((s) => s.textContent.includes('"about"')),
   verifica: document.querySelector("#pruebalo-t")?.textContent.trim(),
   titulos: [document.title, document.querySelector("h1")?.textContent, document.querySelector("meta[property='og:title']")?.content ?? ""].join(" | "),
-  enlacesFuera: [...document.querySelectorAll(".enlaces a")].length,
+  enlacesFuera: [...document.querySelectorAll(".enlaces a")].map((a) => a.href).join(" "),
 }));
 comprobar(
-  "la página de Cryptonite: sin repositorio, «Cómo se verifica», sin enlaces fuera y sin «Pokémon» en los títulos",
-  !cryptonitePagina.about && cryptonitePagina.verifica === "Cómo se verifica" && cryptonitePagina.enlacesFuera === 0 && !/pok[eé]mon/i.test(cryptonitePagina.titulos),
+  "la página de Cryptonite: sin repositorio, «Cómo se verifica», sin más enlace fuera que la wiki y sin «Pokémon» en los títulos",
+  !cryptonitePagina.about && cryptonitePagina.verifica === "Cómo se verifica" && cryptonitePagina.enlacesFuera === "https://cryptonite.samuelmartinez.dev/" && !/pok[eé]mon/i.test(cryptonitePagina.titulos),
   JSON.stringify(cryptonitePagina),
 );
 // El asistente no tiene repositorio público: su página no apunta a un nodo de código que no existe y enseña
