@@ -50,11 +50,11 @@ export const paginas: Record<string, PaginaProyecto> = {
     modificada: "2026-12-17",
     titulo: "Deep Prep · app de escritorio para League of Legends",
     descripcion:
-      "Deep Prep prepara cada partida de League of Legends con datos de Master+ y la revisa sola al acabar. Python, Qt Quick y SQLite, con 410 pruebas y código abierto.",
+      "Deep Prep prepara cada partida de League of Legends con datos de Master+ y la revisa sola al acabar. Python, Qt Quick y SQLite, con 412 pruebas y código abierto.",
     cifras: [
-      { valor: "410", texto: "pruebas de Python" },
+      { valor: "412", texto: "pruebas de Python" },
       { valor: "66", texto: "de ellas, de la interfaz" },
-      { valor: "86,5 %", texto: "cobertura" },
+      { valor: "86,6 %", texto: "cobertura" },
       { valor: "1", texto: "dependencia de ejecución" },
     ],
     intro: [
@@ -227,12 +227,12 @@ export const paginas: Record<string, PaginaProyecto> = {
       },
     ],
     calidad: {
-      medido: "Medido sobre main, versión 2.2.0, el 5 de diciembre de 2026.",
+      medido: "Medido sobre la versión 2.2.1, el 29 de diciembre de 2026.",
       filas: [
-        { que: "Pruebas de Python", cifra: "410 en 22 archivos", como: "py -X utf8 -m unittest discover -s tests -t ." },
+        { que: "Pruebas de Python", cifra: "412 en 22 archivos", como: "py -X utf8 -m unittest discover -s tests -t ." },
         { que: "De caracterización", cifra: "12, contra 12 JSON esperados", como: "tests/test_caracterizacion.py" },
-        { que: "De la interfaz", cifra: "66, las de Qt sin pantalla", como: "tests/test_nativa.py" },
-        { que: "Cobertura", cifra: "86,5 %, con un mínimo del 80 %", como: "coverage run … && coverage report" },
+        { que: "De la interfaz", cifra: "71, las de Qt sin pantalla", como: "tests/test_nativa.py" },
+        { que: "Cobertura", cifra: "86,6 %, con un mínimo del 80 %", como: "coverage run … && coverage report" },
         { que: "Tipos", cifra: "mypy estricto, 0 errores en 59 archivos", como: "mypy" },
         { que: "Lint y formato", cifra: "ruff, 0 avisos", como: "ruff check . && ruff format --check ." },
         { que: "CI", cifra: "Windows con Python 3.14", como: "GitHub Actions" },
