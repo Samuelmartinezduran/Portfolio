@@ -150,7 +150,7 @@ export const proyectos: Proyecto[] = [
       { valor: "362", texto: "pruebas del motor de combate" },
       { valor: "4", texto: "historias jugadas enteras por agentes" },
     ],
-    enlaces: [],
+    enlaces: [{ texto: "Wiki del juego", url: "https://cryptonite.samuelmartinez.dev/" }],
     demo: "informe",
     // AUDIT_SONNET_P18_GOLD_MASTER.md del proyecto (15/12/2026), recortado: 6 de sus 21 comprobaciones y su hallazgo
     // B1. La captura es del 28/12/2026, de las tomas del tráiler.

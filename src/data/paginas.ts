@@ -263,7 +263,7 @@ py -m deepprep --demo`,
   },
 
   cryptonite: {
-    modificada: "2026-12-28",
+    modificada: "2026-12-29",
     titulo: "Cryptonite · RPG por turnos en Godot, probado con agentes",
     descripcion:
       "Cryptonite, un fangame de Pokémon de uso personal: RPG por turnos en Godot 4 y TypeScript que pruebo con agentes que juegan y entregan informes.",
@@ -553,7 +553,7 @@ py tools/preflight/preflight.py --level full   # incluye el bot que recorre toda
 ATLAS.bat                                      # el atlas, en 127.0.0.1:8765`,
       nota: "Todo en local. El repositorio es privado y el juego no se distribuye: lo enseño en una llamada.",
     },
-    enlaces: [],
+    enlaces: [{ texto: "Wiki del juego", url: "https://cryptonite.samuelmartinez.dev/" }],
   },
 
   "asistente-reservas": {
