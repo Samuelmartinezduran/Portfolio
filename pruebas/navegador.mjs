@@ -126,15 +126,14 @@ await pagina.goto(URL_BASE, { waitUntil: "networkidle0" });
 comprobar("sin aviso de cookies", (await pagina.$("[data-consentimiento]")) === null);
 comprobar("no se carga nada de Google", peticionesGoogle.length === 0, peticionesGoogle.join(", "));
 
-// El sello espera al resultado y la cifra final ya tiene su sitio reservado.
-const selloInicial = await pagina.$eval("#contador-t", (e) => getComputedStyle(e).opacity);
+// El rótulo se lee desde el inicio de la cuenta.
+const rotuloInicial = await pagina.$eval("#contador-t", (e) =>
+  e.textContent.trim() === "Comprobado" && getComputedStyle(e).opacity === "1");
 await pagina.$eval("[data-contador]", (e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
-const estampado = await pagina.waitForFunction(() => {
-  const sello = document.querySelector("#contador-t");
-  return getComputedStyle(sello).opacity === "1" &&
-    document.querySelector(".contador__vivo").textContent === document.querySelector(".contador__fantasma").textContent;
+const cuentaTerminada = await pagina.waitForFunction(() => {
+  return document.querySelector(".contador__vivo").textContent === document.querySelector(".contador__fantasma").textContent;
 }, { timeout: 5000 }).then(() => true, () => false);
-comprobar("el sello de comprobado aparece al terminar la cuenta", selloInicial === "0" && estampado);
+comprobar("«Comprobado» aparece desde el inicio y la cuenta llega al total", rotuloInicial && cuentaTerminada);
 await pagina.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 
 // 5. Paleta: Ctrl+K abre, filtra, aria-activedescendant sigue la selección, Escape cierra.
@@ -577,7 +576,8 @@ for (const width of [320, 360, 390, 820]) {
     });
     return {
       datos,
-      estampado: comprobado.left >= caja(".contador__numero").right && comprobado.right <= innerWidth &&
+      rotulo: comprobado.height > 0 && comprobado.bottom <= caja(".contador__numero").top &&
+        comprobado.left >= 0 && comprobado.right <= innerWidth &&
         getComputedStyle(document.querySelector("#contador-t")).opacity === "1",
       composicion: Math.abs(nombre.width - caja(".portada__texto").width) < 1 &&
         (innerWidth <= 672 ? sello.top > nombre.bottom : sello.left >= nombre.right && sello.top < nombre.bottom),
@@ -587,7 +587,7 @@ for (const width of [320, 360, 390, 820]) {
   });
   comprobar(`portada a ${width} px con acceso directo, comandos en la primera fila y cifras fijas`, movil.datos && movil.comandos && movil.salto, JSON.stringify(movil));
   comprobar(`el nombre llena su columna y el sello queda ${width <= 672 ? "debajo" : "al lado"} a ${width} px`, movil.composicion, JSON.stringify(movil));
-  comprobar(`a ${width} px y con movimiento reducido el sello se lee junto al total`, movil.estampado, JSON.stringify(movil));
+  comprobar(`a ${width} px y con movimiento reducido «Comprobado» se lee encima del total`, movil.rotulo, JSON.stringify(movil));
   const cierre = await quieta.evaluate(() => {
     const dentro = (el) => {
       const r = el.getBoundingClientRect();

@@ -6,7 +6,6 @@
 import { Image } from "astro:assets";
 import Pagina from "../layouts/Pagina.astro";
 import Anillo from "../components/Anillo.astro";
-import SelloPruebas from "../components/SelloPruebas.astro";
 import MarcaProyecto from "../components/MarcaProyecto.astro";
 import Contacto from "../components/Contacto.astro";
 import Ventana from "../components/Ventana.astro";
@@ -223,7 +222,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
         <Image class="tinta contador__tinta" src={tintaEstallido} alt="" widths={[800, 1376]} sizes="100vw" loading="lazy" decoding="async" />
         <div class="envoltorio contador__dentro revela">
         <div class="contador__cifra">
-          <SelloPruebas />
+          <h2 id="contador-t" class="rotulo">Comprobado</h2>
           <p class="contador__numero" data-contador={suma}>
             <span class="solo-lector">{total}</span>
             <span class="contador__fantasma" aria-hidden="true">{total}</span>
@@ -669,8 +668,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   // lectores de pantalla leen la cifra de verdad, que no cambia.
   const contador = document.querySelector<HTMLElement>("[data-contador]");
   const vivo = contador?.querySelector<HTMLElement>(".contador__vivo");
-  const cifra = contador?.closest(".contador__cifra");
-  if (contador && vivo && cifra && !quieto) {
+  if (contador && vivo && !quieto) {
     const hasta = Number(contador.dataset.contador);
     const formato = new Intl.NumberFormat("es-ES", { useGrouping: "always" });
     // Sin medir nada al cargar: el primer aviso del observador dice si empieza fuera de la pantalla (entonces se
@@ -680,19 +678,17 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
       ([e], o) => {
         if (primero) {
           primero = false;
-          if (e.intersectionRatio >= 0.5) return o.disconnect();
+          if (e.isIntersecting) return o.disconnect();
           vivo.textContent = "0";
-          cifra.classList.add("contando");
           return;
         }
-        if (e.intersectionRatio < 0.5) return;
+        if (!e.isIntersecting) return;
         o.disconnect();
         const inicio = performance.now();
         const paso = (ahora: number) => {
           const t = Math.min(1, (ahora - inicio) / 1400);
           vivo.textContent = formato.format(Math.round(hasta * (1 - Math.pow(1 - t, 3))));
           if (t < 1) requestAnimationFrame(paso);
-          else cifra.classList.replace("contando", "sellado");
         };
         requestAnimationFrame(paso);
       },
@@ -1253,25 +1249,20 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   .contador__cifra {
     flex: 999 1 30rem;
     min-width: 0;
-    container-type: inline-size;
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-areas: "numero sello" "texto texto";
-    align-items: center;
   }
 
   .contador__numero {
-    grid-area: numero;
-    position: relative;
+    display: grid;
+    margin-top: 0.75rem;
     font-family: var(--display);
-    font-size: min(30cqi, 20.5rem);
+    font-size: clamp(7rem, 23vw, 20.5rem);
     line-height: 0.82;
     color: var(--blanco);
   }
 
+  .contador__fantasma,
   .contador__vivo {
-    position: absolute;
-    inset: 0;
+    grid-area: 1 / 1;
   }
 
   .contador__fantasma {
@@ -1279,7 +1270,6 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   }
 
   .contador__texto {
-    grid-area: texto;
     margin-top: 1rem;
     font-size: clamp(1.25rem, 2vw, 1.75rem);
     color: var(--blanco);
