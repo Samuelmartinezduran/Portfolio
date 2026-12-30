@@ -191,6 +191,15 @@ await pagina
   .catch(() => {});
 const charlaFin = await pagina.$$eval("[data-charla] li", (ls) => ls.length > 0 && ls.every((l) => l.classList.contains("vista")));
 comprobar("la charla del asistente sale entera al verla", charlaFin);
+
+await pagina.focus("[data-video-boton]");
+await pagina.keyboard.press("Tab");
+await new Promise((r) => setTimeout(r, 400));
+const trazo = await pagina.$eval("#deep-prep .enlace-flecha", (a) => {
+  const estilo = getComputedStyle(a, "::before");
+  return a.matches(":focus-visible") && estilo.content !== "none" && new DOMMatrix(estilo.transform).a === 1;
+});
+comprobar("el enlace del proyecto muestra el trazo al recibir el foco de teclado", trazo);
 const recibo = await pagina.$eval("[data-charla] .recibo", (e) => e.textContent);
 comprobar("la llamada termina en el recibo de la demo", /demo.*21:00.*Ana.*4 personas/s.test(recibo), recibo);
 
@@ -546,6 +555,8 @@ for (const width of [320, 360, 390, 820]) {
   await quieta.setViewport({ width, height: 844 });
   const movil = await quieta.evaluate(() => {
     const caja = (s) => document.querySelector(s).getBoundingClientRect();
+    const nombre = caja(".caidas");
+    const sello = caja(".portada__kanji");
     const datos = [...document.querySelectorAll(".pieza")].every((p) => {
       const dato = p.querySelector(".pieza__dato");
       const r = dato.getBoundingClientRect();
@@ -554,11 +565,14 @@ for (const width of [320, 360, 390, 820]) {
     });
     return {
       datos,
+      composicion: Math.abs(nombre.width - caja(".portada__texto").width) < 1 &&
+        (innerWidth <= 672 ? sello.top > nombre.bottom : sello.left >= nombre.right && sello.top < nombre.bottom),
       comandos: Math.abs(caja(".barra__marca").top - caja(".comandos").top) < 5,
       salto: caja(".portada__salto").width > 0 && document.querySelector(".portada__salto").hash === "#proyectos",
     };
   });
   comprobar(`portada a ${width} px con acceso directo, comandos en la primera fila y cifras fijas`, movil.datos && movil.comandos && movil.salto, JSON.stringify(movil));
+  comprobar(`el nombre llena su columna y el sello queda ${width <= 672 ? "debajo" : "al lado"} a ${width} px`, movil.composicion, JSON.stringify(movil));
   const cierre = await quieta.evaluate(() => {
     const dentro = (el) => {
       const r = el.getBoundingClientRect();
@@ -883,6 +897,21 @@ comprobar("el asistente enseña la agenda real de su panel, con su texto alterna
     );
   }
   await p.close();
+
+  // Estrechar la ventana nada más arrancar la física, antes de la primera medición diferida.
+  const estrecha = await abrir({ width: 1280, height: 800 });
+  await estrecha.waitForSelector(".fisica__recomponer", { timeout: 10000 });
+  await estrecha.setViewport({ width: 320, height: 800 });
+  await espera(450);
+  const cabe = await estrecha.$eval(".fisica__recomponer", (boton) => {
+    boton.hidden = false;
+    const r = boton.getBoundingClientRect();
+    return r.left >= 0 && r.right <= innerWidth &&
+      r.top >= document.querySelector(".barra").getBoundingClientRect().bottom &&
+      r.bottom <= document.querySelector(".portada .rotulo").getBoundingClientRect().top;
+  });
+  comprobar("«recomponer» cabe entre la barra y el rótulo tras estrechar la ventana al inicio", cabe);
+  await estrecha.close();
 
   const m = await abrir({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await m.waitForSelector(".fisica__pieza", { timeout: 10000 }).catch(() => {});

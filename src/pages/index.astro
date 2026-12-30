@@ -1052,17 +1052,17 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   .portada__dentro {
     position: relative;
     z-index: 2;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
+    display: grid;
+    grid-template-columns: 58% 39%;
     justify-content: space-between;
-    gap: 3rem;
+    align-items: center;
     min-height: min(46rem, 88vh);
     padding-block: clamp(3rem, 8vw, 6rem) clamp(3rem, 6vw, 4.5rem);
   }
 
   .portada__texto {
-    flex: 999 1 34rem;
+    container-type: inline-size;
+    align-self: end;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -1077,6 +1077,8 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     margin-block: 0.5rem;
     font-family: var(--display);
     font-size: clamp(4.5rem, 12.6vw, 12rem);
+    /* Las dos filas de letras ocupan 4,1 em. Se ajustan a su columna, con el sello al lado o debajo. */
+    font-size: min(24.39cqi, 12rem);
     text-transform: uppercase;
     color: var(--blanco);
   }
@@ -1110,7 +1112,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   @media (max-width: 60rem) {
     .portada__dentro {
       padding-top: 5rem;
-      gap: 1.5rem;
+      min-height: min(42rem, 80svh, 78vw);
     }
 
     .portada__salto {
@@ -1133,10 +1135,20 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
 
   .portada__kanji {
     position: relative;
-    flex: 1 1 22rem;
-    max-width: 28rem;
+    width: 100%;
     aspect-ratio: 1;
     margin-inline: auto;
+  }
+
+  @media (max-width: 42rem) {
+    .portada__dentro {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 1.5rem;
+    }
+
+    .portada__kanji {
+      max-width: 22rem;
+    }
   }
 
   .kanji {
@@ -1742,6 +1754,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
 
   /* La entrada a la página del proyecto es lo principal de la pieza: en Anton, no como un enlace más. */
   .pieza__enlaces .enlace-flecha {
+    position: relative;
     font-family: var(--display);
     font-size: clamp(1.75rem, 2.6vw, 2.25rem);
     font-weight: 400;
@@ -1750,8 +1763,32 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     text-decoration: none;
   }
 
-  .pieza__enlaces .enlace-flecha:hover {
-    color: var(--acento);
+  /* El trazo queda por debajo de las letras y se detiene antes de la flecha. */
+  .pieza__enlaces .enlace-flecha::before {
+    content: "";
+    position: absolute;
+    inset: auto 1.2em 0.125rem 0;
+    height: 0.24em;
+    background: var(--acento);
+    clip-path: polygon(0 53%, 10% 27%, 8% 37%, 36% 12%, 32% 21%, 82% 0, 100% 18%, 94% 31%, 99% 42%, 71% 53%, 78% 59%, 23% 78%, 2% 100%, 5% 80%, 0 86%);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .pieza__enlaces .enlace-flecha:is(:hover, :focus-visible)::before {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pieza__enlaces .enlace-flecha::before {
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pieza__enlaces .enlace-flecha:hover::after {
+      transform: none;
+    }
   }
 
   .pieza__enlaces a {

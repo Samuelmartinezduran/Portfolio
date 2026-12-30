@@ -319,15 +319,17 @@ export function iniciar(): Fisica | null {
       if (eraContacto && salto) for (const s of sueltas) if (!s.aparcada) Body.translate(s.cuerpo, { x: 0, y: salto });
     } else if (escena === "portada") {
       medirPortada();
-      // «recomponer» va en la línea del rótulo, a su derecha: ahí no tapa ni mueve nada.
+      // Si no cabe junto al rótulo, aprovechar el espacio libre sobre él.
       const rotulo = portada!.querySelector(".rotulo");
       if (rotulo) {
         const q = pagina(rotulo.getBoundingClientRect());
         const rango = document.createRange();
         rango.selectNodeContents(rotulo);
         const texto = pagina(rango.getBoundingClientRect());
-        boton.style.left = `${Math.min(texto.x + texto.w + 24, ancho - 140)}px`;
-        boton.style.top = `${q.y + q.h / 2}px`;
+        const derecha = texto.x + texto.w + 24;
+        const cabe = derecha + 120 <= q.x + q.w;
+        boton.style.left = `${cabe ? derecha : q.x}px`;
+        boton.style.top = `${cabe ? q.y + q.h / 2 : q.y - 24}px`;
       }
     }
     paredes = [-194, ancho + 194].map((x) => Bodies.rectangle(x, alto / 2, 400, alto * 3, { ...estatico(PARED), friction: 0.05 }));
@@ -830,16 +832,21 @@ export function iniciar(): Fisica | null {
   boton.addEventListener("click", recomponer, { signal });
 
   let espera = 0;
-  let talla = "";
+  // Guardar las medidas iniciales antes de esperar al observador. Puede haber un
+  // cambio de ancho real durante los primeros 150 ms.
+  const tallaActual = () => [
+    document.documentElement.clientWidth,
+    Math.round(pagina(cinta.getBoundingClientRect()).y),
+    escena === "contacto" ? Math.round(pagina(contacto.getBoundingClientRect()).y) : 0,
+  ].join();
+  let talla = tallaActual();
   const observador = new ResizeObserver(() => {
     clearTimeout(espera);
     espera = window.setTimeout(() => {
       // Al bajar, las secciones .lejos toman su alto real y la página cambia: solo importa si toca lo que usamos.
-      const t = [document.documentElement.clientWidth, Math.round(pagina(cinta.getBoundingClientRect()).y), escena === "contacto" ? Math.round(pagina(contacto.getBoundingClientRect()).y) : 0].join();
+      const t = tallaActual();
       if (t === talla) return;
-      const primera = talla === "";
       talla = t;
-      if (primera) return;
       medir();
       if (escena !== "nada") {
         // Con todo cambiado de sitio, lo más limpio es que vuelvan a caer.
