@@ -481,6 +481,10 @@
 - **Reason:** «Hay que actualizar mi web, con los cambios del pokemon» y «Me gustaría meter el trailer».
 - **Source:** User instruction (28/12/2026); Agent assumption (qué cifras, qué capturas y dónde va el tráiler).
 
+## Latrisco, Duelos y Boba Bounce en «Otros proyectos» (30/12/2026)
+- **Decision:** Siguen los tres destacados (Deep Prep, Cryptonite y el asistente) y el resto va en «Otros proyectos»: agenteval, Latrisco, Duelos, Boba Bounce, Desk y Lowmark. Latrisco lleva página propia; Duelos y Boba Bounce, solo su fila con el enlace a la web publicada. Campo nuevo y opcional `web` en `OtroProyecto`: `enlace` sigue siendo el código público.
+- **Source:** User instruction (30/12/2026: «3 destacados y el resto en otros»); Agent assumption (qué tres, el orden y los textos).
+
 ## Deep Prep 3.0 (30/12/2026)
 - **Decision:** La página, la portada y `llms.txt` pasan a la 3.0 de Deep Prep en la rama `feat/deep-prep-3.0`, que se une el día que se publique, no antes. La página se cuenta por la pregunta de la pantalla de carga («¿top o bot?») y por lo que se quitó al medirlo: la tabla de aciertos va en «Qué hace» (`avance`, que gana una `nota`).
   - **Cifras:** 662 pruebas en 29 archivos (118 de la interfaz), 89,6 % de cobertura y mypy sin errores en 78 archivos, medidas sobre una copia de `1d1dc62` («Ran 662 tests in 81.358s»), las mismas que da su README. Las de aciertos, de su `docs/PLAN-3.0.md` (`1d1dc62`): solo las 2 418 partidas confirmadas de Master+. El choque de junglas (2 503) se midió antes, con una muestra más amplia, y la página lo dice.

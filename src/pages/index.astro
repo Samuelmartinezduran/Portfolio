@@ -99,7 +99,7 @@ const letras = [
   { l: "L", x: 2.44, y: 0.77, r: 21, t: 0.95 },
 ];
 
-const enLetra: Record<number, string> = { 2: "Dos", 3: "Tres", 4: "Cuatro", 5: "Cinco", 6: "Seis", 7: "Siete" };
+const enLetra: Record<number, string> = { 2: "Dos", 3: "Tres", 4: "Cuatro", 5: "Cinco", 6: "Seis", 7: "Siete", 8: "Ocho", 9: "Nueve" };
 const cuantas = enLetra[piezas.length] ?? String(piezas.length);
 const tres = (n: number) => String(n).padStart(3, "0");
 const primeraMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -121,7 +121,7 @@ const desglose = [
 // «Otros proyectos»: primero los que tienen página pero no son pieza; después, los de la lista compacta.
 const filas = [
   ...proyectos.flatMap((p) =>
-    p.fila ? [{ id: p.id, nombre: p.nombre, ...p.fila, pruebas: pruebasDe(p.id), enlace: p.enlaces[0], pagina: `/proyectos/${p.id}/` }] : [],
+    p.fila ? [{ id: p.id, nombre: p.nombre, ...p.fila, pruebas: pruebasDe(p.id), enlace: p.enlaces[0], web: undefined, pagina: `/proyectos/${p.id}/` }] : [],
   ),
   ...otrosProyectos.map((o) => ({ ...o, pagina: undefined })),
 ];
@@ -506,13 +506,19 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                       Ver el proyecto<span class="solo-lector">: {o.nombre}</span>
                     </a>
                   )}
+                  {o.web && (
+                    <a href={o.web.url}>
+                      {o.web.texto}
+                      <span class="solo-lector"> de {o.nombre}</span>
+                    </a>
+                  )}
                   {o.enlace ? (
                     <a href={o.enlace.url}>
                       {o.enlace.texto}
                       <span class="solo-lector"> de {o.nombre}</span>
                     </a>
                   ) : (
-                    "Repositorio privado"
+                    !o.web && "Repositorio privado"
                   )}
                 </p>
               </li>
@@ -1974,9 +1980,12 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     color: var(--blanco);
   }
 
+  .otros__stack a:not(:last-child) {
+    margin-right: 1.25rem;
+  }
+
   .otros__stack .enlace-flecha {
     display: inline-flex;
-    margin-right: 1.25rem;
   }
 
   /* Paleta de comandos */

@@ -971,4 +971,139 @@ make run-cli    # en otra: la suite de ejemplo con el juez heurístico`,
       { texto: "Decisiones (ADR)", url: "https://github.com/Samuelmartinezduran/agenteval/blob/main/ADR.md" },
     ],
   },
+  // Latrisco, de su README.md, docs/ADR.md y BACKLOG.md (master, a7f43d7, 30/12/2026; C:\Users\samue\tienda).
+  latrisco: {
+    modificada: "2026-12-30",
+    titulo: "Latrisco · tienda online de demostración con Next.js",
+    descripcion:
+      "Latrisco es una tienda de conservas gallegas inventadas: catálogo, cesta, pago simulado y panel. Next.js, React y TypeScript, en tres idiomas y con 256 pruebas.",
+    cifras: [
+      { valor: "256", texto: "pruebas de lógica" },
+      { valor: "100", texto: "rendimiento en móvil" },
+      { valor: "24", texto: "latas inventadas" },
+      { valor: "3", texto: "idiomas" },
+    ],
+    intro: [
+      "Latrisco es una tienda de conservas que no existe. Puedes buscar una lata, comprarla con un pago de mentira y pasar al otro lado del mostrador: en la trastienda preparas tu propio pedido, cambias un precio o dejas un producto sin existencias, y la tienda se entera al momento.",
+      "Empezó como una tienda real, con cuentas, base de datos y cobros con Stripe. Para enseñarla en público hacía falta que cualquiera pudiera tocarlo todo sin dejar datos y sin estropearle la demo al siguiente. Separé las dos: la demo es lo que se ve y la real sigue en el mismo repositorio, apagada.",
+    ],
+    galeria: [
+      {
+        src: "/proyectos/latrisco-portada.webp",
+        pequena: "/proyectos/latrisco-portada-800.webp",
+        alt: "Portada de Latrisco: «Abre mar.» en letras enormes sobre rojo y tres latas de conserva sueltas",
+        pie: "La portada. Las latas se cogen y se lanzan, también con el dedo.",
+        ancha: true,
+      },
+      {
+        src: "/proyectos/latrisco-abrir-la-lata.webp",
+        pequena: "/proyectos/latrisco-abrir-la-lata-800.webp",
+        alt: "Una lata de mejillones en escabeche abierta, con la tapa enrollada, entre pan y un tenedor",
+        pie: "La lata se abre tirando de la anilla, o con el teclado.",
+      },
+      {
+        src: "/proyectos/latrisco-ficha.webp",
+        pequena: "/proyectos/latrisco-ficha-800.webp",
+        alt: "Ficha de los mejillones en escabeche, con la lata, el precio, los dos formatos y sus existencias",
+        pie: "La ficha, con dos formatos y sus existencias.",
+      },
+      {
+        src: "/proyectos/latrisco-pago.webp",
+        pequena: "/proyectos/latrisco-pago-800.webp",
+        alt: "Pago de prueba: se elige entre destinatarios inventados y formas de envío, sin campos de texto",
+        pie: "El pago de prueba: todo se elige, nada se escribe.",
+      },
+      {
+        src: "/proyectos/latrisco-trastienda.webp",
+        pequena: "/proyectos/latrisco-trastienda-800.webp",
+        alt: "La trastienda: ventas de los últimos siete días, pedidos por preparar y tique medio",
+        pie: "La trastienda, con pedidos de muestra.",
+      },
+    ],
+    flujo: {
+      titulo: "Cómo viaja una compra",
+      pasos: [
+        { nombre: "Catálogo", texto: "Los 24 productos y sus textos están en el repositorio. Las páginas se generan al compilar, en español, inglés y gallego, y los filtros van en la dirección para poder compartirlos." },
+        { nombre: "Cesta", texto: "Se guarda en el navegador. Lo guardado se valida al leerlo y, si algo no vale, se descarta." },
+        { nombre: "Pago", texto: "Eliges un destinatario inventado, un envío y lo que contesta el banco: aprobar, rechazar o pedir confirmación. Un rechazo conserva la cesta." },
+        { nombre: "Pedido", texto: "Al aprobarse, baja las existencias, vacía la cesta y crea el pedido con su número." },
+        { nombre: "Trastienda", texto: "El pedido aparece en el panel. Al prepararlo cambia también en «Pedidos», y otra pestaña abierta se entera sola." },
+      ],
+    },
+    capas: {
+      intro: "Un solo proyecto de Next.js con dos tiendas que no comparten ni estilos ni datos. Una variable de entorno decide cuál se sirve.",
+      filas: [
+        { nombre: "Demo", donde: "app/(demo) y components/demo", texto: "Las páginas que se ven. Estáticas, sin servidor detrás." },
+        { nombre: "Reglas", donde: "demo/logic y demo/state", texto: "Cesta, pedidos, existencias y estadísticas como funciones puras: reciben un estado y devuelven otro. Es lo que más pruebas tiene." },
+        { nombre: "Latas", donde: "scripts/build-media.mjs", texto: "Compone cada etiqueta sobre una foto de lata en blanco y saca las imágenes en AVIF y WebP." },
+        { nombre: "Tienda real", donde: "app/(live), app/api y db", texto: "Cuentas, administración y cobros con Supabase, PostgreSQL y Stripe. Apagada: en la demo, su API responde 404." },
+      ],
+    },
+    decisiones: [
+      {
+        titulo: "Demo por defecto",
+        decision: "Solo el valor exacto STORE_MODE=live enciende la tienda real. Si la variable falta o está mal escrita, sale la demo.",
+        notas: [
+          { etiqueta: "Por qué", texto: "Un descuido deja la tienda apagada, no abierta. La comprobación está donde se leen las claves, así que en la demo no se crea ningún cliente de Stripe ni de la base de datos aunque las claves estén puestas." },
+        ],
+      },
+      {
+        titulo: "Un pago sin campos de texto",
+        decision: "No hay dónde escribir una tarjeta, un nombre o una dirección. Se elige entre opciones inventadas.",
+        notas: [
+          { etiqueta: "Por qué", texto: "Aunque ponga «demo», alguien acaba escribiendo su tarjeta. Así no hay datos personales que proteger." },
+          { etiqueta: "Coste", texto: "La demo no enseña la validación de un formulario de dirección." },
+        ],
+      },
+      {
+        titulo: "El estado, en tu navegador",
+        decision: "Se guardan solo las diferencias con el catálogo: cesta, pedidos, precios y existencias.",
+        notas: [
+          { etiqueta: "Por qué", texto: "Se puede cambiar todo sin que un visitante estropee la demo a otro, y las páginas siguen siendo estáticas." },
+          { etiqueta: "Coste", texto: "Nada pasa de un dispositivo a otro." },
+        ],
+      },
+      {
+        titulo: "Etiquetas montadas por código",
+        decision: "Hay una sola foto de lata y un dibujo por especie, generados con IA. El texto lo escribe un script con tipografía de verdad.",
+        notas: [
+          { etiqueta: "Descartado", texto: "Generar cada lata entera con IA: salían distintas entre sí y con letras mal escritas." },
+          { etiqueta: "Por qué", texto: "Las 24 coinciden, y una errata se corrige en una línea." },
+        ],
+      },
+      {
+        titulo: "La física, después",
+        decision: "El motor de las latas se descarga cuando la página ya ha cargado, y nunca si has pedido menos movimiento.",
+        notas: [
+          { etiqueta: "Por qué", texto: "La portada mantiene un 100 de rendimiento en móvil. Sin física, las latas siguen siendo enlaces a su ficha." },
+        ],
+      },
+    ],
+    calidad: {
+      medido: "Sobre master (a7f43d7), el 30/12/2026.",
+      filas: [
+        { que: "Pruebas de lógica", cifra: "256", como: "npm test" },
+        { que: "Pruebas de navegador", cifra: "81, entre móvil y escritorio", como: "npm run test:e2e, contra la web publicada" },
+        { que: "Lighthouse móvil, portada", cifra: "100 · 100 · 96 · 100", como: "Rendimiento, accesibilidad, buenas prácticas y SEO, en la web publicada" },
+        { que: "Vulnerabilidades conocidas", cifra: "0", como: "npm audit" },
+        { que: "Tipos y lint", cifra: "sin avisos", como: "npm run typecheck y npm run lint" },
+      ],
+      nota: "Las de navegador hacen una compra entera, rechazan un pago, cambian precios en el panel, recorren la web con el teclado, pasan axe y comprueban que nada salga hacia otro servidor.",
+    },
+    limites: [
+      "No vende nada: la marca, los productos, las reseñas y los clientes son inventados.",
+      "Probada en Chromium y en un iPhone. Falta comprobarla en Firefox y con un lector de pantalla real.",
+      "Con el texto del navegador al 200 %, alguna página se sale a lo ancho. Hasta el 130 % cabe.",
+      "La tienda real que hay debajo no está lista para cobrar: falta arreglar cómo confirma algunos pagos y qué pasa si dos personas compran a la vez la última unidad.",
+    ],
+    pruebalo: {
+      titulo: "Cómo se verifica",
+      comandos: `npm install
+  npm test             # 256 pruebas de lógica
+  npm run build
+  npm run test:e2e     # la compra entera, en móvil y escritorio`,
+      nota: "El repositorio es privado, pero la tienda está abierta: entra, lanza una lata y prepara tu pedido en la trastienda.",
+    },
+    enlaces: [{ texto: "Ver la tienda", url: "https://tienda.samuelmartinez.dev" }],
+  },
 };

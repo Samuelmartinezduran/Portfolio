@@ -312,8 +312,8 @@ const otros = await pagina.evaluate(() => ({
   desborda: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 }));
 comprobar(
-  "«Otros proyectos» lista agenteval, con el enlace a su página, Desk y Lowmark",
-  otros.filas.join(",") === "agenteval,desk,lowmark" && otros.paginas.join(",") === "/proyectos/agenteval/" && !otros.desborda,
+  "«Otros proyectos» lista agenteval y Latrisco, con el enlace a su página, Duelos, Boba Bounce, Desk y Lowmark",
+  otros.filas.join(",") === "agenteval,latrisco,duelos,boba-bounce,desk,lowmark" && otros.paginas.join(",") === "/proyectos/agenteval/,/proyectos/latrisco/" && !otros.desborda,
   JSON.stringify(otros),
 );
 
@@ -330,6 +330,7 @@ for (const [id, nombre] of [
   ["cryptonite", "Cryptonite"],
   ["asistente-reservas", "Asistente telefónico de reservas"],
   ["agenteval", "agenteval"],
+  ["latrisco", "Latrisco"],
 ]) {
   await pagina.goto(`${URL_BASE}proyectos/${id}/`, { waitUntil: "networkidle0" });
   const datos = await pagina.evaluate(() => ({
@@ -351,6 +352,8 @@ await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pagi
 comprobar("de Cryptonite al asistente", pagina.url().endsWith("/proyectos/asistente-reservas/"), pagina.url());
 await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pagina.click(".siguiente__proyecto")]);
 comprobar("y del asistente a agenteval", pagina.url().endsWith("/proyectos/agenteval/"), pagina.url());
+await Promise.all([pagina.waitForNavigation({ waitUntil: "networkidle0" }), pagina.click(".siguiente__proyecto")]);
+comprobar("y de agenteval a Latrisco", pagina.url().endsWith("/proyectos/latrisco/"), pagina.url());
 // Cryptonite: privado como el asistente, y la palabra «Pokémon» solo en el texto, nunca en el título, el h1 ni las
 // etiquetas para redes.
 await pagina.goto(`${URL_BASE}proyectos/cryptonite/`, { waitUntil: "networkidle0" });
@@ -382,7 +385,7 @@ comprobar(
 const sitemap = await (await fetch(`${URL_BASE}sitemap.xml`)).text();
 comprobar(
   "el sitemap incluye las páginas de proyecto",
-  sitemap.includes("/proyectos/deep-prep/") && sitemap.includes("/proyectos/cryptonite/") && sitemap.includes("/proyectos/asistente-reservas/") && sitemap.includes("/proyectos/agenteval/"),
+  sitemap.includes("/proyectos/deep-prep/") && sitemap.includes("/proyectos/cryptonite/") && sitemap.includes("/proyectos/asistente-reservas/") && sitemap.includes("/proyectos/agenteval/") && sitemap.includes("/proyectos/latrisco/"),
 );
 
 // 10. Todas las páginas, una a una: código HTTP, idioma, un solo h1, título y descripción, canónica o noindex,
@@ -394,6 +397,7 @@ const paginas = [
   { ruta: "proyectos/cryptonite/", estado: 200, indexable: true, h1: "Cryptonite" },
   { ruta: "proyectos/asistente-reservas/", estado: 200, indexable: true, h1: "Asistente telefónico de reservas" },
   { ruta: "proyectos/agenteval/", estado: 200, indexable: true, h1: "agenteval" },
+  { ruta: "proyectos/latrisco/", estado: 200, indexable: true, h1: "Latrisco" },
   { ruta: "privacidad/", estado: 200, indexable: false, h1: "Privacidad y cookies" },
   { ruta: "esta-ruta-no-existe/", estado: 404, indexable: false, h1: "Aquí no hay nada." },
 ];

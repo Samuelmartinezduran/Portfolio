@@ -256,6 +256,50 @@ export const proyectos: Proyecto[] = [
       fuente: "Suite weather-agent (3 casos) con el juez LLM: la misma nota en tres ejecuciones del dashboard.",
     },
   },
+  {
+    id: "latrisco",
+    nombre: "Latrisco",
+    etiqueta: "Tienda online · demo publicada",
+    // Con `fila` sale en «Otros proyectos» con su página, como agenteval. Sin ella sería una pieza más de la portada.
+    fila: {
+      texto:
+        "Una tienda de conservas gallegas inventadas, de la portada al panel. Las latas se lanzan y se abren, el pago es de mentira y no guarda tus datos.",
+      stack: "TypeScript · Next.js · React",
+    },
+    resumen:
+      "Una tienda de conservas gallegas inventadas que se puede usar entera: catálogo, cesta, pago simulado y un panel donde preparar tu propio pedido.",
+    detalle: [
+      "Nada de lo que haces sale de tu navegador. El pago no tiene ni un campo de texto: eliges quién recibe, cómo llega y qué contesta el banco.",
+      "Debajo sigue la tienda real de la que salió, con PostgreSQL, Supabase y Stripe. Está apagada y solo se enciende a propósito.",
+    ],
+    stack: ["TypeScript", "Next.js", "React", "Tailwind CSS", "matter-js", "Playwright"],
+    // Medido en a7f43d7 (master) el 30/12/2026: `npm test`, 256 en 19 archivos; Lighthouse 13 móvil sobre la portada publicada.
+    datos: [
+      { valor: "256", texto: "pruebas" },
+      { valor: "100", texto: "rendimiento en Lighthouse móvil" },
+      { valor: "3", texto: "idiomas" },
+    ],
+    enlaces: [{ texto: "Ver la tienda", url: "https://tienda.samuelmartinez.dev" }],
+    demo: "video",
+    video: {
+      src: "/proyectos/latrisco-demo.mp4",
+      poster: "/proyectos/latrisco-demo-poster.webp",
+      posterPagina: "/proyectos/latrisco-demo-poster-800.webp",
+      ancho: 1200,
+      alto: 760,
+      alt: "Demostración de Latrisco: dos latas lanzadas por la portada, una lata de mejillones que se abre tirando de la anilla, la ficha del producto, el pago de prueba y el pedido en el panel, que pasa a prepararse",
+      pie: "Grabada en la web publicada, de la portada al panel. El pedido y el cliente son inventados.",
+      duracion: "PT20S",
+      fecha: "2026-12-30T11:59:00+01:00",
+      capitulos: [
+        { desde: 0, texto: "portada" },
+        { desde: 4.3, texto: "abrir la lata" },
+        { desde: 7.4, texto: "ficha" },
+        { desde: 11, texto: "pago" },
+        { desde: 15.8, texto: "panel" },
+      ],
+    },
+  },
 ];
 
 /** Los destacados: los que salen como pieza en la portada. */
@@ -264,18 +308,39 @@ export const piezas = proyectos.filter((p) => !p.fila);
 // Lista compacta debajo de los destacados: una línea por proyecto, sin demostración ni página propia. Delante van
 // los proyectos con `fila`, que sí tienen página.
 // Cifras: Desk, `npm test` en 78e59a0 (29/11/2026); Lowmark, main en 3b9f6f1: 171 de Python,
-// 98 del frontend y 13 de Rust.
+// 98 del frontend y 13 de Rust. Duelos, main en 0535bd0, y Boba Bounce, master en 3aaec94: `npm test`, 30/12/2026.
 export type OtroProyecto = {
   id: string;
   nombre: string;
   texto: string;
   stack: string;
   pruebas: number;
-  /** Solo si el código es público. Desk no lleva enlace a la aplicación: es privada y por invitación. */
+  /** La web, si está publicada. Desk no enlaza a la aplicación: es privada y por invitación. */
+  web?: { texto: string; url: string };
+  /** Solo si el código es público. */
   enlace?: { texto: string; url: string };
 };
 
 export const otrosProyectos: OtroProyecto[] = [
+  {
+    id: "duelos",
+    nombre: "Duelos",
+    texto:
+      "Modelos de IA que se enfrentan al ajedrez y se pican en cada jugada. Un torneo de 28 partidas analizadas con Stockfish, combates Pokémon y un juego de pillar mentiras.",
+    stack: "TypeScript · Astro · Python · Blender",
+    pruebas: 8,
+    web: { texto: "Ver los duelos", url: "https://duelos.samuelmartinez.dev" },
+  },
+  {
+    id: "boba-bounce",
+    nombre: "Boba Bounce",
+    texto:
+      "Prepara un bubble tea a pantalla completa, juega con las perlas y llévate la frase para pedirlo en cuatro idiomas. Con locales de Vigo, Madrid y Barcelona.",
+    stack: "TypeScript · Astro",
+    pruebas: 6,
+    web: { texto: "Ver la web", url: "https://bubbletea.samuelmartinez.dev" },
+    enlace: { texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/bubble-tea" },
+  },
   {
     id: "desk",
     nombre: "Desk",
