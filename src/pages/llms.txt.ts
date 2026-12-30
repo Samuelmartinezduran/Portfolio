@@ -40,7 +40,7 @@ export const GET: APIRoute = ({ site }) => {
     "",
     ...otrosProyectos.map(
       (o) =>
-        `- [${o.nombre}](${o.enlace?.url ?? url(`/#${o.id}`)}): ${o.texto} Tecnologías: ${o.stack.split(" · ").join(", ")}. ${o.pruebas} pruebas automatizadas. ${o.enlace ? "Código público." : "Repositorio privado."}`,
+        `- [${o.nombre}](${o.web?.url ?? o.enlace?.url ?? url(`/#${o.id}`)}): ${o.texto} Tecnologías: ${o.stack.split(" · ").join(", ")}. ${o.pruebas} pruebas automatizadas. ${o.enlace ? `Código: ${o.enlace.url}.` : "Repositorio privado."}`,
     ),
     "",
     "## Experiencia",

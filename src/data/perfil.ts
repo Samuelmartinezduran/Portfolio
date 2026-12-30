@@ -301,18 +301,39 @@ export const piezas = proyectos.filter((p) => !p.fila);
 // Lista compacta debajo de los destacados: una línea por proyecto, sin demostración ni página propia. Delante van
 // los proyectos con `fila`, que sí tienen página.
 // Cifras: Desk, `npm test` en 78e59a0 (29/11/2026); Lowmark, main en 3b9f6f1: 171 de Python,
-// 98 del frontend y 13 de Rust.
+// 98 del frontend y 13 de Rust. Duelos, main en 0535bd0, y Boba Bounce, master en 3aaec94: `npm test`, 30/12/2026.
 export type OtroProyecto = {
   id: string;
   nombre: string;
   texto: string;
   stack: string;
   pruebas: number;
-  /** Solo si el código es público. Desk no lleva enlace a la aplicación: es privada y por invitación. */
+  /** La web, si está publicada. Desk no enlaza a la aplicación: es privada y por invitación. */
+  web?: { texto: string; url: string };
+  /** Solo si el código es público. */
   enlace?: { texto: string; url: string };
 };
 
 export const otrosProyectos: OtroProyecto[] = [
+  {
+    id: "duelos",
+    nombre: "Duelos",
+    texto:
+      "Modelos de IA que se enfrentan al ajedrez y se pican en cada jugada. Un torneo de 28 partidas analizadas con Stockfish, combates Pokémon y un juego de pillar mentiras.",
+    stack: "TypeScript · Astro · Python · Blender",
+    pruebas: 8,
+    web: { texto: "Ver los duelos", url: "https://duelos.samuelmartinez.dev" },
+  },
+  {
+    id: "boba-bounce",
+    nombre: "Boba Bounce",
+    texto:
+      "Prepara un bubble tea a pantalla completa, juega con las perlas y llévate la frase para pedirlo en cuatro idiomas. Con locales de Vigo, Madrid y Barcelona.",
+    stack: "TypeScript · Astro",
+    pruebas: 6,
+    web: { texto: "Ver la web", url: "https://bubbletea.samuelmartinez.dev" },
+    enlace: { texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/bubble-tea" },
+  },
   {
     id: "desk",
     nombre: "Desk",

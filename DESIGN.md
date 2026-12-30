@@ -38,7 +38,7 @@ De arriba abajo, la portada es:
 5. Una cinta roja: «Sin magia ● Todo comprobado».
 6. «Fuera del código», en una banda de papel: lo que suena en Spotify, la serie que está viendo y el teclado con el que escribe.
 7. «Quién»: el párrafo de presentación (el de los buscadores y asistentes de IA), la ficha, la trayectoria y las
-   herramientas. Después, «Otros proyectos»: agenteval y Latrisco, que tienen página, Desk y Lowmark.
+   herramientas. Después, «Otros proyectos»: agenteval y Latrisco, que tienen página, Duelos, Boba Bounce, Desk y Lowmark.
 8. «ESCRÍBEME→» enorme sobre tinta, los datos de contacto y el pie.
 
 Reglas:

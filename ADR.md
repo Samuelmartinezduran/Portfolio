@@ -480,3 +480,7 @@
   - **El tráiler entra en la página**, a 720p y con `preload="none"`: solo se descarga al pulsarlo. Lleva música y animaciones de los juegos originales; se le avisó y decidió ponerlo, así que cambia el «sin vídeo ni audio» de «Página de Cryptonite». En la portada no sale.
 - **Reason:** «Hay que actualizar mi web, con los cambios del pokemon» y «Me gustaría meter el trailer».
 - **Source:** User instruction (28/12/2026); Agent assumption (qué cifras, qué capturas y dónde va el tráiler).
+
+## Latrisco, Duelos y Boba Bounce en «Otros proyectos» (30/12/2026)
+- **Decision:** Siguen los tres destacados (Deep Prep, Cryptonite y el asistente) y el resto va en «Otros proyectos»: agenteval, Latrisco, Duelos, Boba Bounce, Desk y Lowmark. Latrisco lleva página propia; Duelos y Boba Bounce, solo su fila con el enlace a la web publicada. Campo nuevo y opcional `web` en `OtroProyecto`: `enlace` sigue siendo el código público.
+- **Source:** User instruction (30/12/2026: «3 destacados y el resto en otros»); Agent assumption (qué tres, el orden y los textos).

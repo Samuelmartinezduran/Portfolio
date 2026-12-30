@@ -1006,7 +1006,7 @@ make run-cli    # en otra: la suite de ejemplo con el juez heurístico`,
     },
     limites: [
       "No vende nada: la marca, los productos, las reseñas y los clientes son inventados.",
-      "Probada en Chromium. Falta comprobarla en Safari, Firefox y con un lector de pantalla real.",
+      "Probada en Chromium y en un iPhone. Falta comprobarla en Firefox y con un lector de pantalla real.",
       "Con el texto del navegador al 200 %, alguna página se sale a lo ancho. Hasta el 130 % cabe.",
       "La tienda real que hay debajo no está lista para cobrar: falta arreglar cómo confirma algunos pagos y qué pasa si dos personas compran a la vez la última unidad.",
     ],

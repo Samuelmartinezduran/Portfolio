@@ -294,8 +294,8 @@ const otros = await pagina.evaluate(() => ({
   desborda: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 }));
 comprobar(
-  "«Otros proyectos» lista agenteval y Latrisco, con el enlace a su página, Desk y Lowmark",
-  otros.filas.join(",") === "agenteval,latrisco,desk,lowmark" && otros.paginas.join(",") === "/proyectos/agenteval/,/proyectos/latrisco/" && !otros.desborda,
+  "«Otros proyectos» lista agenteval y Latrisco, con el enlace a su página, Duelos, Boba Bounce, Desk y Lowmark",
+  otros.filas.join(",") === "agenteval,latrisco,duelos,boba-bounce,desk,lowmark" && otros.paginas.join(",") === "/proyectos/agenteval/,/proyectos/latrisco/" && !otros.desborda,
   JSON.stringify(otros),
 );
 
