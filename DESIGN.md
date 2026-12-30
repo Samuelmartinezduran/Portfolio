@@ -49,7 +49,7 @@ Reglas:
   para 反魔法.
 - **Sin mascota.** Se probó un diablillo (Null) y se descartó. La 404 lleva solo dos ojos rojos que parpadean en la
   oscuridad, y el favicon son esos ojos.
-- Todo lo que se enseña es real: la grabación de Deep Prep, el informe de un agente de Cryptonite y la captura que
+- Todo lo que se enseña es real: el tráiler de Deep Prep (montado con capturas de la app), el informe de un agente de Cryptonite y la captura que
   sacó otro, el guion de la llamada del asistente y la agenda de su panel, y, en su página, la nota de agenteval. La única consola que queda es la de «Pruébalo», en las páginas de proyecto.
 - La lectura no depende del adorno: los anillos, la tinta, las letras caídas y el kanji son `aria-hidden`, y lo que
   dicen está en el texto. Sin JavaScript o con movimiento reducido se ve todo quieto y entero.
@@ -78,7 +78,7 @@ Reglas:
 | Páginas de proyecto | Cabecera a todo el ancho sobre tinta: número y nombre enormes en Anton y, al lado, su cifra principal dentro de un anillo con las demás cifras girando. Después, la demostración, las cifras, el índice, una cinta de papel con su stack y siete apartados con el número y el rótulo en Anton (el rótulo, fijo a la izquierda en el ordenador). Cada decisión es un bloque grande con su número en Anton y en rojo, y «Descartado», «Por qué» o «Coste» en rojo; los límites, un «!» en rojo; la consola, el $ en rojo; las tablas, en papel. Termina con la cinta roja, el siguiente proyecto a pantalla completa sobre tinta y el contacto. |
 | Privacidad | Igual que una página de proyecto: cabecera sobre tinta con «PRIVACIDAD **Y COOKIES**» en Anton, cinta de papel con lo esencial y los apartados numerados en rojo (la cuenta la lleva CSS). |
 | Titulares en varias líneas | Interlineado 1,18 en los titulares en Anton que pueden partirse (`.titular`, nombres de proyecto, apartados): la Ó de Anton sube 1,10 em sobre la línea base, así que con 1 o 1,12 la tilde de «TELEFÓNICO» o «CÓDIGO» tocaba la línea de arriba en el móvil. |
-| Deep Prep | El vídeo es una interfaz negra, así que va montado en papel como una foto (76 % del escenario; 70 % en el móvil), con la versión y «datos de demostración» al pie y el botón de pausa en negro. |
+| Deep Prep | El vídeo es una interfaz negra, así que va montado en papel como una foto (76 % del escenario; 70 % en el móvil), con la versión y «datos de demostración» al pie y el botón de pausa en negro. Debajo del resumen, en pequeño, de quién es el arte de los campeones; en su página, el aviso completo de Riot Games al final. El vídeo nunca lleva pista de audio. |
 | Lados de la pieza | Desde 75rem de ancho, la pieza va en tres columnas: el texto con su enlace, el anillo y sus tres cifras en Anton, quietas (en las pares, al revés). El anillo se ajusta al alto de la ventana para que el proyecto quepa entero en una pantalla. Por debajo, las cifras solo van en el anillo y en la página del proyecto. |
 | Entrada a cada proyecto | «Ver el proyecto →» en Anton, blanco con la flecha roja: es lo principal de la pieza. El código y el resto, en monoespaciada. |
 | Quién | En el ordenador, dos columnas: el texto, la ficha y las herramientas a la izquierda, y la trayectoria a la derecha. En el móvil, texto, trayectoria y herramientas. |

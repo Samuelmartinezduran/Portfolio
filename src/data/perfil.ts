@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-12-29";
+export const actualizada = "2026-12-30";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -21,7 +21,7 @@ export const persona = {
 // Bloque «sobre mí»: un párrafo que se entiende solo (unas 150 palabras), en primera persona y con
 // nombre completo y ubicación para que buscadores y asistentes de IA puedan citarlo tal cual.
 export const sobreMi =
-  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin cuatro proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (412 pruebas automatizadas y un 86,6 % de cobertura); Cryptonite, un RPG por turnos en Godot y TypeScript que pruebo con agentes que juegan y entregan informes; un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
+  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin cuatro proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (662 pruebas automatizadas y un 89,6 % de cobertura); Cryptonite, un RPG por turnos en Godot y TypeScript que pruebo con agentes que juegan y entregan informes; un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
 
 // Lo que se lee en «Quién»: tres frases. Las cifras ya están en las piezas de arriba; el párrafo largo (`sobreMi`)
 // sigue en llms.txt para buscadores y asistentes de IA.
@@ -47,6 +47,8 @@ export type Proyecto = {
   repo?: { url: string; lenguaje: string; licencia: string; version?: string };
   /** Si la lleva, en la portada sale como una fila de «Otros proyectos» y no como pieza. Su página no cambia. */
   fila?: { texto: string; stack: string };
+  /** Aviso corto de derechos, bajo el resumen de la portada; el completo va en la página (`aviso` en paginas.ts). */
+  aviso?: string;
   /** Demostración que se ve en la página: la grabación, la llamada (`llamada` y `agenda`), la evaluación o un informe. */
   demo: "video" | "llamada" | "evaluacion" | "informe";
   evaluacion?: Evaluacion;
@@ -55,12 +57,14 @@ export type Proyecto = {
     src: string;
     /** Póster a tamaño completo: es la miniatura de VideoObject (Google prefiere imágenes grandes). */
     poster: string;
-    /** Póster que se muestra en la página, más ligero (la columna mide menos de 800 px). */
+    /** Póster de la portada, más ligero (allí mide menos de 800 px). */
     posterPagina?: string;
     ancho: number;
     alto: number;
     alt: string;
     pie: string;
+    /** Versión de la app que enseña. */
+    version: string;
     /** Duración y fecha y hora de la grabación en ISO 8601, para VideoObject. */
     duracion: string;
     fecha: string;
@@ -96,39 +100,42 @@ export const proyectos: Proyecto[] = [
     nombre: "Deep Prep",
     etiqueta: "Aplicación de escritorio · publicada",
     resumen:
-      "Compañero para League of Legends: estudia al rival antes de la partida, muestra un overlay durante ella y, al terminar, prepara una revisión con la grabación y un clip de cada muerte.",
+      "Compañero para League of Legends. Antes de la partida compara los dos lados del mapa, con predicciones medidas en partidas que no había visto; al acabar, la revisa con un clip de cada muerte.",
     detalle: [
-      "Publicada con instalador y actualizador automático, y con usuarios desde la versión 1.0. La 2.0 trajo una versión puente para que las 1.0 se actualizaran solas; la 2.1 cambió el panel web por una interfaz nativa con Qt Quick, y la 2.2 añade un reproductor de las partidas grabadas, con tus muertes marcadas en la barra de tiempo.",
-      "Cumple las normas de Riot para aplicaciones de terceros: el filtro que decide qué se puede mostrar en cada momento está en el motor, no en la interfaz.",
+      "Publicada con instalador y actualizador automático; la hice para mí y unos amigos. La 3.0 responde a la pregunta de un jungla en la pantalla de carga, ¿top o bot?, con las cifras de los dos lados. Quité dos predicciones que no superaban al azar; una acertaba un 50,6 % de 2 503 casos, lo mismo que una moneda. Las actualizaciones van firmadas y, si la versión nueva no arranca, vuelve la anterior.",
+      "Las normas de Riot para aplicaciones de terceros son un límite del diseño: el filtro que decide qué se puede mostrar en cada momento está en el motor, no en la interfaz. Riot no respalda la app ni la ha revisado.",
     ],
     stack: ["Python", "Qt Quick (PySide6)", "SQLite", "API de Riot", "ffmpeg", "GitHub Actions"],
-    // Medido en v2.2.1 (4fe450c) el 29/12/2026: 412 pruebas en 22 archivos, 86,6 % de cobertura.
+    // Medido en 1d1dc62 (código de la 3.0) el 30/12/2026: 662 pruebas en 29 archivos, 89,6 % de cobertura.
+    // Las 2 418 partidas confirmadas de Master+, de docs/PLAN-3.0.md (1d1dc62).
     datos: [
-      { valor: "412", texto: "pruebas" },
-      { valor: "86,6 %", texto: "cobertura" },
-      { valor: "mypy", texto: "tipado estricto" },
+      { valor: "662", texto: "pruebas" },
+      { valor: "89,6 %", texto: "cobertura" },
+      { valor: "2 418", texto: "partidas para medir la tabla" },
     ],
     enlaces: [{ texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/deep-prep" }],
-    repo: { url: "https://github.com/Samuelmartinezduran/deep-prep", lenguaje: "Python", licencia: "MIT", version: "2.2.1" },
+    // La última publicada. El día que salga la 3.0.0, cambiarla (ver el ADR «Deep Prep 3.0»).
+    repo: { url: "https://github.com/Samuelmartinezduran/deep-prep", lenguaje: "Python", licencia: "MIT", version: "2.3.0" },
+    aviso: "Arte de los campeones: Riot Games, que no respalda ni patrocina el proyecto.",
     demo: "video",
     video: {
-      src: "/proyectos/deep-prep-demo-2-2.mp4",
-      poster: "/proyectos/deep-prep-demo-2-2-poster.webp",
-      posterPagina: "/proyectos/deep-prep-demo-2-2-poster-800.webp",
-      ancho: 1200,
-      alto: 760,
-      alt: "Demostración de Deep Prep 2.2, acercándose a cada panel: tu pool de campeones contra el rival en la selección, el mapa del jungla rival en la pantalla de carga, los datos destacados en partida, el overlay con los dos equipos y la revisión de una derrota con la diferencia de oro",
-      pie: "Versión 2.2 con los datos de demostración, sacada de su interfaz de Qt Quick: cada escena se acerca al panel que importa para que se lea.",
-      duracion: "PT19S",
-      fecha: "2026-12-17T13:16:00+01:00",
-      // De docs/video-deep-prep/planos.py (19,4 s, 20 fotogramas por segundo): segundo en que acaba el fundido de
-      // entrada de cada escena.
+      src: "/proyectos/deep-prep-trailer-3-0.mp4",
+      poster: "/proyectos/deep-prep-trailer-3-0-poster.webp",
+      posterPagina: "/proyectos/deep-prep-trailer-3-0-poster-800.webp",
+      ancho: 1280,
+      alto: 720,
+      alt: "Tráiler de Deep Prep 3.0, sin sonido: la tabla «¿Top o bot?» de Diana contra Talon, la revisión de una derrota con su diferencia de oro, lo previsto frente a lo que pasó, lo que se repite en tus partidas con un objetivo, y tus rivales más habituales",
+      pie: "El tráiler de la 3.0, sin sonido y con datos de demostración. Está montado con capturas de la app.",
+      version: "3.0",
+      duracion: "PT38S",
+      fecha: "2026-12-30T11:18:00+01:00",
+      // Cortes del montaje, medidos fotograma a fotograma (37,6 s, 30 fotogramas por segundo).
       capitulos: [
-        { desde: 0, texto: "selección" },
-        { desde: 4.2, texto: "carga" },
-        { desde: 8, texto: "partida" },
-        { desde: 11.8, texto: "overlay" },
-        { desde: 15.6, texto: "revisión" },
+        { desde: 0, texto: "top o bot" },
+        { desde: 14.6, texto: "revisión" },
+        { desde: 18.8, texto: "previsto" },
+        { desde: 21.9, texto: "progreso" },
+        { desde: 29.3, texto: "campeones" },
       ],
     },
   },
