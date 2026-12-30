@@ -1,5 +1,5 @@
 // Páginas de proyecto (/proyectos/<id>/). Todo sale de los repositorios: Deep Prep de su README, su
-// CHANGELOG, docs/PLAN-3.0.md y docs/ARQUITECTURA.md (feat/pulido-3.0, 1d1dc62, el código de la 3.0); agenteval de su README, ADR.md, el código de
+// CHANGELOG, docs/PLAN-3.0.md y docs/ARQUITECTURA.md (v3.0.0); agenteval de su README, ADR.md, el código de
 // packages/core y la CI (main, b2cd22a, versión 0.1.0); el asistente, de su README, TASKS.md y ADR.md (repositorio
 // privado en el Mac, ~/Documents/Trabajos_Rise&Co/Agente_voz_llamada, leído el 15/11/2026; el proyecto sigue igual
 // desde entonces); Cryptonite, de su ROADMAP.md y sus PLAN_BLOQUE_29 a 60, sus informes AUDIT_* y PLAYTEST_*
@@ -299,7 +299,7 @@ export const paginas: Record<string, PaginaProyecto> = {
       },
     ],
     calidad: {
-      medido: "Medido sobre el código de la 3.0 (1d1dc62), el 30 de diciembre de 2026.",
+      medido: "Medido sobre la versión 3.0.0, el 30 de diciembre de 2026.",
       filas: [
         { que: "Pruebas de Python", cifra: "662 en 29 archivos", como: "py -X utf8 -m unittest discover -s tests -t ." },
         { que: "De caracterización", cifra: "12, contra 12 JSON esperados", como: "tests/test_caracterizacion.py" },

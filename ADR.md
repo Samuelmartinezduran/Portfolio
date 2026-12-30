@@ -488,6 +488,6 @@
   - **Vídeo:** el tráiler `el-corte-2` a 1280 × 720, sin pista de audio (`ffmpeg -an`, crf 22, 37,6 s, 0,6 MB). La licencia de su canción no permite alojarla en esta web; una prueba comprueba que no hay sonido. Sustituye al vídeo de la 2.2, que se borra; `docs/video-deep-prep/` se queda por si hace falta.
   - **Póster:** la página del proyecto usa el de 1280 px (43 KB), porque el vídeo ocupa toda la columna y el de 800 se veía borroso. El de 800 se queda en la portada. Matiza «Póster ligero para la página».
   - **Riot Games:** la web no llevaba ningún aviso. Ahora se ve arte oficial de Diana y Talon, así que la página lleva el texto oficial, en inglés y traducido, y la portada una línea.
-  - **El día de la publicación:** en `src/data/perfil.ts`, `version` del repo a `"3.0.0"`, `actualizada` y `video.fecha`; en `src/data/paginas.ts`, `modificada`; volver a medir si el código ha cambiado, y el CV en PDF, que sigue en la 2.2.1.
+  - **Publicación (hecha el 30/12/2026, con la 3.0.0):** en `src/data/perfil.ts`, `version` del repo a `"3.0.0"`, `actualizada` y `video.fecha`; en `src/data/paginas.ts`, `modificada`; volver a medir si el código ha cambiado, y el CV en PDF.
 - **Reason:** La 3.0 cambia lo que la app aporta. Para quien selecciona, dice más una predicción medida y retirada que otra lista de funciones.
 - **Source:** User instruction (30/12/2026: preparar la página, sin publicarla); Agent assumption (estructura, textos y qué decisión sale).

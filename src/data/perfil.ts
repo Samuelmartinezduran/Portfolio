@@ -106,16 +106,16 @@ export const proyectos: Proyecto[] = [
       "Las normas de Riot para aplicaciones de terceros son un límite del diseño: el filtro que decide qué se puede mostrar en cada momento está en el motor, no en la interfaz. Riot no respalda la app ni la ha revisado.",
     ],
     stack: ["Python", "Qt Quick (PySide6)", "SQLite", "API de Riot", "ffmpeg", "GitHub Actions"],
-    // Medido en 1d1dc62 (código de la 3.0) el 30/12/2026: 662 pruebas en 29 archivos, 89,6 % de cobertura.
-    // Las 2 418 partidas confirmadas de Master+, de docs/PLAN-3.0.md (1d1dc62).
+    // Medido en la v3.0.0 el 30/12/2026: 662 pruebas en 29 archivos, 89,6 % de cobertura.
+    // Las 2 418 partidas confirmadas de Master+, de docs/PLAN-3.0.md (v3.0.0).
     datos: [
       { valor: "662", texto: "pruebas" },
       { valor: "89,6 %", texto: "cobertura" },
       { valor: "2 418", texto: "partidas para medir la tabla" },
     ],
     enlaces: [{ texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/deep-prep" }],
-    // La última publicada. El día que salga la 3.0.0, cambiarla (ver el ADR «Deep Prep 3.0»).
-    repo: { url: "https://github.com/Samuelmartinezduran/deep-prep", lenguaje: "Python", licencia: "MIT", version: "2.3.0" },
+    // La última publicada.
+    repo: { url: "https://github.com/Samuelmartinezduran/deep-prep", lenguaje: "Python", licencia: "MIT", version: "3.0.0" },
     aviso: "Arte de los campeones: Riot Games, que no respalda ni patrocina el proyecto.",
     demo: "video",
     video: {
