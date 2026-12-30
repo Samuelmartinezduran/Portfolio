@@ -257,7 +257,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                         aria-label={p.video.alt}
                       />
                       <figcaption class="mono">
-                        <span>v{p.repo?.version} · datos de demostración</span>
+                        <span>v{p.video.version} · datos de demostración</span>
                         <button type="button" class="pieza__pausa" data-video-boton hidden>
                           ❚❚ pausar
                         </button>
@@ -335,6 +335,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                 <div class="pieza__texto">
                   <p>{p.resumen}</p>
                   {!paginas[p.id] && p.detalle.map((d) => <p class="pieza__detalle">{d}</p>)}
+                  {p.aviso && <p class="mono pieza__aviso">{p.aviso}</p>}
                 </div>
                 <p class="mono pieza__enlaces">
                   {paginas[p.id] && (
@@ -1523,6 +1524,12 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   .pieza__detalle {
     font-size: 0.9375rem;
     color: var(--texto-2-oscuro);
+  }
+
+  .pieza__aviso {
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--comentario);
   }
 
   .pieza__enlaces {

@@ -1,5 +1,5 @@
-// Páginas de proyecto (/proyectos/<id>/). Todo sale de los repositorios: Deep Prep de su README y de
-// docs/ARQUITECTURA.md (main, f53a9e5, versión 2.2.0); agenteval de su README, ADR.md, el código de
+// Páginas de proyecto (/proyectos/<id>/). Todo sale de los repositorios: Deep Prep de su README, su
+// CHANGELOG, docs/PLAN-3.0.md y docs/ARQUITECTURA.md (v3.0.0); agenteval de su README, ADR.md, el código de
 // packages/core y la CI (main, b2cd22a, versión 0.1.0); el asistente, de su README, TASKS.md y ADR.md (repositorio
 // privado en el Mac, ~/Documents/Trabajos_Rise&Co/Agente_voz_llamada, leído el 15/11/2026; el proyecto sigue igual
 // desde entonces); Cryptonite, de su ROADMAP.md y sus PLAN_BLOQUE_29 a 60, sus informes AUDIT_* y PLAYTEST_*
@@ -27,10 +27,10 @@ export type PaginaProyecto = {
   tabla?: { titulo: string; columnas: string[]; filas: string[][]; codigo?: boolean };
   /** Vídeo opcional tras la introducción: no arranca solo ni se descarga hasta que se pulsa. */
   video?: { src: string; poster: string; ancho: number; alto: number; alt: string; pie: string };
-  /** Capturas reales opcionales tras la introducción (1920 × 1080, con la misma a 800 px); `ancha` ocupa la fila entera. */
-  galeria?: { src: string; pequena: string; alt: string; pie: string; ancha?: boolean }[];
-  /** Tabla opcional de antes y después, encima de la captura. */
-  avance?: { titulo: string; columnas: string[]; filas: string[][] };
+  /** Capturas reales opcionales tras la introducción (1920 × 1080 si no se dice otra cosa, con la misma a 800 px); `ancha` ocupa la fila entera. */
+  galeria?: { src: string; pequena: string; alt: string; pie: string; ancha?: boolean; ancho?: number; alto?: number }[];
+  /** Tabla opcional encima de la captura (antes y después, o cuánto acierta cada predicción), con una nota debajo. */
+  avance?: { titulo: string; columnas: string[]; filas: string[][]; nota?: string };
   /** Bloques de código opcionales bajo la introducción (por ejemplo, un contrato). */
   ejemplos?: { etiqueta: string; codigo: string }[];
   /** Captura real opcional bajo la introducción; `pequena` es la misma a 800 px de ancho, para el móvil (srcset). */
@@ -43,6 +43,8 @@ export type PaginaProyecto = {
   /** «Pruébalo» por defecto; un proyecto privado enseña en su lugar cómo se verifica (`titulo`). */
   pruebalo: { titulo?: string; comandos: string; nota: string };
   enlaces: { texto: string; url: string }[];
+  /** Aviso legal al final (Riot Games): el texto oficial, en inglés, y su traducción. */
+  aviso?: { original: string[]; traduccion: string };
 };
 
 export const paginas: Record<string, PaginaProyecto> = {
@@ -50,24 +52,67 @@ export const paginas: Record<string, PaginaProyecto> = {
     modificada: "2026-12-30",
     titulo: "Deep Prep · app de escritorio para League of Legends",
     descripcion:
-      "Deep Prep prepara cada partida de League of Legends con datos de Master+ y la revisa sola al acabar. Python, Qt Quick y SQLite, con 420 pruebas y código abierto.",
+      "Deep Prep compara los dos lados del mapa antes de cada partida de League of Legends y mide cuánto acierta. Python y Qt Quick, 662 pruebas y código abierto.",
     cifras: [
-      { valor: "420", texto: "pruebas de Python" },
-      { valor: "73", texto: "de ellas, de la interfaz" },
-      { valor: "86,7 %", texto: "cobertura" },
+      { valor: "662", texto: "pruebas de Python" },
+      { valor: "89,6 %", texto: "cobertura" },
+      { valor: "2 418", texto: "partidas para medir la tabla" },
       { valor: "1", texto: "dependencia de ejecución" },
     ],
     intro: [
-      "Deep Prep es una app de escritorio para Windows que acompaña cada partida de League of Legends en tres momentos: la prepara con datos de partidas de Master o más, enseña un panel encima del juego mientras juegas y, al acabar, la revisa sola, con un clip de cada muerte.",
-      "Empezó como Porofesor, una herramienta para mí y unos amigos que reciben las versiones solas. La 2.0 la rehíce como proyecto de código abierto: paquete nuevo, pruebas de caracterización antes de reordenar nada, tipos estrictos, integración continua, un modo demo y una versión puente para que las copias 1.0 se pasaran solas. En la 2.1 cambié el panel web por una interfaz nativa con Qt Quick y adapté el panel a tu posición y al modo de juego. La 2.2 trae un reproductor de las partidas grabadas dentro de la app, en el reloj de la partida, y un tope de espacio para las grabaciones que ya no se puede quitar.",
+      "En la pantalla de carga, quien juega de jungla se hace una pregunta: ¿hacia qué lado voy, top o bot? Deep Prep 3.0 le pone delante los datos de los dos lados y no le dice cuál elegir. Después graba la partida, la revisa sola y enseña qué se repite.",
+      "Lo difícil no era sacar un porcentaje, sino saber si servía. Medí cada predicción con partidas que el cálculo no había visto y quité dos que no superaban al azar: quién gana el choque de los junglas (1 266 de 2 503, un 50,6 %, como una moneda) y dónde irá el primer gank del rival. Al revisarlo salió algo peor: muchas partidas que la app llamaba Master+ no podía demostrar que lo fueran. Cambié cómo las recoge y volví a medir solo con las confirmadas.",
+      "Empezó como Porofesor, una herramienta para mí y unos amigos que reciben las versiones solas. La 2.0 la rehíce como proyecto de código abierto, con pruebas, tipos estrictos, integración continua y un modo demo; la 2.1 cambió el panel web por una interfaz nativa con Qt Quick. La 3.0 pasa de mirar cada partida por separado a comparar los dos lados antes de empezar y a seguir tu progreso.",
     ],
+    galeria: [
+      {
+        src: "/proyectos/deep-prep-3-0-carga.webp",
+        pequena: "/proyectos/deep-prep-3-0-carga-800.webp",
+        ancho: 1244,
+        alto: 774,
+        ancha: true,
+        alt: "Pantalla de carga en Deep Prep: Diana contra Talon, separados por una diagonal, y debajo la tabla «¿Top o bot?», con un 55 % arriba y un 43 % abajo de que tu línea vaya por delante al minuto 10, y dónde estará Talon al 3:00 según por dónde empiece",
+        pie: "La pantalla de carga, con «¿Top o bot?». Datos de demostración, como en todas las capturas de esta página.",
+      },
+      {
+        src: "/proyectos/deep-prep-3-0-progreso.webp",
+        pequena: "/proyectos/deep-prep-3-0-progreso-800.webp",
+        ancho: 1244,
+        alto: 570,
+        ancha: true,
+        alt: "Tu progreso: el objetivo activo, comprar al menos un centinela de control, cumplido en 4 de 8 partidas, y lo que se repite en contra y a favor frente al rival de posición",
+        pie: "Tu progreso: solo sale lo que se repite en partidas antiguas y recientes, ganando y perdiendo.",
+      },
+      {
+        src: "/proyectos/deep-prep-3-0-overlay.webp",
+        pequena: "/proyectos/deep-prep-3-0-overlay-800.webp",
+        ancho: 1180,
+        alto: 640,
+        ancha: true,
+        alt: "Overlay en partida: los diez jugadores con su rango, los datos del jungla rival y la tabla de los dos lados, sin verde ni rojo en las cifras",
+        pie: "En partida, lo mismo sin conclusiones: sin veredictos, sin plan y sin verde ni rojo en las cifras.",
+      },
+    ],
+    avance: {
+      titulo: "Cuánto acierta cada predicción",
+      columnas: ["Predicción", "Acierta", "Medido con", "En la app"],
+      filas: [
+        ["Tu línea de top va por delante al 10", "57,4 % (de 55,3 a 59,4)", "2 418 partidas", "Sí"],
+        ["Tu línea de bot va por delante al 10", "55,9 % (de 53,9 a 58,0)", "2 418 partidas", "Sí"],
+        ["Quién llega antes a nivel 4", "61,3 % (de 59,3 a 63,3)", "2 418 partidas", "Sí"],
+        ["En qué lado está su jungla al 3:00, sabiendo por dónde empezó", "85,4 % (de 84,4 a 86,4)", "2 418 partidas", "Sí, como «si empieza por…»"],
+        ["Quién gana el choque de junglas", "50,6 % (de 48,6 a 52,5)", "2 503 choques de una muestra anterior, sin confirmar su nivel", "Quitada"],
+        ["A qué línea va su primer gank", "34,0 % (el azar, 35,8 %)", "291 casos", "Quitada"],
+      ],
+      nota: "Las 2 418 son partidas de Master+ confirmadas, que el cálculo no había visto (30/12/2026). Master+ quiere decir una clasificatoria solo/dúo de los últimos 45 días con al menos un jugador en las listas de Maestro, Gran Maestro o Challenger. Un 57 % es una pista, no una respuesta: falla más de cuatro de cada diez veces.",
+    },
     captura: {
-      src: "/proyectos/deep-prep-revision-partida.webp",
-      pequena: "/proyectos/deep-prep-revision-partida-800.webp",
+      src: "/proyectos/deep-prep-3-0-revision.webp",
+      pequena: "/proyectos/deep-prep-3-0-revision-800.webp",
       ancho: 900,
-      alto: 610,
-      alt: "Revisión de una derrota en Deep Prep: KDA, farmeo, participación en kills, daño y visión, la diferencia de oro minuto a minuto, los objetivos de cada equipo y cada muerte en su minuto, con las que costaron un objetivo subrayadas",
-      pie: "La revisión de una partida, recortada de la pantalla de Revisiones de la 2.1, con los datos de la demo (docs/img/revision.png del repo).",
+      alto: 756,
+      alt: "Revisión de una derrota con Diana: «Desde el minuto 24, tu equipo fue siempre por detrás en oro y acabó a −11,4k», con la diferencia de oro minuto a minuto, los objetivos de cada equipo y las ocho muertes, dos de ellas justo antes de un objetivo rival",
+      pie: "La revisión empieza con una frase y el gráfico marca ese minuto. Recortada de la pantalla de Revisiones.",
     },
     tabla: {
       titulo: "Qué enseña en cada momento",
@@ -80,8 +125,8 @@ export const paginas: Record<string, PaginaProyecto> = {
         ],
         [
           "Pantalla de carga",
-          "API de Riot: spectator, league, mastery y match",
-          "Los diez jugadores (rango, maestría, forma, premades) y el perfil de tu rival: el del jungla, con su mapa minuto a minuto del 2:00 al 6:00, o el de tu rival de línea si juegas otra posición",
+          "API de Riot (spectator, league, mastery y match) y la base local de Master+",
+          "«¿Top o bot?» si juegas jungla, los diez jugadores (rango, maestría, forma, premades) y el perfil de tu rival; el del jungla, con su mapa minuto a minuto del 2:00 al 6:00",
         ],
         [
           "En partida",
@@ -91,7 +136,7 @@ export const paginas: Record<string, PaginaProyecto> = {
         [
           "Después",
           "match-v5, cuando Riot publica la partida, y la grabación",
-          "Cada muerte y lo que costó, los objetivos, la diferencia de oro minuto a minuto, los LP ganados o perdidos y un clip de cada muerte",
+          "Cada muerte y lo que costó, el oro minuto a minuto, los LP, un clip de cada muerte y lo que decía la tabla frente a lo que pasó",
         ],
       ],
     },
@@ -106,7 +151,7 @@ export const paginas: Record<string, PaginaProyecto> = {
         {
           nombre: "Carga",
           texto:
-            "Con la caché vacía, una partida cuesta unas 270 peticiones y la clave personal da 100 cada 2 minutos. Una cola de 6 hilos con prioridades hace que lo más útil (ligas, maestrías y las primeras partidas de tu rival) llegue en la primera ventana de cuota.",
+            "Con la caché vacía, una partida cuesta unas 270 peticiones y la clave personal da 100 cada 2 minutos. Una cola de 6 hilos con prioridades hace que lo más útil (ligas, maestrías y las primeras partidas de tu rival) llegue en la primera ventana de cuota. «¿Top o bot?» se calcula aquí, con los diez campeones, y ya no cambia.",
         },
         {
           nombre: "Empieza",
@@ -121,25 +166,25 @@ export const paginas: Record<string, PaginaProyecto> = {
         {
           nombre: "Después",
           texto:
-            "Cuando Riot publica la partida (hasta 20 intentos, uno por minuto), la revisa, guarda los LP y recorta un clip por muerte, 20 s antes y 4 s después, a prioridad mínima. La partida entera se ve en el reproductor de la app, con tus muertes marcadas; desde la revisión, cada muerte se abre 15 s antes. Fuera de la Grieta no se graba ni se revisa.",
+            "Cuando Riot publica la partida (hasta 20 intentos, uno por minuto), la revisa, guarda los LP y recorta un clip por muerte, 20 s antes y 4 s después, a prioridad mínima. La partida entera se ve en el reproductor de la app, con tus muertes marcadas; desde la revisión, cada muerte se abre 15 s antes. Si jugaste jungla, la revisión pone lo que decía la tabla frente a lo que pasó, sin decir si acertó: una partida suelta no lo demuestra. Fuera de la Grieta no se graba ni se revisa.",
         },
       ],
     },
     capas: {
       intro:
-        "Python 3.14 con una sola dependencia de ejecución, PySide6: los módulos esenciales de Qt Quick y, de los complementos, solo Qt Multimedia, para el reproductor. Lo demás es biblioteca estándar (http.server, sqlite3, urllib, ctypes) y un ffmpeg dentro del paquete. 41 módulos de Python, unas 11 500 líneas, y 59 archivos de QML, unas 7 900. El código va por capas, de más estable a más pegado a Windows.",
+        "Python 3.14 con una sola dependencia de ejecución, PySide6: los módulos esenciales de Qt Quick y, de los complementos, solo Qt Multimedia, para el reproductor. Lo demás es biblioteca estándar (http.server, sqlite3, urllib, ctypes) y un ffmpeg dentro del paquete. 48 archivos de Python, unas 15 000 líneas, y 70 de QML, unas 10 700. El código va por capas, de más estable a más pegado a Windows.",
       filas: [
         {
           nombre: "Composición",
           donde: "app.py",
           texto:
-            "App recibe sus piezas ya hechas y las conecta; las pruebas le pasan falsos. Era una clase de unas 1 000 líneas y ahora delega en ocho.",
+            "App recibe sus piezas ya hechas y las conecta; las pruebas le pasan falsos. Era una clase de unas 1 000 líneas y ahora delega en ocho.",
         },
         {
           nombre: "Lógica pura",
-          donde: "analisis.py · duelos.py · revision.py",
+          donde: "analisis.py · duelos.py · lados.py · progreso.py · revision.py",
           texto:
-            "Los perfiles del jungla y del rival de línea, los duelos de Master+ y la revisión, sin red ni disco. Es donde está el valor y donde más se prueba: entre el 93 y el 97 % de cobertura.",
+            "Los perfiles del jungla y del rival de línea, los duelos de Master+, la tabla de los dos lados, el progreso y la revisión, sin red ni disco. Es donde está el valor y donde más se prueba: más del 93 % de cobertura.",
         },
         {
           nombre: "Datos",
@@ -149,8 +194,8 @@ export const paginas: Record<string, PaginaProyecto> = {
         },
         {
           nombre: "Windows",
-          donde: "overlay.py · grabacion.py · grabaciones.py · clips.py · actualizador.py",
-          texto: "La ventana encima del juego, la grabación con ffmpeg y su tope de espacio, los recortes y las actualizaciones.",
+          donde: "overlay.py · grabacion.py · grabaciones.py · clips.py · actualizador.py · firma.py",
+          texto: "La ventana encima del juego, la grabación con ffmpeg y su tope de espacio, los recortes y las actualizaciones firmadas.",
         },
         {
           nombre: "Interfaz",
@@ -162,12 +207,48 @@ export const paginas: Record<string, PaginaProyecto> = {
     },
     decisiones: [
       {
+        titulo: "Lo que no supera al azar, fuera",
+        decision:
+          "Una predicción solo se queda si acierta más que el azar en partidas no vistas. «Si chocáis, quién gana la pelea» parecía buena en las primeras medidas (59 y 56 %); con 2 503 choques se quedó en el 50,6 %. El primer gank del jungla rival acertaba un 34 %, y el azar, un 36 %. Las dos salieron también de las revisiones ya guardadas.",
+        notas: [
+          { etiqueta: "Por qué", texto: "También medí si ir al lado del mejor emparejamiento gana más partidas, y no se ve: 49,6 % frente a 50,3 %. Por eso la tabla nunca dice «por aquí ganas más»." },
+          { etiqueta: "Coste", texto: "La tabla no dice quién gana el choque. Lo sigo midiendo y, si con más partidas acierta más que una moneda contando el margen, vuelve." },
+        ],
+      },
+      {
+        titulo: "Master+ tenía que ser verdad",
+        decision:
+          "El recolector empezaba por las listas de Maestro o más, pero luego seguía a otros jugadores sin volver a mirar si estaban en ellas, y a las pocas horas casi ninguno lo estaba. Ahora solo sigue a quien está en las listas, y lo guardado no cuenta hasta que se comprueba: al estrenarlo, 2 550 de 14 966 partidas.",
+        notas: [
+          { etiqueta: "Por qué", texto: "La app decía «partidas de Master+» y no podía demostrarlo. Medidas solo con las confirmadas, las cifras aguantan: bajan como mucho un punto y medio." },
+          { etiqueta: "Coste", texto: "Menos partidas al principio: ajustando solo con las confirmadas, la fila de top baja al 55,5 %." },
+        ],
+      },
+      {
         titulo: "Las normas de Riot, en un solo filtro",
         decision:
-          "Lo que se enseña durante la partida se recorta en un único sitio del backend, antes de enviarlo: ni el panel ni el overlay reciben el plan, los veredictos ni el mapa del jungla. La app tampoco toca el juego: no lee su memoria, no inyecta nada y no instala ganchos de teclado.",
+          "Riot deja preparar y revisar la partida, pero jugando una app no puede decidir por ti. Eso marca el diseño: la tabla da siempre los dos lados, se calcula antes de empezar y no cambia. Lo que se enseña durante la partida se recorta en un único sitio del backend, antes de enviarlo: ni el panel ni el overlay reciben el plan, los veredictos ni el mapa del jungla, y las cifras pierden el verde y el rojo. La app tampoco toca el juego: no lee su memoria, no inyecta nada y no instala ganchos de teclado.",
         notas: [
           { etiqueta: "Descartado", texto: "Que cada vista escondiera lo suyo: es fácil olvidarse de una y el dato llegaría igual a la ventana." },
           { etiqueta: "Por qué", texto: "Un filtro único se audita y se prueba contra un JSON esperado." },
+        ],
+      },
+      {
+        titulo: "Actualizaciones firmadas y con vuelta atrás",
+        decision:
+          "La app solo instala una versión nueva si lleva mi firma (Ed25519), hecha con una clave que no está en GitHub. La firma incluye el número de versión, así que tampoco vale un zip viejo publicado como nuevo. La versión se prepara en una carpeta aparte, se comprueba archivo a archivo y se cambia una carpeta por otra; si la nueva no arranca, vuelve la anterior.",
+        notas: [
+          { etiqueta: "Por qué", texto: "La huella SHA-256 venía del mismo sitio que el zip: detectaba una descarga cortada, no una versión maliciosa." },
+          { etiqueta: "Descartado", texto: "Authenticode, que además quitaría el aviso de Windows, pero es de pago; o depender de cryptography, varios MB para comprobar una firma cada 6 horas." },
+          { etiqueta: "Coste", texto: "Unas 130 líneas de curva elíptica en Python, que solo comprueban, y una clave que no puedo perder: sin ella, las copias instaladas no aceptan ninguna versión más." },
+        ],
+      },
+      {
+        titulo: "«El corte»: tu campeón contra tu rival",
+        decision:
+          "El aspecto de la 3.0 sale de una sola idea: tu campeón contra tu rival, uno a cada lado de una diagonal. Esa inclinación la llevan las barras de la tabla, las de victorias y tu objetivo, con una pieza por partida. Los apartados ya no van en cajas, y un porcentaje solo lleva verde o rojo si la diferencia es clara para las partidas que hay.",
+        notas: [
+          { etiqueta: "Por qué", texto: "Que se vea de un vistazo quién juega contra quién, y que el mismo color diga lo mismo en todas partes. El overlay se queda sobrio y en sus cajas, para que se lea encima del juego." },
         ],
       },
       {
@@ -208,42 +289,38 @@ export const paginas: Record<string, PaginaProyecto> = {
         ],
       },
       {
-        titulo: "Un reproductor que encadena los trozos",
-        decision:
-          "Desde la 2.2 la partida grabada se ve dentro de la app. El reproductor (Qt Multimedia, con Media Foundation de Windows) recibe los trozos en orden con dónde empieza cada uno y los encadena: al acabar uno carga el siguiente, y un salto carga el trozo que lo tiene. Cada trozo empieza en el reloj de la partida, así que tus muertes caen en la barra de tiempo donde mueres.",
-        notas: [
-          { etiqueta: "Descartado", texto: "Juntar los trozos en un solo archivo al acabar y abrirlo con el reproductor de Windows: el doble de disco mientras se copia, y desde fuera no se puede saltar a una muerte. O el reproductor de Qt con su propio FFmpeg: unos 20 MB más, cuando Media Foundation ya lee los MKV que graba la app." },
-          { etiqueta: "Coste", texto: "El paquete lleva los complementos de PySide6 solo por Qt Multimedia (al empaquetar se quita el resto), y un trozo recién cargado y en pausa sale en negro con Media Foundation: el reproductor lo arranca un instante y lo para." },
-        ],
-      },
-      {
         titulo: "Una versión puente de Porofesor a Deep Prep",
         decision:
-          "Las copias 1.0 buscan un Porofesor.exe en otro repositorio, y eso no se puede cambiar en lo ya instalado. Allí publiqué una copia byte a byte de DeepPrep.exe con ese nombre; al instalarse, muda los datos, la carpeta y los accesos directos. Lo cubren 26 pruebas.",
+          "Las copias 1.0 buscan un Porofesor.exe en otro repositorio, y eso no se puede cambiar en lo ya instalado. Allí publiqué una copia byte a byte de DeepPrep.exe con ese nombre; al instalarse, muda los datos, la carpeta y los accesos directos.",
         notas: [
           { etiqueta: "Descartado", texto: "Pedir que desinstalaran y reinstalaran: quien no lo hiciera se quedaría para siempre en la 1.0." },
-          { etiqueta: "Coste", texto: "Mantener el puente mientras quede alguna 1.0, y la copia encima de la versión vieja no es atómica." },
+          { etiqueta: "Coste", texto: "Mantener el puente mientras quede alguna 1.0." },
         ],
       },
     ],
     calidad: {
-      medido: "Medido sobre la versión 2.3.0, el 29 de diciembre de 2026.",
+      medido: "Medido sobre la versión 3.0.0, el 30 de diciembre de 2026.",
       filas: [
-        { que: "Pruebas de Python", cifra: "420 en 22 archivos", como: "py -X utf8 -m unittest discover -s tests -t ." },
+        { que: "Pruebas de Python", cifra: "662 en 29 archivos", como: "py -X utf8 -m unittest discover -s tests -t ." },
         { que: "De caracterización", cifra: "12, contra 12 JSON esperados", como: "tests/test_caracterizacion.py" },
-        { que: "De la interfaz", cifra: "73, las de Qt sin pantalla", como: "tests/test_nativa.py" },
-        { que: "Cobertura", cifra: "86,7 %, con un mínimo del 80 %", como: "coverage run … && coverage report" },
-        { que: "Tipos", cifra: "mypy estricto, 0 errores en 64 archivos", como: "mypy" },
+        { que: "De la interfaz", cifra: "118, las de Qt sin pantalla", como: "tests/test_nativa.py" },
+        { que: "Cobertura", cifra: "89,6 %, con un mínimo del 80 %", como: "coverage run … && coverage report" },
+        { que: "Aciertos de la tabla", cifra: "2 418 partidas confirmadas, no vistas", como: "herramientas/validar_lados.py" },
+        { que: "Tipos", cifra: "mypy estricto, 0 errores en 78 archivos", como: "mypy" },
         { que: "Lint y formato", cifra: "ruff, 0 avisos", como: "ruff check . && ruff format --check ." },
         { que: "CI", cifra: "Windows con Python 3.14", como: "GitHub Actions" },
       ],
-      nota: "Antes de reordenar el código fijé con pruebas de caracterización lo que salía de las funciones grandes; con esa red partí la clase principal y ninguna función pasa de 50 líneas. Las pruebas de la interfaz cargan entera la de Qt sin pantalla, con todas las escenas de la demo y el reproductor encadenando dos vídeos de verdad, y fallan si Qt da un solo aviso. La lógica pura supera el 93 % de cobertura; lo que habla con Windows se queda por debajo (grabación 58,1 %, inicio con Windows 33,3 %) y lo pruebo a mano con el cliente real. Es el hueco principal.",
+      nota: "Antes de reordenar el código fijé con pruebas de caracterización lo que salía de las funciones grandes; con esa red partí la clase principal y ninguna función pasa de 50 líneas. Las pruebas de la interfaz cargan entera la de Qt sin pantalla, con todas las escenas de la demo y el reproductor encadenando dos vídeos de verdad, y fallan si Qt da un solo aviso. La lógica pura supera el 93 % de cobertura; lo que habla con Riot y con el cliente del LoL se prueba con respuestas de mentira y pasa del 96 %. Lo que habla con Windows se queda por debajo (grabación 58,1 %, marco de la ventana 50,2 %) y lo pruebo a mano con el cliente real. Es el hueco principal.",
     },
     limites: [
-      "Las actualizaciones no están firmadas: la huella SHA-256 detecta una descarga rota, no una versión maliciosa.",
-      "La instalación copia encima de la versión vieja; si falla a medias, puede quedar una mezcla de archivos.",
+      "Los porcentajes de la tabla son pistas: las de línea aciertan un 56 o un 57 %, y la del nivel 4, un 61 %. Saber qué línea irá por delante tampoco ha demostrado que se ganen más partidas.",
+      "Riot da la posición de cada jugador una vez por minuto, y de una pelea solo se sabe quién mata, asiste o muere: un gank que solo quita un flash no se ve.",
+      "Master+ no quiere decir que los diez lo sean: Riot no da el rango de los otros nueve, y puede haber gente de Diamante.",
+      "La tabla necesita 2 000 de esas partidas, que cada uno recoge con su clave de Riot. Hasta entonces dice cuántas lleva.",
+      "El filtro sigue mi lectura de las normas de Riot. Riot no ha revisado la app.",
+      "El paso de la 2.3 a la 3.0 todavía va sin comprobar la firma, porque la 2.3 no sabe hacerlo. La primera descarga tampoco la comprueba nadie, y Windows avisa al abrir la app: no lleva un certificado de pago.",
       "Depende de APIs locales de Riot sin contrato (el cliente, game.cfg y la ventana del juego): un cambio las rompe sin que lo vea ninguna prueba.",
-      "Poca cobertura en la capa de Windows y red, y sin una prueba de extremo a extremo con el cliente real.",
+      "Poca cobertura en la capa de Windows, y sin una prueba de extremo a extremo con el cliente real.",
       "El overlay solo funciona con el juego en ventana sin bordes, y Arena está sin probar: viene apagado en Ajustes.",
     ],
     pruebalo: {
@@ -258,8 +335,17 @@ py -m deepprep --demo`,
     enlaces: [
       { texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/deep-prep" },
       { texto: "Arquitectura completa", url: "https://github.com/Samuelmartinezduran/deep-prep/blob/main/docs/ARQUITECTURA.md" },
+      { texto: "Cuánto acierta la tabla", url: "https://github.com/Samuelmartinezduran/deep-prep/blob/main/docs/PLAN-3.0.md" },
       { texto: "Versiones publicadas", url: "https://github.com/Samuelmartinezduran/deep-prep/releases" },
     ],
+    aviso: {
+      original: [
+        "Deep Prep was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
+        "Deep Prep isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
+      ],
+      traduccion:
+        "Deep Prep se ha creado según la política «Legal Jibber Jabber» de Riot Games con recursos que son propiedad de Riot Games. Riot Games no respalda ni patrocina este proyecto.",
+    },
   },
 
   cryptonite: {

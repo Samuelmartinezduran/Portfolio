@@ -480,3 +480,14 @@
   - **El tráiler entra en la página**, a 720p y con `preload="none"`: solo se descarga al pulsarlo. Lleva música y animaciones de los juegos originales; se le avisó y decidió ponerlo, así que cambia el «sin vídeo ni audio» de «Página de Cryptonite». En la portada no sale.
 - **Reason:** «Hay que actualizar mi web, con los cambios del pokemon» y «Me gustaría meter el trailer».
 - **Source:** User instruction (28/12/2026); Agent assumption (qué cifras, qué capturas y dónde va el tráiler).
+
+## Deep Prep 3.0 (30/12/2026)
+- **Decision:** La página, la portada y `llms.txt` pasan a la 3.0 de Deep Prep en la rama `feat/deep-prep-3.0`, que se une el día que se publique, no antes. La página se cuenta por la pregunta de la pantalla de carga («¿top o bot?») y por lo que se quitó al medirlo: la tabla de aciertos va en «Qué hace» (`avance`, que gana una `nota`).
+  - **Cifras:** 662 pruebas en 29 archivos (118 de la interfaz), 89,6 % de cobertura y mypy sin errores en 78 archivos, medidas sobre una copia de `1d1dc62` («Ran 662 tests in 81.358s»), las mismas que da su README. Las de aciertos, de su `docs/PLAN-3.0.md` (`1d1dc62`): solo las 2 418 partidas confirmadas de Master+. El choque de junglas (2 503) se midió antes, con una muestra más amplia, y la página lo dice.
+  - **Decisiones de la página:** entran las predicciones quitadas, qué es una partida de Master+, las actualizaciones firmadas y «El corte»; sale «Un reproductor que encadena los trozos», que sigue en su `docs/ARQUITECTURA.md`.
+  - **Vídeo:** el tráiler `el-corte-2` a 1280 × 720, sin pista de audio (`ffmpeg -an`, crf 22, 37,6 s, 0,6 MB). La licencia de su canción no permite alojarla en esta web; una prueba comprueba que no hay sonido. Sustituye al vídeo de la 2.2, que se borra; `docs/video-deep-prep/` se queda por si hace falta.
+  - **Póster:** la página del proyecto usa el de 1280 px (43 KB), porque el vídeo ocupa toda la columna y el de 800 se veía borroso. El de 800 se queda en la portada. Matiza «Póster ligero para la página».
+  - **Riot Games:** la web no llevaba ningún aviso. Ahora se ve arte oficial de Diana y Talon, así que la página lleva el texto oficial, en inglés y traducido, y la portada una línea.
+  - **Publicación (hecha el 30/12/2026, con la 3.0.0):** en `src/data/perfil.ts`, `version` del repo a `"3.0.0"`, `actualizada` y `video.fecha`; en `src/data/paginas.ts`, `modificada`; volver a medir si el código ha cambiado, y el CV en PDF.
+- **Reason:** La 3.0 cambia lo que la app aporta. Para quien selecciona, dice más una predicción medida y retirada que otra lista de funciones.
+- **Source:** User instruction (30/12/2026: preparar la página, sin publicarla); Agent assumption (estructura, textos y qué decisión sale).
