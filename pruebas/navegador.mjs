@@ -320,6 +320,11 @@ comprobar(
   otros.filas.join(",") === "agenteval,desk,lowmark" && otros.paginas.join(",") === "/proyectos/agenteval/" && !otros.desborda,
   JSON.stringify(otros),
 );
+const marcas = await pagina.evaluate(() => ({
+  conMarca: [...document.querySelectorAll(".otros li")].every((fila) => fila.querySelector('.otros__marca svg[aria-hidden="true"] path')),
+  privado: !document.querySelector("#desk a"),
+}));
+comprobar("cada proyecto tiene una ilustración y Desk sigue sin enlace privado", marcas.conMarca && marcas.privado, JSON.stringify(marcas));
 
 // 9. Páginas de proyecto: la portada las enlaza, cargan con su h1, su canónica y sus migas, y el enlace al
 // siguiente proyecto funciona.
@@ -554,6 +559,21 @@ for (const width of [320, 360, 390, 820]) {
     };
   });
   comprobar(`portada a ${width} px con acceso directo, comandos en la primera fila y cifras fijas`, movil.datos && movil.comandos && movil.salto, JSON.stringify(movil));
+  const cierre = await quieta.evaluate(() => {
+    const dentro = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.left >= 0 && r.right <= document.documentElement.clientWidth;
+    };
+    const elementos = [...document.querySelectorAll(".otros__marca svg, .contacto__grande, .contacto__lista a")];
+    const cv = document.createRange();
+    cv.selectNodeContents(document.querySelector('.contacto__lista a[href$=".pdf"]'));
+    return {
+      visibles: elementos.every(dentro),
+      fechas: [...document.querySelectorAll(".trayectoria__fecha")].every((el) => dentro(el) && el.scrollWidth <= el.clientWidth),
+      cv: cv.getClientRects().length === 1,
+    };
+  });
+  comprobar(`a ${width} px se leen las fechas y caben las ilustraciones y el contacto`, cierre.visibles && cierre.fechas && cierre.cv, JSON.stringify(cierre));
 }
 await quieta.setViewport({ width: 1440, height: 900 });
 await quieta.goto(`${URL_BASE}proyectos/agenteval/`, { waitUntil: "networkidle0" });

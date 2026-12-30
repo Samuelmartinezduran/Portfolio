@@ -6,6 +6,7 @@
 import { Image } from "astro:assets";
 import Pagina from "../layouts/Pagina.astro";
 import Anillo from "../components/Anillo.astro";
+import MarcaProyecto from "../components/MarcaProyecto.astro";
 import Contacto from "../components/Contacto.astro";
 import Ventana from "../components/Ventana.astro";
 import tintaLateral from "../assets/tinta/tinta-lateral.webp";
@@ -437,45 +438,51 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
           </dl>
         </div>
         <div id="experiencia" class="trayectoria revela">
-          <h3 class="rotulo">Trayectoria</h3>
+          <h3 class="rotulo">Experiencia</h3>
           <ol class="trayectoria__lista">
             {
               experiencia.map((e) => {
                 const [desde, hasta] = partirFechas(e.fechas);
                 return (
                   <li>
-                    <span class="mono trayectoria__fecha trayectoria__fecha--ahora">
-                      <time datetime={e.inicio}>{desde}</time> – {e.fin ? <time datetime={e.fin}>{hasta}</time> : hasta}
+                    <span class="trayectoria__fecha">
+                      <time datetime={e.inicio}>{desde}</time>{e.fin ? <> – <time datetime={e.fin}>{hasta}</time></> : <span class="mono">{hasta}</span>}
                     </span>
-                    <span>
-                      <strong>{e.puesto}</strong> · {e.empresa}
+                    <span class="trayectoria__detalle">
+                      <strong>{e.puesto}</strong> {e.empresa}
                     </span>
                   </li>
                 );
               })
             }
+          </ol>
+          <h3 class="rotulo">Formación</h3>
+          <ol class="trayectoria__lista">
             {
               formacion.map((fo) => (
                 <li>
-                  <span class="mono trayectoria__fecha">
+                  <span class="trayectoria__fecha">
                     <time datetime={fo.inicio}>{fo.inicio}</time> – <time datetime={fo.fin}>{fo.fin}</time>
                   </span>
-                  <span>
-                    <strong>{fo.titulo}</strong> · {fo.nombreCentro}
+                  <span class="trayectoria__detalle">
+                    <strong>{fo.titulo}</strong> {fo.nombreCentro}
                   </span>
                 </li>
               ))
             }
+          </ol>
+          <h3 class="rotulo">Certificación y cursos</h3>
+          <ol class="trayectoria__lista">
             <li>
-              <span class="mono trayectoria__fecha"><time datetime={certificacion.fecha}>{certificacion.fecha}</time></span>
-              <span>
-                <strong>{certificacion.titulo}</strong> · {certificacion.entidad}
+              <time class="trayectoria__fecha" datetime={certificacion.fecha}>{certificacion.fecha}</time>
+              <span class="trayectoria__detalle">
+                <strong>{certificacion.titulo}</strong> {certificacion.entidad}
               </span>
             </li>
             <li>
-              <span class="mono trayectoria__fecha"><time datetime={cursos.fecha}>{cursos.fecha}</time></span>
-              <span>
-                <strong>Cursos de {cursos.entidad}</strong> · {cursos.lista}
+              <time class="trayectoria__fecha" datetime={cursos.fecha}>{cursos.fecha}</time>
+              <span class="trayectoria__detalle">
+                <strong>Cursos de {cursos.entidad}</strong> {cursos.lista}
               </span>
             </li>
           </ol>
@@ -501,11 +508,12 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
           {
             filas.map((o) => (
               <li id={o.id}>
+                <div class="otros__marca"><MarcaProyecto id={o.id} /></div>
                 <h3 class="titular">{o.nombre}</h3>
                 <p class="otros__texto">{o.texto}</p>
                 <p class="mono otros__stack">
                   {/* Espacios duros: ni el punto ni «N pruebas» se quedan solos al saltar de línea. */}
-                  {[o.stack, `${o.pruebas} pruebas`].join(" · ").replaceAll(" · ", " · ")}
+                  {`${o.stack} · ${o.pruebas}\u00a0pruebas`.replaceAll(" · ", "\u00a0· ")}
                   <br />
                   {o.pagina && (
                     <a class="enlace-flecha" href={o.pagina}>
@@ -2032,7 +2040,8 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   /* En el ordenador, las herramientas van debajo del texto y la trayectoria ocupa la otra columna entera. */
   @media (min-width: 60rem) {
     .quien {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      column-gap: clamp(3rem, 7vw, 7rem);
       grid-template-rows: auto 1fr;
     }
 
@@ -2072,7 +2081,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   }
 
   .quien__datos dt {
-    color: var(--comentario);
+    color: var(--texto-2-oscuro);
   }
 
   .trayectoria,
@@ -2085,33 +2094,93 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   }
 
   .trayectoria__lista {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    --eje: clamp(6.75rem, 10vw, 8.5rem);
     font-size: 0.9375rem;
     line-height: 1.5;
   }
 
-  .trayectoria__lista li,
-  .habilidades div {
+  .trayectoria__lista + h3 {
+    margin-top: 1rem;
+  }
+
+  .trayectoria__lista li {
+    position: relative;
     display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    gap: 1rem;
+    grid-template-columns: var(--eje) minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+
+  .trayectoria__lista li:not(:last-child) {
+    padding-bottom: 1.5rem;
+  }
+
+  /* El eje va de fecha a fecha, también cuando el texto ocupa varias líneas. */
+  .trayectoria__lista li::before,
+  .trayectoria__lista li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: var(--eje);
+    top: 0.7rem;
+    background: var(--acento);
+  }
+
+  .trayectoria__lista li::before {
+    width: 0.45rem;
+    height: 0.45rem;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .trayectoria__lista li:not(:last-child)::after {
+    width: 1px;
+    height: 100%;
+    transform-origin: top;
+  }
+
+  @keyframes unir-fechas {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .trayectoria__lista li:not(:last-child)::after {
+        animation: unir-fechas linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 25%;
+      }
+    }
+  }
+
+  .trayectoria__detalle {
+    color: var(--texto-2-oscuro);
+    text-wrap: pretty;
   }
 
   .trayectoria__lista strong {
+    display: block;
     font-weight: 600;
     color: var(--blanco);
   }
 
   .trayectoria__fecha {
-    padding-top: 0.125rem;
-    font-size: 0.8125rem;
-    color: var(--comentario);
+    padding-right: 0.75rem;
+    font: 400 clamp(1.125rem, 1.65vw, 1.5rem)/1.2 var(--display);
+    text-transform: uppercase;
+    color: var(--blanco);
   }
 
-  .trayectoria__fecha--ahora {
+  .trayectoria__fecha .mono {
+    display: block;
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
     color: var(--acento);
+  }
+
+  .habilidades div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
   }
 
   .habilidades {
@@ -2123,7 +2192,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   .habilidades dt {
     padding-top: 0.15rem;
     font-size: 0.75rem;
-    color: var(--comentario);
+    color: var(--texto-2-oscuro);
   }
 
   .habilidades dd {
@@ -2137,31 +2206,60 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
 
   .otros li {
     display: grid;
-    gap: 0.5rem;
-    padding-top: 2rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "marca nombre"
+      "texto texto"
+      "datos datos";
+    gap: 0.75rem 1rem;
+    align-items: center;
+    padding-top: clamp(2.5rem, 4vw, 4rem);
   }
 
-  @media (min-width: 56rem) {
+  .otros__marca {
+    grid-area: marca;
+    width: clamp(4.5rem, 19vw, 6.5rem);
+    pointer-events: none;
+  }
+
+  @media (min-width: 42rem) {
     .otros li {
-      grid-template-columns: 14rem minmax(0, 1fr) 18rem;
-      gap: 2rem;
-      align-items: baseline;
+      grid-template-columns: auto minmax(0, 1fr) minmax(11rem, 26%);
+      grid-template-areas:
+        "marca nombre datos"
+        "marca texto datos";
+      column-gap: 1.5rem;
+    }
+
+    .otros__marca {
+      width: clamp(6.5rem, 11vw, 10rem);
+    }
+  }
+
+  @media (min-width: 70rem) {
+    .otros li {
+      grid-template-columns: auto clamp(12rem, 16.75vw, 16rem) minmax(0, 1fr) 17rem;
+      grid-template-areas: "marca nombre texto datos";
+      column-gap: clamp(1.25rem, 2vw, 2rem);
     }
   }
 
   .otros h3 {
-    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    grid-area: nombre;
+    font-size: clamp(2.25rem, 3.6vw, 3.5rem);
   }
 
   .otros__texto {
+    grid-area: texto;
     font-size: 0.9375rem;
-    color: var(--texto-2-oscuro);
+    text-wrap: pretty;
   }
 
   .otros__stack {
+    grid-area: datos;
     font-size: 0.75rem;
     line-height: 1.7;
-    color: var(--comentario);
+    color: var(--texto-2-oscuro);
   }
 
   .otros__stack a {
@@ -2173,6 +2271,72 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   .otros__stack .enlace-flecha {
     display: inline-flex;
     margin-right: 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .otros__marca {
+      transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .otros li:focus-within .otros__marca {
+      transform: rotate(4deg) scale(1.16);
+    }
+
+    @media (hover: hover) {
+      .otros li:hover .otros__marca {
+        transform: rotate(4deg) scale(1.16);
+      }
+    }
+
+    /* Solo en la portada, sin cambiar el tamaño del enlace ni empujar el texto. */
+    .web :global(#contacto .contacto__grande span) {
+      transform-origin: left center;
+    }
+
+    .web :global(#contacto .contacto__grande:is(:hover, :focus-visible) span) {
+      transform: scaleX(1.65);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .web :global(#contacto .contacto__grande:hover span) {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 28rem) {
+    .web :global(#contacto .contacto__grande) {
+      font-size: 16.75vw;
+    }
+
+    .web :global(#contacto .contacto__lista) {
+      gap: 1rem;
+      max-width: 100%;
+    }
+
+    .web :global(#contacto .contacto__lista li) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.125rem;
+    }
+
+    .quien__datos div,
+    .habilidades div {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      column-gap: 0.75rem;
+    }
+  }
+
+  .web :global(#contacto .contacto__tinta) {
+    mask-image: linear-gradient(#0006, #000 32%, #0004 72%);
+  }
+
+  .web :global(#contacto .contacto__lista span),
+  .web :global(#contacto .pie) {
+    color: var(--texto-2-oscuro);
+  }
+
+  .web :global(#contacto .pie) {
+    text-wrap: pretty;
   }
 
   /* Paleta de comandos */
