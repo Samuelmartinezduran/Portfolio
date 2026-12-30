@@ -1,0 +1,67 @@
+---
+// La misma palabra sirve de título accesible y de impresión sobre la cifra.
+const texto = "Comprobado";
+---
+
+<h2 id="contador-t">
+  <span class="solo-lector">{texto}</span>
+  <svg viewBox="0 0 320 92" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Muescas en la tinta, sin filtros de ruido ni repintado continuo. -->
+      <pattern id="desgaste" width="57" height="51" patternUnits="userSpaceOnUse" patternTransform="rotate(19)">
+        <rect width="57" height="51" fill="white" />
+        <path fill="black" d="M2 12l6 -1 -3 2zM29 22l3 -4 1 4zM43 40l9 -2 -5 3zM37 9l2 -3 2 2zM9 34l5 -2 -1 2z" />
+        <g fill="black">
+          <circle cx="7" cy="8" r="1" />
+          <circle cx="24" cy="25" r="1.5" />
+          <circle cx="39" cy="43" r="1.1" />
+          <circle cx="18" cy="45" r="0.8" />
+        </g>
+      </pattern>
+      <mask id="tinta-sello">
+        <rect width="320" height="92" fill="url(#desgaste)" />
+      </mask>
+    </defs>
+    <g mask="url(#tinta-sello)" stroke="currentColor">
+      <path d="M4 4H316V88H4Z" stroke-width="6" />
+      <path d="M11 11H309V81H11Z" stroke-width="2" />
+      <path d="M22 46L37 61L63 28" stroke-width="10" />
+      <path d="M73 19V73" stroke-width="2" />
+      <text x="84" y="68" fill="currentColor" stroke="none" textLength="213" lengthAdjust="spacingAndGlyphs"
+        font-family="var(--display)" font-size="49">{texto.toUpperCase()}</text>
+    </g>
+  </svg>
+</h2>
+
+<style>
+  h2 {
+    grid-area: sello;
+    justify-self: center;
+    width: 90%;
+    max-width: 16rem;
+    color: var(--acento);
+    transform: rotate(-10deg);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.contando) h2 {
+      opacity: 0;
+    }
+
+    :global(.sellado) h2 {
+      animation: estampar 360ms ease-out both;
+    }
+  }
+
+  @keyframes estampar {
+    0% { opacity: 0; transform: rotate(-17deg) scale(1.38); }
+    42% { opacity: 1; transform: rotate(-9deg) scale(0.94); }
+    70% { transform: rotate(-11deg) scale(1.025); }
+    100% { transform: rotate(-10deg) scale(1); }
+  }
+</style>

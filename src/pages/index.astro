@@ -6,6 +6,7 @@
 import { Image } from "astro:assets";
 import Pagina from "../layouts/Pagina.astro";
 import Anillo from "../components/Anillo.astro";
+import SelloPruebas from "../components/SelloPruebas.astro";
 import MarcaProyecto from "../components/MarcaProyecto.astro";
 import Contacto from "../components/Contacto.astro";
 import Ventana from "../components/Ventana.astro";
@@ -165,6 +166,14 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                     style={`left: ${x.x}em; bottom: ${x.y}em; --r: ${x.r}deg; animation-delay: ${x.t}s`}
                   >
                     {x.l}
+                    {x.rojo && (
+                      <svg class="tilde" viewBox="0 0 120 76" fill="currentColor" focusable="false" aria-hidden="true">
+                        <path d="M5 56Q38 36 94 9L86 16L110 6L98 15L114 10L78 36L88 32L45 56L21 66L19 64L9 70Z" />
+                        <path d="M11 49Q57 21 91 10L60 25ZM33 65L86 38L58 55ZM90 32L119 14L110 23Z" />
+                        <circle cx="105" cy="33" r="2" />
+                        <circle cx="115" cy="27" r="1.1" />
+                      </svg>
+                    )}
                   </span>
                 ))
               }
@@ -176,6 +185,11 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
             <a class="mono portada__salto" href="#proyectos">Ver las {cuantas.toLowerCase()} piezas <span aria-hidden="true">↓</span></a>
           </div>
           <div class="portada__kanji" aria-hidden="true">
+            <svg class="barrido" viewBox="0 0 820 280" fill="currentColor" focusable="false">
+              <path d="M11 218Q178 155 367 99L316 108Q447 64 663 27L642 35L752 16L709 29L802 20L747 38L774 35L731 50L779 44L762 56L785 55L652 90L695 85Q575 118 380 160L438 141Q209 194 64 254L92 235L30 250L70 228L5 244L174 182Z" />
+              <path d="M66 189Q342 85 551 45L370 91ZM378 170L721 84L586 129L623 114ZM85 258Q230 200 357 173L216 212ZM601 35L738 7L656 29ZM10 266L51 250L28 265Z" />
+              <path stroke="currentColor" stroke-width="2" d="M110 245Q249 193 413 155M179 140L378 82M443 167L588 126M675 29L773 9" />
+            </svg>
             <Anillo id="kanji" texto="SIN MAGIA ● TODO COMPROBADO" lado={400} radio={180} aro={0} tamanoLetra={15} letra="mono" />
             <Anillo
               id="kanji-2"
@@ -209,7 +223,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
         <Image class="tinta contador__tinta" src={tintaEstallido} alt="" widths={[800, 1376]} sizes="100vw" loading="lazy" decoding="async" />
         <div class="envoltorio contador__dentro revela">
         <div class="contador__cifra">
-          <h2 id="contador-t" class="rotulo">Comprobado</h2>
+          <SelloPruebas />
           <p class="contador__numero" data-contador={suma}>
             <span class="solo-lector">{total}</span>
             <span class="contador__fantasma" aria-hidden="true">{total}</span>
@@ -655,7 +669,8 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   // lectores de pantalla leen la cifra de verdad, que no cambia.
   const contador = document.querySelector<HTMLElement>("[data-contador]");
   const vivo = contador?.querySelector<HTMLElement>(".contador__vivo");
-  if (contador && vivo && !quieto) {
+  const cifra = contador?.closest(".contador__cifra");
+  if (contador && vivo && cifra && !quieto) {
     const hasta = Number(contador.dataset.contador);
     const formato = new Intl.NumberFormat("es-ES", { useGrouping: "always" });
     // Sin medir nada al cargar: el primer aviso del observador dice si empieza fuera de la pantalla (entonces se
@@ -665,17 +680,19 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
       ([e], o) => {
         if (primero) {
           primero = false;
-          if (e.isIntersecting) return o.disconnect();
+          if (e.intersectionRatio >= 0.5) return o.disconnect();
           vivo.textContent = "0";
+          cifra.classList.add("contando");
           return;
         }
-        if (!e.isIntersecting) return;
+        if (e.intersectionRatio < 0.5) return;
         o.disconnect();
         const inicio = performance.now();
         const paso = (ahora: number) => {
           const t = Math.min(1, (ahora - inicio) / 1400);
           vivo.textContent = formato.format(Math.round(hasta * (1 - Math.pow(1 - t, 3))));
           if (t < 1) requestAnimationFrame(paso);
+          else cifra.classList.replace("contando", "sellado");
         };
         requestAnimationFrame(paso);
       },
@@ -1091,6 +1108,19 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     animation: caer 1s cubic-bezier(0.3, 1.2, 0.5, 1) both;
   }
 
+  .caida.rojo {
+    z-index: 1;
+  }
+
+  /* La tilde viaja con la Í, incluso cuando la física la saca del nombre. */
+  .tilde {
+    position: absolute;
+    left: -0.065em;
+    top: -0.4em;
+    width: 0.6em;
+    pointer-events: none;
+  }
+
   .portada__nombre {
     font-size: clamp(1.25rem, 1.8vw, 1.625rem);
     font-weight: 600;
@@ -1138,6 +1168,28 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
     width: 100%;
     aspect-ratio: 1;
     margin-inline: auto;
+  }
+
+  /* Una pasada de tinta detrás del sello. La trama se pierde antes de llegar al kanji. */
+  .barrido {
+    position: absolute;
+    width: 188%;
+    top: 11%;
+    right: -25%;
+    color: var(--blanco);
+    opacity: 0.095;
+    pointer-events: none;
+  }
+
+  .portada__kanji::before {
+    content: "";
+    position: absolute;
+    inset: -10% -30% 35% 35%;
+    background: radial-gradient(circle, var(--blanco) 1.2px, transparent 1.5px) 0 0 / 6px 6px;
+    mask-image: radial-gradient(ellipse, #000 4%, transparent 69%);
+    opacity: 0.32;
+    transform: rotate(-15deg);
+    pointer-events: none;
   }
 
   @media (max-width: 42rem) {
@@ -1201,20 +1253,25 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   .contador__cifra {
     flex: 999 1 30rem;
     min-width: 0;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: "numero sello" "texto texto";
+    align-items: center;
   }
 
   .contador__numero {
-    display: grid;
-    margin-top: 0.75rem;
+    grid-area: numero;
+    position: relative;
     font-family: var(--display);
-    font-size: clamp(7rem, 23vw, 20.5rem);
+    font-size: min(30cqi, 20.5rem);
     line-height: 0.82;
     color: var(--blanco);
   }
 
-  .contador__fantasma,
   .contador__vivo {
-    grid-area: 1 / 1;
+    position: absolute;
+    inset: 0;
   }
 
   .contador__fantasma {
@@ -1222,6 +1279,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
   }
 
   .contador__texto {
+    grid-area: texto;
     margin-top: 1rem;
     font-size: clamp(1.25rem, 2vw, 1.75rem);
     color: var(--blanco);

@@ -126,6 +126,17 @@ await pagina.goto(URL_BASE, { waitUntil: "networkidle0" });
 comprobar("sin aviso de cookies", (await pagina.$("[data-consentimiento]")) === null);
 comprobar("no se carga nada de Google", peticionesGoogle.length === 0, peticionesGoogle.join(", "));
 
+// El sello espera al resultado y la cifra final ya tiene su sitio reservado.
+const selloInicial = await pagina.$eval("#contador-t", (e) => getComputedStyle(e).opacity);
+await pagina.$eval("[data-contador]", (e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+const estampado = await pagina.waitForFunction(() => {
+  const sello = document.querySelector("#contador-t");
+  return getComputedStyle(sello).opacity === "1" &&
+    document.querySelector(".contador__vivo").textContent === document.querySelector(".contador__fantasma").textContent;
+}, { timeout: 5000 }).then(() => true, () => false);
+comprobar("el sello de comprobado aparece al terminar la cuenta", selloInicial === "0" && estampado);
+await pagina.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+
 // 5. Paleta: Ctrl+K abre, filtra, aria-activedescendant sigue la selección, Escape cierra.
 await pagina.keyboard.down("Control");
 await pagina.keyboard.press("k");
@@ -557,6 +568,7 @@ for (const width of [320, 360, 390, 820]) {
     const caja = (s) => document.querySelector(s).getBoundingClientRect();
     const nombre = caja(".caidas");
     const sello = caja(".portada__kanji");
+    const comprobado = caja("#contador-t");
     const datos = [...document.querySelectorAll(".pieza")].every((p) => {
       const dato = p.querySelector(".pieza__dato");
       const r = dato.getBoundingClientRect();
@@ -565,6 +577,8 @@ for (const width of [320, 360, 390, 820]) {
     });
     return {
       datos,
+      estampado: comprobado.left >= caja(".contador__numero").right && comprobado.right <= innerWidth &&
+        getComputedStyle(document.querySelector("#contador-t")).opacity === "1",
       composicion: Math.abs(nombre.width - caja(".portada__texto").width) < 1 &&
         (innerWidth <= 672 ? sello.top > nombre.bottom : sello.left >= nombre.right && sello.top < nombre.bottom),
       comandos: Math.abs(caja(".barra__marca").top - caja(".comandos").top) < 5,
@@ -573,6 +587,7 @@ for (const width of [320, 360, 390, 820]) {
   });
   comprobar(`portada a ${width} px con acceso directo, comandos en la primera fila y cifras fijas`, movil.datos && movil.comandos && movil.salto, JSON.stringify(movil));
   comprobar(`el nombre llena su columna y el sello queda ${width <= 672 ? "debajo" : "al lado"} a ${width} px`, movil.composicion, JSON.stringify(movil));
+  comprobar(`a ${width} px y con movimiento reducido el sello se lee junto al total`, movil.estampado, JSON.stringify(movil));
   const cierre = await quieta.evaluate(() => {
     const dentro = (el) => {
       const r = el.getBoundingClientRect();
@@ -861,7 +876,8 @@ comprobar("el asistente enseña la agenda real de su panel, con su texto alterna
       roto: Boolean(document.querySelector("svg.grieta, .fisica__letra")),
       boton: document.querySelector(".fisica__recomponer").hidden,
     }));
-    comprobar("«recomponer» deja el nombre como estaba", nombre.letras === "MARTÍNEZSAMUEL" && nombre.visibles && !nombre.roto && nombre.boton, JSON.stringify(nombre));
+    const tilde = await p.$$(".caida.rojo .tilde");
+    comprobar("«recomponer» deja el nombre y la tilde como estaban", nombre.letras === "MARTÍNEZSAMUEL" && nombre.visibles && !nombre.roto && nombre.boton && tilde.length === 1, JSON.stringify(nombre));
 
     await bajarA(p, 1500);
     await espera(2500);
