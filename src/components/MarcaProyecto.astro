@@ -1,6 +1,6 @@
 ---
-// Miniaturas de la portada. El informe usa los resultados de la ficha. La agenda y
-// la etiqueta son dibujos, sin información de usuarios ni series de precios reales.
+// Miniaturas de la portada. El informe usa los resultados de la ficha. El resto
+// son dibujos, sin información de usuarios ni series de precios reales.
 import { proyectos } from "../data/perfil";
 
 interface Props {
@@ -27,6 +27,47 @@ const nota = proyectos.find((p) => p.id === id)?.evaluacion;
         </g>
       ))}
       <path d="M74 32C50 26 24 48 32 72S89 81 86 53C84 32 61 24 43 40" stroke="var(--sello)" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+  {id === "latrisco" && (
+    <g transform="rotate(-14 80 60)">
+      <path d="M20 48V76C20 92 47 104 80 104S140 92 140 76V48Z" fill="var(--acento)" stroke="var(--grafito)" stroke-width="2" />
+      <path d="M20 60C20 76 47 88 80 88S140 76 140 60" stroke="var(--papel)" stroke-width="5" />
+      <ellipse cx="80" cy="46" rx="60" ry="28" fill="var(--papel)" stroke="var(--grafito)" stroke-width="2" />
+      <ellipse cx="80" cy="46" rx="51" ry="21" stroke="var(--grafito)" stroke-width="2" />
+      <path d="M44 50C52 38 68 38 78 50C68 62 52 62 44 50ZM44 50L35 43V57Z" fill="var(--grafito)" />
+      <circle cx="69" cy="48" r="2" fill="var(--papel)" />
+      <ellipse cx="105" cy="46" rx="14" ry="8" stroke="var(--sello)" stroke-width="4" />
+      <circle cx="121" cy="46" r="4" fill="var(--grafito)" />
+    </g>
+  )}
+  {id === "duelos" && (
+    <g>
+      <path d="M12 12H92L68 108H12Z" fill="var(--papel)" />
+      <path d="M98 12H148V108H74Z" fill="var(--acento)" />
+      <g>
+        <circle cx="42" cy="38" r="12" fill="var(--grafito)" />
+        <path d="M30 52H54V57H48C48 70 51 78 58 86H26C33 78 36 70 36 57H30ZM22 90H62V99H22Z" fill="var(--grafito)" />
+      </g>
+      <g fill="var(--papel)" stroke="var(--grafito)" stroke-width="2">
+        <circle cx="118" cy="38" r="12" />
+        <path d="M106 52H130V57H124C124 70 127 78 134 86H102C109 78 112 70 112 57H106ZM98 90H138V99H98Z" />
+      </g>
+      <path d="M100 6L76 55H88L62 114" stroke="var(--sello)" stroke-width="5" stroke-linejoin="bevel" />
+    </g>
+  )}
+  {id === "boba-bounce" && (
+    <g transform="rotate(9 80 60)">
+      <path d="M96 2L84 60" stroke="var(--sello)" stroke-width="8" />
+      <path d="M46 32H114L104 114H56Z" fill="var(--papel)" stroke="var(--grafito)" stroke-width="2" />
+      <path d="M49 52C60 46 70 58 81 52S102 47 111 52L104 113H56Z" fill="var(--acento)" />
+      <path d="M40 24H120V33H40Z" fill="var(--papel)" stroke="var(--grafito)" stroke-width="2" />
+      {[[64, 105], [77, 106], [90, 105], [70, 94], [84, 94], [97, 93], [62, 82], [91, 80]].map(([cx, cy]) => (
+        <g>
+          <circle cx={cx} cy={cy} r="6" fill="var(--grafito)" />
+          <path d={`M${cx - 3} ${cy - 1}L${cx - 1} ${cy - 3}`} stroke="var(--papel)" stroke-width="1.5" stroke-linecap="round" />
+        </g>
+      ))}
     </g>
   )}
   {id === "desk" && (
