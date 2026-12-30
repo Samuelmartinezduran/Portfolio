@@ -175,10 +175,10 @@ const consola = pagina.pruebalo.comandos
                     <a href={f.src}>
                       <img
                         src={f.src}
-                        srcset={`${f.pequena} 800w, ${f.src} 1920w`}
+                        srcset={`${f.pequena} 800w, ${f.src} ${f.ancho ?? 1920}w`}
                         sizes={f.ancha ? "(min-width: 64rem) 50rem, calc(100vw - 2rem)" : "(min-width: 64rem) 25rem, (min-width: 40rem) 50vw, calc(100vw - 2rem)"}
-                        width="1920"
-                        height="1080"
+                        width={f.ancho ?? 1920}
+                        height={f.alto ?? 1080}
                         alt={f.alt}
                         loading="lazy"
                         decoding="async"
@@ -212,6 +212,7 @@ const consola = pagina.pruebalo.comandos
                     ))}
                   </tbody>
                 </table>
+                {pagina.avance.nota && <p class="tabla__nota">{pagina.avance.nota}</p>}
               </div>
             )
           }
@@ -413,6 +414,14 @@ const consola = pagina.pruebalo.comandos
                   </li>
                 ))}
               </ul>
+            )
+          }
+          {
+            pagina.aviso && (
+              <div class="aviso">
+                {pagina.aviso.original.map((t) => <p lang="en">{t}</p>)}
+                <p>{pagina.aviso.traduccion}</p>
+              </div>
             )
           }
         </div>
@@ -797,6 +806,23 @@ const consola = pagina.pruebalo.comandos
     font-size: 0.8125rem;
     font-weight: 400;
     overflow-wrap: anywhere;
+  }
+
+  .tabla__nota {
+    padding-block: 0.875rem 0.5rem;
+    border-top: 1px dashed var(--papel-linea);
+    font-size: 0.875rem;
+    color: var(--papel-2);
+  }
+
+  /* Aviso de Riot Games: a la vista, sin competir con el contenido. */
+  .aviso {
+    display: grid;
+    gap: 0.625rem;
+    max-width: 44rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--comentario);
   }
 
   .tabla--calidad td:nth-child(2) {

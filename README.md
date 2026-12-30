@@ -17,7 +17,7 @@ npm ci
 npm run dev      # http://localhost:4321
 npm run verify             # astro check + astro build
 npm run preview            # sirve dist/ después de compilar
-npm run prueba:navegador   # 113 pruebas en Edge o Chrome (ver «Pruebas»)
+npm run prueba:navegador   # 115 pruebas en Edge o Chrome (ver «Pruebas»)
 ```
 
 ## Dónde está cada cosa
@@ -38,7 +38,7 @@ npm run prueba:navegador   # 113 pruebas en Edge o Chrome (ver «Pruebas»)
 | Pruebas de navegador | `pruebas/navegador.mjs` |
 | Fuentes, colores y piezas comunes | `src/styles/global.css` (reglas en `DESIGN.md`) |
 | `llms.txt` y `sitemap.xml` | `src/pages/llms.txt.ts` y `src/pages/sitemap.xml.ts`, generados con los mismos datos |
-| Vídeo de Deep Prep y capturas | `public/proyectos/` (MP4 y WebP; el vídeo de la 2.1 se monta con capturas de su interfaz de Qt, ver ADR; el mismo montaje es `docs/img/demo.gif` de deep-prep) |
+| Vídeo de Deep Prep y capturas | `public/proyectos/` (MP4 y WebP; las capturas salen de `docs/img` de deep-prep y el vídeo es el tráiler de la 3.0 sin pista de audio, ver el ADR «Deep Prep 3.0») |
 | CV en PDF | `public/cv/CV_Samuel_Martinez_Duran.pdf`, copia del de `Documents/CV` (el original es `cv.html`, con su README) |
 | Imagen para redes | `public/og.png` (1200 × 630), hecha con `docs/og.html` |
 | Anillo de texto que gira (portada y piezas) | `src/components/Anillo.astro` |
@@ -130,7 +130,7 @@ Vercel) y la recorre con el navegador del sistema (Edge en Windows, Chrome en ma
 - **Portada:** que no haya aviso de cookies ni se pida nada a Google, la paleta, los atajos, el vídeo y sus fases, la
   charla del asistente con la agenda real detrás, el contador (que cuadre con su desglose), los anillos, que cada
   pieza se acerque e incline con el ratón y «Otros proyectos»; en las páginas de proyecto, las fases del vídeo de
-  Deep Prep y las barras de agenteval, y en la del asistente, que no prometa un repositorio público.
+  Deep Prep, que no lleve sonido y que esté el aviso de Riot Games, y las barras de agenteval, y en la del asistente, que no prometa un repositorio público.
 - **Saltos:** llegar con `#ancla` desde otra página o pulsar un enlace a una sección cae en su sitio, aunque las
   secciones de abajo aún no se hayan dibujado.
 - **Spotify:** la tarjeta «Suena ahora» con una canción simulada (título entero, «Escuchar en Spotify» y su logo) y

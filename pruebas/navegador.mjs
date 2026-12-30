@@ -198,12 +198,12 @@ detalle.on("console", (m) => {
 });
 await detalle.setViewport({ width: 1440, height: 900 });
 await detalle.goto(`${URL_BASE}proyectos/deep-prep/`, { waitUntil: "networkidle0" });
-await detalle.$$eval("[data-capitulos] button", (bs) => bs.find((b) => b.textContent.trim() === "overlay").click());
+await detalle.$$eval("[data-capitulos] button", (bs) => bs.find((b) => b.textContent.trim() === "progreso").click());
 await new Promise((r) => setTimeout(r, 600));
 const fase = await detalle.$eval("[data-video] video", (v) => {
   v.pause();
   const actual = document.querySelector("[data-capitulos] [aria-current='step']");
-  const boton = [...document.querySelectorAll("[data-capitulos] button")].find((x) => x.textContent.trim() === "overlay");
+  const boton = [...document.querySelectorAll("[data-capitulos] button")].find((x) => x.textContent.trim() === "progreso");
   return { t: v.currentTime, actual: actual?.textContent.trim(), desde: Number(boton.dataset.desde), hasta: Number(boton.dataset.hasta) };
 });
 comprobar(
@@ -211,7 +211,25 @@ comprobar(
   fase.t >= fase.desde && fase.t < fase.hasta,
   `t=${fase.t} (fase de ${fase.desde} a ${fase.hasta})`,
 );
-comprobar("la fase pulsada queda marcada", fase.actual === "overlay", fase.actual ?? "ninguna");
+comprobar("la fase pulsada queda marcada", fase.actual === "progreso", fase.actual ?? "ninguna");
+// El tráiler va sin pista de audio: la licencia de su canción no permite alojarla aquí. Y como enseña arte de Riot, la
+// página lleva su aviso y la portada, el corto.
+const sinAudio = await detalle.$eval("[data-video] video", async (v) => {
+  v.muted = false;
+  v.currentTime = 1;
+  await v.play();
+  await new Promise((r) => setTimeout(r, 800));
+  v.pause();
+  return { bytes: v.webkitAudioDecodedByteCount, video: v.webkitDecodedFrameCount };
+});
+comprobar("el tráiler de Deep Prep no lleva sonido", sinAudio.bytes === 0 && sinAudio.video > 0, JSON.stringify(sinAudio));
+const avisoRiot = await detalle.$eval("#pruebalo .aviso", (a) => a.innerText);
+const avisoPortada = await pagina.$eval("#deep-prep .pieza__aviso", (a) => a.textContent);
+comprobar(
+  "el aviso de Riot Games está en la página de Deep Prep y en su pieza",
+  avisoRiot.includes("isn't endorsed by Riot Games") && avisoRiot.includes("Legal Jibber Jabber") && avisoPortada.includes("Riot Games"),
+  avisoPortada,
+);
 await detalle.goto(`${URL_BASE}proyectos/agenteval/`, { waitUntil: "networkidle0" });
 await detalle.$eval("[data-evaluacion]", (c) => c.scrollIntoView({ block: "center" }));
 await new Promise((r) => setTimeout(r, 1500));

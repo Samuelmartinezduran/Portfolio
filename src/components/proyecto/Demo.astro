@@ -1,6 +1,6 @@
 ---
 // Demostración de un proyecto, la misma en la portada y en su página:
-// - Deep Prep: la grabación con sus fases, que avanzan al reproducir y saltan a su segundo al pulsarlas.
+// - Deep Prep: el tráiler con sus fases, que avanzan al reproducir y saltan a su segundo al pulsarlas.
 // - Asistente: la llamada del guion de la demo, que se reproduce al llegar y acaba con la reserva en la agenda.
 // - agenteval: un caso real del YAML junto a la nota por dimensiones, con sus pesos y la cuenta.
 // - Cryptonite: parte del informe de un agente que jugó (comprobaciones, resultado y hallazgo) y una captura de otro
@@ -43,7 +43,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
       <div class="demo__marco">
         <video
           src={p.video.src}
-          poster={p.video.posterPagina ?? p.video.poster}
+          poster={p.video.poster}
           width={p.video.ancho}
           height={p.video.alto}
           muted
@@ -54,13 +54,13 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
           aria-label={p.video.alt}
         />
       </div>
-      <div class="capitulos mono" role="group" aria-label="Fases de la grabación" data-capitulos>
+      <div class="capitulos mono" role="group" aria-label="Fases del vídeo" data-capitulos>
         {p.video.capitulos.map((c, j) => (
           <button
             type="button"
             data-desde={c.desde}
             data-hasta={p.video!.capitulos[j + 1]?.desde}
-            aria-label={`Ver la fase «${c.texto}» de la grabación`}
+            aria-label={`Ver la fase «${c.texto}» del vídeo`}
           >
             <span class="capitulos__barra" aria-hidden="true">
               <i />
