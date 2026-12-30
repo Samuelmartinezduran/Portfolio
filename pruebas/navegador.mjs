@@ -181,6 +181,8 @@ await new Promise((r) => setTimeout(r, 300));
 const tras = await pagina.$eval("[data-pieza-video] video", (v) => v.paused);
 const textoBoton = await pagina.$eval("[data-video-boton]", (b) => b.textContent.trim());
 comprobar("el botón pausa el vídeo", tras && textoBoton.includes("reproducir"), textoBoton);
+const tramos = await pagina.$$eval(".metraje span", (es) => es.map((e) => Number(e.style.getPropertyValue("--avance"))));
+comprobar("la barra sigue el primer capítulo del vídeo", tramos.length > 1 && tramos[0] > 0 && tramos[1] === 0, JSON.stringify(tramos));
 
 // 7b. Charla del asistente: al verla, todas sus líneas acaban a la vista.
 await pagina.$eval("[data-charla]", (c) => c.scrollIntoView({ block: "center" }));
@@ -189,6 +191,8 @@ await pagina
   .catch(() => {});
 const charlaFin = await pagina.$$eval("[data-charla] li", (ls) => ls.length > 0 && ls.every((l) => l.classList.contains("vista")));
 comprobar("la charla del asistente sale entera al verla", charlaFin);
+const recibo = await pagina.$eval("[data-charla] .recibo", (e) => e.textContent);
+comprobar("la llamada termina en el recibo de la demo", /demo.*21:00.*Ana.*4 personas/s.test(recibo), recibo);
 
 // 7c. Páginas de proyecto: las fases del vídeo de Deep Prep y las barras de agenteval.
 const detalle = await navegador.newPage();
@@ -533,6 +537,25 @@ const reducido = await quieta.evaluate(() => ({
   // Sin zoom ni inclinación al pasar el ratón.
   plano: getComputedStyle(document.querySelector("#deep-prep .pieza__plano")).transform,
 }));
+for (const width of [320, 360, 390, 820]) {
+  await quieta.setViewport({ width, height: 844 });
+  const movil = await quieta.evaluate(() => {
+    const caja = (s) => document.querySelector(s).getBoundingClientRect();
+    const datos = [...document.querySelectorAll(".pieza")].every((p) => {
+      const dato = p.querySelector(".pieza__dato");
+      const r = dato.getBoundingClientRect();
+      return r.width > 0 && r.left >= 0 && r.right <= innerWidth &&
+        dato.querySelector("strong").textContent === p.querySelector(".pieza__cifras dd").textContent;
+    });
+    return {
+      datos,
+      comandos: Math.abs(caja(".barra__marca").top - caja(".comandos").top) < 5,
+      salto: caja(".portada__salto").width > 0 && document.querySelector(".portada__salto").hash === "#proyectos",
+    };
+  });
+  comprobar(`portada a ${width} px con acceso directo, comandos en la primera fila y cifras fijas`, movil.datos && movil.comandos && movil.salto, JSON.stringify(movil));
+}
+await quieta.setViewport({ width: 1440, height: 900 });
 await quieta.goto(`${URL_BASE}proyectos/agenteval/`, { waitUntil: "networkidle0" });
 reducido.barras = await quieta.$$eval("[data-evaluacion] .barras__pista i", (is) => is.every((i) => i.getBoundingClientRect().width > 0));
 comprobar(
