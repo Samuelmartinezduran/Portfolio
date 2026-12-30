@@ -36,6 +36,7 @@
 .barra {
   position: relative;
   z-index: 41;
+  background: var(--grafito);
 }
 
 .fisica__recomponer {

@@ -64,9 +64,16 @@ const base = ruta ? "/" : "";
 
   /* En el móvil, la marca y los comandos arriba y las secciones debajo, en su propia fila. */
   @media (max-width: 40rem) {
+    .barra {
+      column-gap: 0.75rem;
+      padding-block: 0.75rem;
+    }
+
     .barra__nav {
       order: 3;
       flex-basis: 100%;
+      justify-content: space-between;
+      column-gap: 0.5rem;
     }
   }
 </style>

@@ -233,14 +233,14 @@ export function iniciar(): Fisica | null {
         .filter((r) => r.width > 2 && r.height > 2)
         .map((r) => {
           const p = pagina(r);
-          return Bodies.rectangle(p.x + p.w / 2, p.y + p.h / 2, p.w + 8, p.h, estatico(TEXTO));
+          return Bodies.rectangle(p.x + p.w / 2, p.y + p.h / 2, p.w + 16, p.h + 12, estatico(TEXTO));
         });
     });
   }
 
   function medirPortada() {
     medirLetras();
-    textos = lineasDe(portada!.querySelector(".rotulo"), portada!.querySelector("h1"), portada!.querySelector(".portada__intro"));
+    textos = lineasDe(...portada!.querySelectorAll(".rotulo, h1, .portada__intro, .portada__salto"));
 
     const r = pagina(cinta!.getBoundingClientRect());
     const giro = Math.asin(new DOMMatrix(getComputedStyle(cinta!).transform).b);
