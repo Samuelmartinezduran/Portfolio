@@ -172,7 +172,7 @@ export const paginas: Record<string, PaginaProyecto> = {
     },
     capas: {
       intro:
-        "Python 3.14 con una sola dependencia de ejecución, PySide6: los módulos esenciales de Qt Quick y, de los complementos, solo Qt Multimedia, para el reproductor. Lo demás es biblioteca estándar (http.server, sqlite3, urllib, ctypes) y un ffmpeg dentro del paquete. 48 archivos de Python, unas 14 800 líneas, y 70 de QML, unas 10 600. El código va por capas, de más estable a más pegado a Windows.",
+        "Python 3.14 con una sola dependencia de ejecución, PySide6: los módulos esenciales de Qt Quick y, de los complementos, solo Qt Multimedia, para el reproductor. Lo demás es biblioteca estándar (http.server, sqlite3, urllib, ctypes) y un ffmpeg dentro del paquete. 48 archivos de Python, unas 15 000 líneas, y 70 de QML, unas 10 700. El código va por capas, de más estable a más pegado a Windows.",
       filas: [
         {
           nombre: "Composición",
