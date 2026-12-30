@@ -2,7 +2,7 @@
 // Las cifras salen de los repositorios de cada proyecto; ver la nota de cada una.
 
 /** Fecha de la última revisión del contenido (ISO). Se muestra en el pie, en el sitemap y en los datos estructurados. */
-export const actualizada = "2026-12-29";
+export const actualizada = "2026-12-30";
 
 export const persona = {
   nombre: "Samuel Martínez Durán",
@@ -21,7 +21,7 @@ export const persona = {
 // Bloque «sobre mí»: un párrafo que se entiende solo (unas 150 palabras), en primera persona y con
 // nombre completo y ubicación para que buscadores y asistentes de IA puedan citarlo tal cual.
 export const sobreMi =
-  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin cuatro proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (412 pruebas automatizadas y un 86,6 % de cobertura); Cryptonite, un RPG por turnos en Godot y TypeScript que pruebo con agentes que juegan y entregan informes; un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
+  "Soy Samuel Martínez Durán, desarrollador en Vigo (Galicia, España), y programo con Python y TypeScript. Trabajo como desarrollador web en Asomados, una agencia de marketing donde llevo la web corporativa de la agencia, desarrollo webs corporativas para clientes con WordPress y Elementor y creo landings de campaña orientadas a conversión con HTML, CSS y TypeScript. Por mi cuenta he construido de principio a fin cuatro proyectos completos, con su arquitectura y sus pruebas: Deep Prep, una aplicación de escritorio para League of Legends publicada con instalador y actualizador automático (420 pruebas automatizadas y un 86,7 % de cobertura); Cryptonite, un RPG por turnos en Godot y TypeScript que pruebo con agentes que juegan y entregan informes; un asistente telefónico con IA que gestiona las reservas de un restaurante sobre PostgreSQL (499 pruebas de base de datos), y agenteval, un framework open source para evaluar agentes LLM que usan herramientas. Hablo español y gallego como lenguas nativas, e inglés a nivel avanzado.";
 
 // Lo que se lee en «Quién»: tres frases. Las cifras ya están en las piezas de arriba; el párrafo largo (`sobreMi`)
 // sigue en llms.txt para buscadores y asistentes de IA.
@@ -102,14 +102,14 @@ export const proyectos: Proyecto[] = [
       "Cumple las normas de Riot para aplicaciones de terceros: el filtro que decide qué se puede mostrar en cada momento está en el motor, no en la interfaz.",
     ],
     stack: ["Python", "Qt Quick (PySide6)", "SQLite", "API de Riot", "ffmpeg", "GitHub Actions"],
-    // Medido en v2.2.1 (4fe450c) el 29/12/2026: 412 pruebas en 22 archivos, 86,6 % de cobertura.
+    // Cifras del README de la v2.3.0 (29/12/2026): 420 pruebas en 22 archivos, 86,7 % de cobertura.
     datos: [
-      { valor: "412", texto: "pruebas" },
-      { valor: "86,6 %", texto: "cobertura" },
+      { valor: "420", texto: "pruebas" },
+      { valor: "86,7 %", texto: "cobertura" },
       { valor: "mypy", texto: "tipado estricto" },
     ],
     enlaces: [{ texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/deep-prep" }],
-    repo: { url: "https://github.com/Samuelmartinezduran/deep-prep", lenguaje: "Python", licencia: "MIT", version: "2.2.1" },
+    repo: { url: "https://github.com/Samuelmartinezduran/deep-prep", lenguaje: "Python", licencia: "MIT", version: "2.3.0" },
     demo: "video",
     video: {
       src: "/proyectos/deep-prep-demo-2-2.mp4",

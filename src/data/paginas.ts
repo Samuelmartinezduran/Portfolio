@@ -47,14 +47,14 @@ export type PaginaProyecto = {
 
 export const paginas: Record<string, PaginaProyecto> = {
   "deep-prep": {
-    modificada: "2026-12-17",
+    modificada: "2026-12-30",
     titulo: "Deep Prep · app de escritorio para League of Legends",
     descripcion:
-      "Deep Prep prepara cada partida de League of Legends con datos de Master+ y la revisa sola al acabar. Python, Qt Quick y SQLite, con 412 pruebas y código abierto.",
+      "Deep Prep prepara cada partida de League of Legends con datos de Master+ y la revisa sola al acabar. Python, Qt Quick y SQLite, con 420 pruebas y código abierto.",
     cifras: [
-      { valor: "412", texto: "pruebas de Python" },
-      { valor: "66", texto: "de ellas, de la interfaz" },
-      { valor: "86,6 %", texto: "cobertura" },
+      { valor: "420", texto: "pruebas de Python" },
+      { valor: "73", texto: "de ellas, de la interfaz" },
+      { valor: "86,7 %", texto: "cobertura" },
       { valor: "1", texto: "dependencia de ejecución" },
     ],
     intro: [
@@ -227,17 +227,17 @@ export const paginas: Record<string, PaginaProyecto> = {
       },
     ],
     calidad: {
-      medido: "Medido sobre la versión 2.2.1, el 29 de diciembre de 2026.",
+      medido: "Medido sobre la versión 2.3.0, el 29 de diciembre de 2026.",
       filas: [
-        { que: "Pruebas de Python", cifra: "412 en 22 archivos", como: "py -X utf8 -m unittest discover -s tests -t ." },
+        { que: "Pruebas de Python", cifra: "420 en 22 archivos", como: "py -X utf8 -m unittest discover -s tests -t ." },
         { que: "De caracterización", cifra: "12, contra 12 JSON esperados", como: "tests/test_caracterizacion.py" },
-        { que: "De la interfaz", cifra: "71, las de Qt sin pantalla", como: "tests/test_nativa.py" },
-        { que: "Cobertura", cifra: "86,6 %, con un mínimo del 80 %", como: "coverage run … && coverage report" },
-        { que: "Tipos", cifra: "mypy estricto, 0 errores en 59 archivos", como: "mypy" },
+        { que: "De la interfaz", cifra: "73, las de Qt sin pantalla", como: "tests/test_nativa.py" },
+        { que: "Cobertura", cifra: "86,7 %, con un mínimo del 80 %", como: "coverage run … && coverage report" },
+        { que: "Tipos", cifra: "mypy estricto, 0 errores en 64 archivos", como: "mypy" },
         { que: "Lint y formato", cifra: "ruff, 0 avisos", como: "ruff check . && ruff format --check ." },
         { que: "CI", cifra: "Windows con Python 3.14", como: "GitHub Actions" },
       ],
-      nota: "Antes de reordenar el código fijé con pruebas de caracterización lo que salía de las funciones grandes; con esa red partí la clase principal y ninguna función pasa de 50 líneas. Las pruebas de la interfaz cargan entera la de Qt sin pantalla, con todas las escenas de la demo y el reproductor encadenando dos vídeos de verdad, y fallan si Qt da un solo aviso. La lógica pura supera el 93 % de cobertura; lo que habla con Windows o con la red se queda por debajo (cliente del LoL 18,5 %, grabación 48,0 %) y lo pruebo a mano con el cliente real. Es el hueco principal.",
+      nota: "Antes de reordenar el código fijé con pruebas de caracterización lo que salía de las funciones grandes; con esa red partí la clase principal y ninguna función pasa de 50 líneas. Las pruebas de la interfaz cargan entera la de Qt sin pantalla, con todas las escenas de la demo y el reproductor encadenando dos vídeos de verdad, y fallan si Qt da un solo aviso. La lógica pura supera el 93 % de cobertura; lo que habla con Windows se queda por debajo (grabación 58,1 %, inicio con Windows 33,3 %) y lo pruebo a mano con el cliente real. Es el hueco principal.",
     },
     limites: [
       "Las actualizaciones no están firmadas: la huella SHA-256 detecta una descarga rota, no una versión maliciosa.",
