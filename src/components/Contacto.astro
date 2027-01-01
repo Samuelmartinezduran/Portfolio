@@ -4,6 +4,8 @@ import { Image } from "astro:assets";
 import tintaLateral from "../assets/tinta/tinta-lateral.webp";
 import { actualizada, persona } from "../data/perfil";
 
+const anio = new Date().getFullYear();
+
 const fechaLarga = new Intl.DateTimeFormat("es-ES", {
   day: "numeric",
   month: "long",
@@ -28,7 +30,7 @@ const fechaLarga = new Intl.DateTimeFormat("es-ES", {
       <li><span>cv</span><a href={persona.cv}>CV_Samuel_Martinez_Duran.pdf</a></li>
     </ul>
     <footer class="mono pie">
-      © 2026 {persona.nombre} / hecha con Astro / <a href="/privacidad/">privacidad</a> / actualizada el <time datetime={actualizada}>{fechaLarga}</time>
+      © {anio} {persona.nombre} / hecha con Astro / <a href="/privacidad/">privacidad</a> / actualizada el <time datetime={actualizada}>{fechaLarga}</time>
     </footer>
   </div>
 </section>
