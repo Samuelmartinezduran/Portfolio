@@ -29,7 +29,7 @@ export const presentacion =
   "Soy desarrollador web en Asomados, una agencia de marketing: hago webs corporativas para clientes con WordPress y Elementor y landings de campaña con HTML, CSS y TypeScript. Por mi cuenta construyo proyectos completos con Python y TypeScript, de la arquitectura a las pruebas, como los de arriba. Cada cifra de esta web sale de su repositorio.";
 
 export const datosPersonales = [
-  { clave: "ubicación", valor: "Vigo, Galicia (España) · presencial, híbrido o remoto" },
+  { clave: "ubicación", valor: "Vigo, Galicia (España) — presencial, híbrido o remoto" },
   { clave: "ahora", valor: "Desarrollador web en Asomados" },
   { clave: "idiomas", valor: "español y gallego (nativos), inglés (avanzado), alemán (iniciación)" },
 ];
@@ -98,9 +98,9 @@ export const proyectos: Proyecto[] = [
   {
     id: "deep-prep",
     nombre: "Deep Prep",
-    etiqueta: "Aplicación de escritorio · publicada",
+    etiqueta: "Aplicación de escritorio, publicada",
     resumen:
-      "Compañero para League of Legends. Antes de la partida compara los dos lados del mapa, con predicciones medidas en partidas que no había visto; al acabar, la revisa con un clip de cada muerte.",
+      "Deep Prep es una aplicación de escritorio gratuita y de código abierto (MIT) para League of Legends. Antes de la partida compara los dos lados del mapa, con predicciones medidas en partidas que no había visto; al acabar, la revisa con un clip de cada muerte.",
     detalle: [
       "Publicada con instalador y actualizador automático; la hice para mí y unos amigos. La 3.0 responde a la pregunta de un jungla en la pantalla de carga, ¿top o bot?, con las cifras de los dos lados. Quité dos predicciones que no superaban al azar; una acertaba un 50,6 % de 2 503 casos, lo mismo que una moneda. Las actualizaciones van firmadas y, si la versión nueva no arranca, vuelve la anterior.",
       "Las normas de Riot para aplicaciones de terceros son un límite del diseño: el filtro que decide qué se puede mostrar en cada momento está en el motor, no en la interfaz. Riot no respalda la app ni la ha revisado.",
@@ -142,7 +142,7 @@ export const proyectos: Proyecto[] = [
   {
     id: "cryptonite",
     nombre: "Cryptonite",
-    etiqueta: "Fangame · uso personal",
+    etiqueta: "Fangame, uso personal",
     resumen:
       "Fangame de Pokémon para mí y algunos amigos: un RPG por turnos que une cuatro regiones en una sola partida. Lo pruebo con agentes que abren el juego, lo recorren y entregan un informe con los fallos por gravedad.",
     detalle: [
@@ -162,13 +162,13 @@ export const proyectos: Proyecto[] = [
     // AUDIT_SONNET_P18_GOLD_MASTER.md del proyecto (15/12/2026), recortado: 6 de sus 21 comprobaciones y su hallazgo
     // B1. La captura es del 28/12/2026, de las tomas del tráiler.
     informe: {
-      titulo: "Auditoría independiente · bloque 18",
-      resultado: "PASS 20 · FAIL 1 (bajo)",
+      titulo: "Auditoría independiente, bloque 18",
+      resultado: "PASS 20, FAIL 1 (bajo)",
       filas: [
         { n: 1, texto: "73/73 rutas con al menos un entrenador que existe", resultado: "PASS" },
         { n: 3, texto: "Sin pasos bloqueados, con cada personaje como un muro", resultado: "PASS" },
         { n: 5, texto: "Combates en vivo en el juego real, sin errores en el registro", resultado: "PASS" },
-        { n: 6, texto: "Los 5 entrenadores nuevos pueden ver al jugador", resultado: "4/5 · FAIL", falla: true },
+        { n: 6, texto: "Los 5 entrenadores nuevos pueden ver al jugador", resultado: "4/5 — FAIL", falla: true },
         { n: 13, texto: "185/185 mapas con su pista de música", resultado: "PASS" },
         { n: 21, texto: "Los 185 mapas cargan sin errores ni avisos", resultado: "PASS" },
       ],
@@ -191,7 +191,7 @@ export const proyectos: Proyecto[] = [
   {
     id: "asistente-reservas",
     nombre: "Asistente telefónico de reservas",
-    etiqueta: "Agente de voz con IA · beta · falta la prueba con teléfono real",
+    etiqueta: "Agente de voz con IA, beta (falta la prueba con teléfono real)",
     resumen:
       "Atiende las llamadas de un restaurante: consulta la disponibilidad y crea, cambia o cancela reservas, que el personal ve al momento en su agenda.",
     detalle: [
@@ -211,14 +211,14 @@ export const proyectos: Proyecto[] = [
   {
     id: "agenteval",
     nombre: "agenteval",
-    etiqueta: "Framework open source · MIT",
+    etiqueta: "Framework open source (MIT)",
     fila: {
       texto:
         "Evalúa agentes LLM que usan herramientas: los casos se escriben en YAML y cada uno sale con una nota de 0 a 100 en precisión, calidad de respuesta y seguridad.",
-      stack: "Python · FastAPI · React",
+      stack: "Python, FastAPI, React",
     },
     resumen:
-      "Evalúa agentes LLM que usan herramientas. Los casos de prueba se escriben en YAML y cada uno se puntúa de 0 a 100 en precisión de herramientas, calidad de respuesta y seguridad.",
+      "agenteval es un framework gratuito y de código abierto (MIT) para evaluar agentes LLM que usan herramientas. Los casos de prueba se escriben en YAML y cada uno se puntúa de 0 a 100 en precisión de herramientas, calidad de respuesta y seguridad.",
     detalle: [
       "Funciona con cualquier agente que exponga un endpoint compatible con OpenAI. La precisión de herramientas se comprueba de forma determinista; la calidad y la seguridad, con un LLM como juez.",
       "Se usa desde la línea de comandos o desde un dashboard.",
@@ -259,12 +259,12 @@ export const proyectos: Proyecto[] = [
   {
     id: "latrisco",
     nombre: "Latrisco",
-    etiqueta: "Tienda online · demo publicada",
+    etiqueta: "Tienda online, demo publicada",
     // Con `fila` sale en «Otros proyectos» con su página, como agenteval. Sin ella sería una pieza más de la portada.
     fila: {
       texto:
         "Una tienda de conservas gallegas inventadas, de la portada al panel. Las latas se lanzan y se abren, el pago es de mentira y no guarda tus datos.",
-      stack: "TypeScript · Next.js · React",
+      stack: "TypeScript, Next.js, React",
     },
     resumen:
       "Una tienda de conservas gallegas inventadas que se puede usar entera: catálogo, cesta, pago simulado y un panel donde preparar tu propio pedido.",
@@ -327,7 +327,7 @@ export const otrosProyectos: OtroProyecto[] = [
     nombre: "Duelos",
     texto:
       "Modelos de IA que se enfrentan al ajedrez y se pican en cada jugada. Un torneo de 28 partidas analizadas con Stockfish, combates Pokémon y un juego de pillar mentiras.",
-    stack: "TypeScript · Astro · Python · Blender",
+    stack: "TypeScript, Astro, Python, Blender",
     pruebas: 8,
     web: { texto: "Ver los duelos", url: "https://duelos.samuelmartinez.dev" },
   },
@@ -336,7 +336,7 @@ export const otrosProyectos: OtroProyecto[] = [
     nombre: "Boba Bounce",
     texto:
       "Prepara un bubble tea a pantalla completa, juega con las perlas y llévate la frase para pedirlo en cuatro idiomas. Con locales de Vigo, Madrid y Barcelona.",
-    stack: "TypeScript · Astro",
+    stack: "TypeScript, Astro",
     pruebas: 6,
     web: { texto: "Ver la web", url: "https://bubbletea.samuelmartinez.dev" },
     enlace: { texto: "Código en GitHub", url: "https://github.com/Samuelmartinezduran/bubble-tea" },
@@ -346,7 +346,7 @@ export const otrosProyectos: OtroProyecto[] = [
     nombre: "Desk",
     texto:
       "Tareas, agenda y notas del día, con los datos de cada usuario aislados y acceso por invitación. Se conecta a ChatGPT, Codex y Claude con un servidor MCP y OAuth 2.1.",
-    stack: "TypeScript · Next.js · PostgreSQL · MCP",
+    stack: "TypeScript, Next.js, PostgreSQL, MCP",
     pruebas: 116,
   },
   {
@@ -354,7 +354,7 @@ export const otrosProyectos: OtroProyecto[] = [
     nombre: "Lowmark",
     texto:
       "Vigila precios en Amazon y PcComponentes y avisa por correo cuando bajan de tu objetivo. Fue mi primer proyecto (Atmospheric Analyst); en noviembre de 2026 lo rehíce entero.",
-    stack: "Python · FastAPI · Rust · Astro · PostgreSQL · Docker",
+    stack: "Python, FastAPI, Rust, Astro, PostgreSQL, Docker",
     pruebas: 315,
     enlace: {
       texto: "Código en GitHub",
@@ -374,12 +374,12 @@ export const llamada = [
   { quien: "herramienta", texto: "createReservation(operationId) → succeeded" },
 ];
 
-// Lo que ve el personal al colgar (mismo paso del guion): la reserva entra sola en la agenda, marcada «IA · Teléfono».
+// Lo que ve el personal al colgar (mismo paso del guion): la reserva entra sola en la agenda, marcada «IA / Teléfono».
 // Las demás franjas se dejan vacías: no hay más reservas en la demo.
 export const agenda = {
   dia: "pasado mañana",
   franjas: ["20:00", "20:30", "21:00", "21:30"],
-  reserva: { hora: "21:00", nombre: "Ana", personas: 4, origen: "IA · Teléfono" },
+  reserva: { hora: "21:00", nombre: "Ana", personas: 4, origen: "IA / Teléfono" },
 };
 
 export const experiencia = [
@@ -452,7 +452,7 @@ export const habilidades = [
   { grupo: "Web", lista: "React, Astro, Next.js, Tailwind CSS, WordPress (Divi y Elementor)" },
   { grupo: "Backend y datos", lista: "FastAPI, PostgreSQL, Supabase, SQLite" },
   { grupo: "Herramientas", lista: "Git, GitHub Actions, Docker, n8n, Vercel, Cloudflare" },
-  { grupo: "Sistemas y diseño", lista: "Linux, redes y hardware · Photoshop, Illustrator, Premiere Pro" },
+  { grupo: "Sistemas y diseño", lista: "Linux, redes y hardware; Photoshop, Illustrator, Premiere Pro" },
 ];
 
 /** Temas que la persona domina, para los datos estructurados (knowsAbout). */

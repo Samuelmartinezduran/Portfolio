@@ -275,7 +275,7 @@ const informe = await detalle.evaluate(() => ({
 }));
 comprobar(
   "el informe de Cryptonite sale entero al verlo, con su fila que falla marcada y la captura del agente",
-  informe.filas === 6 && informe.vistas && informe.fallan.join() === "4/5 · FAIL" && informe.captura,
+  informe.filas === 6 && informe.vistas && informe.fallan.join() === "4/5 — FAIL" && informe.captura,
   JSON.stringify(informe),
 );
 // Su tráiler lleva sonido: ni arranca solo ni se descarga hasta que alguien le da, y entonces se reproduce.
@@ -674,7 +674,7 @@ comprobar(
     tarjeta.artista === SONANDO_PRUEBA.artista &&
     tarjeta.etiqueta === "Suena ahora en mi Spotify" &&
     tarjeta.sonando &&
-    tarjeta.completo === `${SONANDO_PRUEBA.titulo} · ${SONANDO_PRUEBA.artista}` &&
+    tarjeta.completo === `${SONANDO_PRUEBA.titulo} — ${SONANDO_PRUEBA.artista}` &&
     tarjeta.escuchar === SONANDO_PRUEBA.url &&
     tarjeta.logo,
   JSON.stringify(tarjeta),

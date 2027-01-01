@@ -85,7 +85,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
       <div class="llamada" data-llamada>
         <div class="llamada__panel mono">
           <p class="llamada__cabeza">
-            <span data-llamada-estado>llamada · restaurante de la demo</span>
+            <span data-llamada-estado>llamada — restaurante de la demo</span>
             <button type="button" class="llamada__repetir" data-llamada-repetir hidden>
               ↻ repetir
             </button>
@@ -116,14 +116,14 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
           </ol>
         </div>
         <div class="agenda" role="group" aria-label="Agenda del personal">
-          <p class="agenda__cabeza mono">agenda · {agenda.dia}</p>
+          <p class="agenda__cabeza mono">agenda — {agenda.dia}</p>
           <ul>
             {agenda.franjas.map((hora) =>
               hora === agenda.reserva.hora ? (
                 <li class="agenda__franja agenda__franja--reserva" data-agenda-reserva>
                   <span class="mono agenda__hora">{hora}</span>
                   <span class="agenda__reserva">
-                    <strong>{agenda.reserva.nombre}</strong> · {agenda.reserva.personas} personas
+                    <strong>{agenda.reserva.nombre}</strong>, {agenda.reserva.personas} personas
                     <span class="mono agenda__origen">{agenda.reserva.origen}</span>
                   </span>
                 </li>
@@ -160,7 +160,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
               <li class={d.valor >= 90 ? "barras--bien" : "barras--medio"} style={`--valor: ${d.valor}`}>
                 <span class="barras__nombre">{d.nombre}</span>
                 <span class="mono barras__como">
-                  {d.peso} % · {d.como}
+                  {d.peso} % ({d.como})
                 </span>
                 <span class="barras__pista" aria-hidden="true">
                   <i />
@@ -187,7 +187,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
       <div class="informe" data-informe>
         <div class="informe__papel">
           <p class="mono informe__cabeza">
-            <span>Informe · {p.informe.titulo}</span>
+            <span>Informe: {p.informe.titulo}</span>
             <strong class="informe__resultado">{p.informe.resultado}</strong>
           </p>
           <table class="informe__tabla">
@@ -210,7 +210,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
             </tbody>
           </table>
           <p class="informe__hallazgo">
-            <span class="mono informe__gravedad">Hallazgo · {p.informe.hallazgo.gravedad}</span>
+            <span class="mono informe__gravedad">Hallazgo: {p.informe.hallazgo.gravedad}</span>
             {p.informe.hallazgo.texto}
           </p>
         </div>
@@ -319,7 +319,7 @@ const formula = (dimensiones: { peso: number; valor: number }[]) =>
       }
       await esperar(700);
       reserva?.classList.add("vista");
-      if (estado) estado.textContent = "✓ llamada terminada · reserva en la agenda";
+      if (estado) estado.textContent = "✓ llamada terminada — reserva en la agenda";
       if (repetir) repetir.hidden = false;
       sonando = false;
     }

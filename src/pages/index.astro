@@ -42,7 +42,7 @@ import logoSpotify from "../assets/marcas/spotify-logo-negro.svg?url";
 import { nodosProyecto } from "../lib/esquema";
 import "../lib/fisica/fisica.css";
 
-const titulo = "Samuel Martínez Durán · Desarrollador web en Vigo";
+const titulo = "Samuel Martínez Durán — Desarrollador web en Vigo";
 const descripcion =
   "Desarrollador web en Vigo con Python y TypeScript. Proyectos con código y pruebas: una app publicada, un RPG en Godot, un agente de voz y agenteval.";
 
@@ -156,7 +156,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
         <Image class="tinta portada__tinta" src={tintaLateral} alt="" widths={[800, 1376]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />
         <div class="envoltorio portada__dentro">
           <div class="portada__texto">
-            <p class="rotulo">Desarrollador web · {persona.ciudad}</p>
+            <p class="rotulo">Desarrollador web, {persona.ciudad}</p>
             <div class="caidas" aria-hidden="true">
               {
                 letras.map((x) => (
@@ -246,7 +246,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
       <section id="proyectos" class="piezas" aria-label="Proyectos">
         {
           piezas.map((p, i) => (
-            <article id={p.id} class:list={["pieza envoltorio lejos", { "pieza--derecha": i % 2 === 1 }]} aria-labelledby={`${p.id}-t`}>
+            <section id={p.id} class:list={["pieza envoltorio lejos", { "pieza--derecha": i % 2 === 1 }]} aria-labelledby={`${p.id}-t`}>
               <header class="pieza__cabeza revela">
                 <span class="pieza__n" aria-hidden="true" style={`view-transition-name: numero-${p.id}`}>{tres(i + 1)}</span>
                 <h2 id={`${p.id}-t`} class:list={["titular pieza__nombre", { "pieza__nombre--largo": p.nombre.length > 20 }]} style={`view-transition-name: nombre-${p.id}`}>{p.nombre}</h2>
@@ -276,7 +276,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                         {p.video.capitulos.map((c) => <span data-desde={c.desde} />)}
                       </div>
                       <figcaption class="mono">
-                        <span>{p.video.version && `v${p.video.version} · `}datos de demostración</span>
+                        <span>{p.video.version && `v${p.video.version}, `}datos de demostración</span>
                         <button type="button" class="pieza__pausa" data-video-boton hidden>
                           ❚❚ pausar
                         </button>
@@ -304,9 +304,9 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                         </li>
                       ))}
                       <li class="recibo mono">
-                        <span class="recibo__estado">Reserva confirmada · demo</span>
+                        <span class="recibo__estado">Reserva confirmada (demo)</span>
                         <strong>{agenda.reserva.hora}</strong>
-                        <span>{agenda.reserva.nombre} · {agenda.reserva.personas} personas</span>
+                        <span>{agenda.reserva.nombre}, {agenda.reserva.personas} personas</span>
                       </li>
                     </ol>
                   )}
@@ -327,7 +327,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                       <div class="hoja__foto" aria-hidden="true">
                         <img src="/proyectos/cryptonite-regiones-28-12-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="" />
                       </div>
-                      <p class="mono hoja__cabeza">Informe · {p.informe.titulo.replace("Auditoría independiente · ", "")}</p>
+                      <p class="mono hoja__cabeza">Informe: {p.informe.titulo.replace("Auditoría independiente, ", "")}</p>
                       <ul class="hoja__filas">
                         {p.informe.filas
                           .filter((f) => [5, 6].includes(f.n))
@@ -372,7 +372,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                   {p.enlaces.length === 0 && <span class="pieza__privado">Repositorio privado: lo enseño en una llamada</span>}
                 </p>
               </footer>
-            </article>
+            </section>
           ))
         }
       </section>
@@ -525,8 +525,8 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
                 <h3 class="titular">{o.nombre}</h3>
                 <p class="otros__texto">{o.texto}</p>
                 <p class="mono otros__stack">
-                  {/* Espacios duros: ni el punto ni «N pruebas» se quedan solos al saltar de línea. */}
-                  {`${o.stack} · ${o.pruebas}\u00a0pruebas`.replaceAll(" · ", "\u00a0· ")}
+                  {/* Espacio duro: «N pruebas» no se parte al saltar de línea. */}
+                  {`${o.stack} — ${o.pruebas}\u00a0pruebas`}
                   <br />
                   {o.pagina && (
                     <a class="enlace-flecha" href={o.pagina}>
@@ -581,7 +581,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
           ))
         }
       </ul>
-      <p class="mono paleta__pie">↑↓ moverse · ↵ abrir · esc cerrar</p>
+      <p class="mono paleta__pie">↑↓ moverse / ↵ abrir / esc cerrar</p>
     </dialog>
     <p class="mono aviso" role="status" data-aviso></p>
   </div>
@@ -750,7 +750,7 @@ const cinta = ["Python", "TypeScript", "Astro", "PostgreSQL", "Qt Quick", "Godot
         titulo.textContent = d.titulo;
         texto.textContent = d.artista ?? "";
         // El título se corta a dos líneas: entero al pasar el ratón (y siempre para lectores de pantalla).
-        titulo.title = d.artista ? `${d.titulo} · ${d.artista}` : d.titulo;
+        titulo.title = d.artista ? `${d.titulo} — ${d.artista}` : d.titulo;
         if (d.url) {
           titulo.href = d.url;
           escuchar.href = d.url;

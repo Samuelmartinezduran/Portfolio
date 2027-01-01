@@ -50,7 +50,7 @@ export type PaginaProyecto = {
 export const paginas: Record<string, PaginaProyecto> = {
   "deep-prep": {
     modificada: "2026-12-30",
-    titulo: "Deep Prep · app de escritorio para League of Legends",
+    titulo: "Deep Prep — app de escritorio para League of Legends",
     descripcion:
       "Deep Prep compara los dos lados del mapa antes de cada partida de League of Legends y mide cuánto acierta. Python y Qt Quick, 662 pruebas y código abierto.",
     cifras: [
@@ -182,24 +182,24 @@ export const paginas: Record<string, PaginaProyecto> = {
         },
         {
           nombre: "Lógica pura",
-          donde: "analisis.py · duelos.py · lados.py · progreso.py · revision.py",
+          donde: "analisis.py, duelos.py, lados.py, progreso.py, revision.py",
           texto:
             "Los perfiles del jungla y del rival de línea, los duelos de Master+, la tabla de los dos lados, el progreso y la revisión, sin red ni disco. Es donde está el valor y donde más se prueba: más del 93 % de cobertura.",
         },
         {
           nombre: "Datos",
-          donde: "riot.py · lcu.py · cache.py · base_duelos.py",
+          donde: "riot.py, lcu.py, cache.py, base_duelos.py",
           texto:
             "La API de Riot con su limitador, el cliente del LoL y dos bases SQLite que guardan cada partida como JSON comprimido.",
         },
         {
           nombre: "Windows",
-          donde: "overlay.py · grabacion.py · grabaciones.py · clips.py · actualizador.py · firma.py",
+          donde: "overlay.py, grabacion.py, grabaciones.py, clips.py, actualizador.py, firma.py",
           texto: "La ventana encima del juego, la grabación con ffmpeg y su tope de espacio, los recortes y las actualizaciones firmadas.",
         },
         {
           nombre: "Interfaz",
-          donde: "nativa/ · qml/ · servidor.py",
+          donde: "nativa/, qml/, servidor.py",
           texto:
             "Dos ventanas de Qt Quick, la principal y el overlay, y el reproductor de las grabaciones con Qt Multimedia. Lo que se escribe en pantalla se prepara en Python (vistas.py, probado sin Qt) y el QML solo lo coloca; servidor.py queda como canal de control.",
         },
@@ -350,7 +350,7 @@ py -m deepprep --demo`,
 
   cryptonite: {
     modificada: "2026-12-29",
-    titulo: "Cryptonite · RPG por turnos en Godot, probado con agentes",
+    titulo: "Cryptonite — RPG por turnos en Godot, probado con agentes",
     descripcion:
       "Cryptonite, un fangame de Pokémon de uso personal: RPG por turnos en Godot 4 y TypeScript que pruebo con agentes que juegan y entregan informes.",
     cifras: [
@@ -483,7 +483,7 @@ py -m deepprep --demo`,
       filas: [
         {
           nombre: "Juego",
-          donde: "godot/ · Overworld25D.gd",
+          donde: "godot/, Overworld25D.gd",
           texto:
             "El mundo en 2,5D con píxeles nítidos, el combate, los menús y el mando de Xbox, a 1080p y en Vulkan. Si el motor de combate se cae, lo apunta en la revisión previa y avisa.",
         },
@@ -673,7 +673,7 @@ ATLAS.bat                                      # el atlas, en 127.0.0.1:8765`,
         ["getCallContext", "Saber qué restaurante es y cómo está configurado al empezar la llamada."],
         ["checkAvailability", "Consultar si cabe una reserva y, si no, proponer hasta tres horas del mismo día."],
         ["prepareReservationAction", "Preparar crear, cambiar o cancelar: devuelve el resumen que se lee al cliente, sin tocar nada."],
-        ["createReservation · modifyReservation · cancelReservation", "Ejecutar lo preparado, solo cuando el cliente acepta."],
+        ["createReservation, modifyReservation, cancelReservation", "Ejecutar lo preparado, solo cuando el cliente acepta."],
         ["getReservation", "Encontrar una reserva por teléfono, nombre y fecha. Tres intentos fallidos cierran esa vía."],
         ["getOperationStatus", "Recuperar el resultado de una operación si se perdió la respuesta."],
         ["getRestaurantInformation", "Responder sobre horarios, terraza, alérgenos y demás, solo con información aprobada."],
@@ -716,31 +716,31 @@ ATLAS.bat                                      # el atlas, en 127.0.0.1:8765`,
       filas: [
         {
           nombre: "Base de datos",
-          donde: "supabase/migrations · seed.sql",
+          donde: "supabase/migrations, seed.sql",
           texto:
             "El esquema, el RLS por restaurante, el motor de disponibilidad y las operaciones, en PL/pgSQL. Los datos de la demo son ficticios y se regeneran en cada reconstrucción.",
         },
         {
           nombre: "Voz",
-          donde: "pages/api/voice · server/retell · voice/",
+          donde: "pages/api/voice, server/retell, voice/",
           texto:
             "Las diez herramientas firmadas y los contratos Zod de los que sale la definición para Retell, además del prompt del agente.",
         },
         {
           nombre: "Panel",
-          donde: "pages/dashboard · components",
+          donde: "pages/dashboard, components",
           texto:
             "Agenda en directo, reservas manuales, bloqueos, pendientes, llamadas y configuración, con sesión en el servidor y cookies HttpOnly.",
         },
         {
           nombre: "Operación",
-          donde: "pages/api/webhooks · pages/api/cron",
+          donde: "pages/api/webhooks, pages/api/cron",
           texto:
             "Los avisos de inicio, fin y análisis de cada llamada, y una tarea diaria que anonimiza los datos de clientes a los 30 días.",
         },
         {
           nombre: "Pruebas",
-          donde: "supabase/tests · tests/",
+          donde: "supabase/tests, tests/",
           texto:
             "pgTAP para la base de datos, integración HTTP con una firma de prueba y Playwright en Chromium contra la API y la base reales.",
         },
@@ -793,11 +793,11 @@ ATLAS.bat                                      # el atlas, en 127.0.0.1:8765`,
       medido: "Medido en local, sobre una base reconstruida, entre el 25/10 y el 05/11/2026.",
       filas: [
         { que: "Base de datos", cifra: "499 pruebas pgTAP en 15 archivos", como: "supabase test db" },
-        { que: "Integración HTTP", cifra: "Auth 14, reservas 18, voz 45", como: "npm run test:auth · test:reservations · test:voice" },
+        { que: "Integración HTTP", cifra: "Auth 14, reservas 18, voz 45", como: "npm run test:auth, test:reservations, test:voice" },
         { que: "Navegador", cifra: "Agenda 13, manual 14, bloqueos 8, información 4, retención 4", como: "Playwright con Chromium" },
         { que: "Recorrido completo", cifra: "23/23 pasos de la especificación", como: "llamadas simuladas por HTTP firmado" },
         { que: "Argumentos malformados", cifra: "34/34, sin ningún error 5xx", como: "las diez herramientas" },
-        { que: "Latencia de las herramientas", cifra: "p50 24 ms · p95 169 ms (235 llamadas)", como: "registro voice_tool, en local" },
+        { que: "Latencia de las herramientas", cifra: "p50 24 ms, p95 169 ms (235 llamadas)", como: "registro voice_tool, en local" },
         { que: "Tipos y build", cifra: "0 errores", como: "npm run verify" },
       ],
       nota: "Las pruebas de la base de datos cubren el aforo exacto y una persona de más, los solapes, la medianoche y los cambios de hora, los permisos de cada rol, el aislamiento entre restaurantes y que todo se deshaga si falla el guardado. Las de integración crean y borran sus propios restaurantes y usan una firma de prueba: no tocan Retell ni un teléfono.",
@@ -820,7 +820,7 @@ npm run test:reservations && npm run test:voice && npm run test:agenda`,
   },
   agenteval: {
     modificada: "2026-11-26",
-    titulo: "agenteval · framework para evaluar agentes LLM",
+    titulo: "agenteval — framework para evaluar agentes LLM",
     descripcion:
       "agenteval evalúa agentes LLM que usan herramientas: casos en YAML y una nota de 0 a 100 en precisión, calidad y seguridad. Python, FastAPI y React, con licencia MIT.",
     cifras: [
@@ -974,7 +974,7 @@ make run-cli    # en otra: la suite de ejemplo con el juez heurístico`,
   // Latrisco, de su README.md, docs/ADR.md y BACKLOG.md (master, a7f43d7, 30/12/2026; C:\Users\samue\tienda).
   latrisco: {
     modificada: "2026-12-30",
-    titulo: "Latrisco · tienda online de demostración con Next.js",
+    titulo: "Latrisco — tienda online de demostración con Next.js",
     descripcion:
       "Latrisco es una tienda de conservas gallegas inventadas: catálogo, cesta, pago simulado y panel. Next.js, React y TypeScript, en tres idiomas y con 256 pruebas.",
     cifras: [
@@ -1084,7 +1084,7 @@ make run-cli    # en otra: la suite de ejemplo con el juez heurístico`,
       filas: [
         { que: "Pruebas de lógica", cifra: "256", como: "npm test" },
         { que: "Pruebas de navegador", cifra: "81, entre móvil y escritorio", como: "npm run test:e2e, contra la web publicada" },
-        { que: "Lighthouse móvil, portada", cifra: "100 · 100 · 96 · 100", como: "Rendimiento, accesibilidad, buenas prácticas y SEO, en la web publicada" },
+        { que: "Lighthouse móvil, portada", cifra: "100 / 100 / 96 / 100", como: "Rendimiento, accesibilidad, buenas prácticas y SEO, en la web publicada" },
         { que: "Vulnerabilidades conocidas", cifra: "0", como: "npm audit" },
         { que: "Tipos y lint", cifra: "sin avisos", como: "npm run typecheck y npm run lint" },
       ],
